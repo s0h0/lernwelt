@@ -15,7 +15,7 @@ test('first visit loads no third-party script; opt-in loads once; withdrawal blo
  const w={navigator:{onLine:true},isSecureContext:true,location:{hostname:'s0h0.github.io'},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener:(k,fn)=>listeners[k]=fn};
  vm.runInNewContext(src,{window:w,document:d,URL,fetch:async()=>({ok:true,json:async()=>cfg}),setInterval:()=>1,clearInterval(){}});
  assert.equal(body.children.find(e=>e.tag==='dialog').open,true,'prompt opens before config returns');
- assert.equal(body.children.find(e=>e.tag==='dialog').children.find(e=>e.tag==='div').children[0].disabled,true);
+ assert.equal(body.children.find(e=>e.tag==='dialog').children.find(e=>e.tag==='div').children[0].disabled,false);
  await new Promise(resolve=>setImmediate(resolve));
  const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(writes.length,0);
  const buttons=dlg.children.find(e=>e.tag==='div').children;buttons[1].onclick();assert.equal(writes.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
@@ -32,6 +32,20 @@ test('prompt remains accessible with privacy signals or configuration outage; tr
   const w={navigator:{onLine:true,doNotTrack:failure==='dnt'?'1':'0',globalPrivacyControl:failure==='gpc'},isSecureContext:true,location:{hostname:'s0h0.github.io',href:'https://s0h0.github.io/lernwelt/'},localStorage:{getItem:()=>null,setItem(){}},addEventListener(){}};
   vm.runInNewContext(src,{window:w,document:d,URL,fetch:async()=>{if(failure==='fetch')throw Error('offline');return {ok:true,json:async()=>cfg}},setInterval:()=>1,clearInterval(){}});
   await new Promise(resolve=>setImmediate(resolve));
-  const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(dlg.children.find(e=>e.tag==='div').children[0].disabled,true);assert.equal(head.children.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
+  const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(dlg.children.find(e=>e.tag==='div').children[0].disabled,false);dlg.children.find(e=>e.tag==='div').children[0].onclick();assert.equal(dlg.open,false);assert.equal(head.children.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
  }
+});
+
+test('accept before config arrives closes dialog immediately, saves consent, and does not reopen forced dialog',async()=>{
+ const src=fs.readFileSync(require.resolve('../core/analytics.js'),'utf8'),store=new Map();
+ function el(tag){return {tag,style:{},dataset:{},children:[],open:false,append(...x){this.children.push(...x)},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},addEventListener(){},showModal(){this.open=true},close(){this.open=false}}}
+ const body=el('body'),head=el('head'),d={currentScript:{src:'https://s0h0.github.io/lernwelt/core/analytics.js?v=2026.12.14.4',dataset:{module:'portal'}},readyState:'complete',body,head,createElement:el,createTextNode:t=>t,addEventListener(){}};
+ const w={navigator:{onLine:true},isSecureContext:true,location:{hostname:'s0h0.github.io',href:'https://s0h0.github.io/lernwelt/?privacy=1'},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener(){}};
+ let resolveConfig;const pending=new Promise(resolve=>{resolveConfig=resolve});
+ vm.runInNewContext(src,{window:w,document:d,URL,fetch:()=>pending,setInterval:()=>1,clearInterval(){}});
+ const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);
+ dlg.children.find(e=>e.tag==='div').children[0].onclick();
+ assert.equal(dlg.open,false);assert.equal(JSON.parse(store.get('lernwelt.analytics.consent.v3')).choice,'yes');assert.equal(head.children.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
+ resolveConfig({ok:true,json:async()=>cfg});await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(dlg.open,false);assert.equal(head.children.length,1);assert.equal(w.LernweltAnalytics.isEnabled(),true);
 });
