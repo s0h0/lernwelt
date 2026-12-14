@@ -8,12 +8,13 @@ const cfg=require('../core/analytics-config.json');
  try {
   const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}}), page=await context.newPage();
   await page.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{get:()=> '1',configurable:true}));
-  const collected=[],externalUmami=[];let sdkLoads=0;const errors=[];
+  const collected=[],externalUmami=[];let sdkLoads=0,localFailure=null,directLoads=0;const errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   const origin='https://s0h0.github.io/lernwelt/';
   await context.route('**/*',async r=>{
    const req=r.request(),url=new URL(req.url());
-   if(url.origin==='https://s0h0.github.io'&&url.pathname==='/lernwelt/assets/umami-tracker.js'){sdkLoads++;return r.fulfill({status:200,contentType:'application/javascript',body:sdk})}
+   if(url.origin==='https://s0h0.github.io'&&url.pathname==='/lernwelt/assets/umami-tracker.js'){if(localFailure==='blocked')return r.abort('blockedbyclient');if(localFailure==='missing')return r.fulfill({status:404,contentType:'text/plain',body:'Not found'});sdkLoads++;return r.fulfill({status:200,contentType:'application/javascript',body:sdk})}
+   if(req.url()===cfg.scriptUrl){directLoads++;externalUmami.push(req.url());return r.fulfill({status:200,contentType:'application/javascript',body:sdk})}
    if(req.url().startsWith(origin)){
     const rel=url.pathname.slice('/lernwelt/'.length)||'index.html',file=path.resolve(__dirname,'..',rel);
     if(!file.startsWith(path.resolve(__dirname,'..')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.fulfill({status:404});
@@ -38,6 +39,16 @@ const cfg=require('../core/analytics-config.json');
   assert.ok(collected.some(x=>x.payload?.name==='quiz_completed'),'actual SDK sends quiz event');
   await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Ablehnen',exact:true}).click();
   const count=collected.length;await page.evaluate(()=>window.LernweltAnalytics.event('quiz_completed'));await page.waitForTimeout(500);assert.equal(collected.length,count);
-  console.log('Actual Umami SDK: local preload before decision, no collection on refusal, pageview/event after consent, withdrawal verified. All collection requests intercepted.');
+  localFailure='missing';const beforeFallback=externalUmami.length;
+  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).click();
+  await page.waitForTimeout(500);assert.equal(directLoads,0);assert.equal(externalUmami.length,beforeFallback);
+  await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Zustimmen (Eltern)',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#analytics-settings [role=status]')?.textContent.includes('Tracker geladen'));
+  assert.equal(directLoads,1);await page.waitForTimeout(500);assert.ok(collected.length>count);
+  await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Ablehnen',exact:true}).click();
+  localFailure='blocked';await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Zustimmen (Eltern)',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#analytics-settings [role=status]')?.textContent.includes('Browser-Schutz'));
+  assert.equal(directLoads,1,'blocked requests must not trigger alternate source');
+  console.log('Actual Umami SDK: local preload, opt-in, refusal, withdrawal, verified missing-file fallback and no fallback when blocked. All collection intercepted.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
