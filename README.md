@@ -54,7 +54,7 @@ HSU content is an unofficial learning aid; original map attribution is preserved
 
 ## Optional analytics and licensing
 
-See [analytics activation checklist](docs/analytics.md) and [privacy information](privacy.html). Usage analytics is configured but disabled pending legal and operational activation checks; learner profiles remain local.
+See [analytics activation checklist](docs/analytics.md) and [privacy information](privacy.html). Usage analytics is configured but disabled. Controller contact and the operator-confirmed EU region and DPA are documented in the public privacy notice. Parental authorization verification, consent evidence, transfer/retention review and real-browser tests remain activation blockers; learner profiles remain local.
 
 ## License
 
