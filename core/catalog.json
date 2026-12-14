@@ -49,7 +49,10 @@
         "content.mjs",
         "questions.mjs",
         "geography.mjs",
-        "start.mjs"
+        "start.mjs",
+        "europe.mjs",
+        "journey.mjs",
+        "papers.mjs"
       ]
     },
     {
