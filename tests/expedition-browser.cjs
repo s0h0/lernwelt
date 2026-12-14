@@ -54,7 +54,133 @@ async function offline(page, url) {
   assert.equal((await stats()).wrong['reise.farben.de'], undefined);
   console.log('HSU tour, local music, interrupted exam and keyboard correction offline passed');
 }
+// Exercise browser hit testing, not just synthetic clicks on the answer buttons.
+async function touch(page) {
+  const stats = () => page.evaluate((id) => Lernwelt.stats(id), id);
+  const before = await stats();
+  const tap = (s) => page.locator(s).tap();
+  const choose = (name) => page.getByRole('button', { name, exact: true }).tap();
+  const open = async (key) => {
+    await tap('[data-nav=tour]');
+    await tap('[data-station=' + key + ']');
+  };
+  const point = async (x, y, letter) => {
+    const svg = page.locator('.trip-map svg');
+    await svg.evaluate((s) => s.scrollIntoView({ block: 'center' }));
+    const pos = await svg.evaluate(
+      (s, [x, y]) => {
+        const p = new DOMPoint(x, y).matrixTransform(s.getScreenCTM());
+        const target = document.elementFromPoint(p.x, p.y);
+        return [
+          p.x,
+          p.y,
+          target.closest('[data-target]')?.dataset.target,
+          target.closest('.trip-pin') !== null,
+        ];
+      },
+      [x, y],
+    );
+    assert.deepEqual(pos.slice(2), [letter, false], JSON.stringify({ x, y, pos }));
+    await page.touchscreen.tap(pos[0], pos[1]);
+    assert.equal(await page.locator('.trip-pin.picked').textContent(), letter);
+    assert.equal(await page.locator('.trip-chart .trip-keys [aria-pressed=true]').textContent(), letter);
+  };
+  await open('natur');
+  const mapTop = () => page.locator('.trip-map').evaluate((box) => box.getBoundingClientRect().top + scrollY);
+  const initialTop = await mapTop();
+  await page.locator('.trip-map svg').tap({ position: { x: 10, y: 215 } });
+  assert.match(await page.locator('.trip-chart output').textContent(), /kein Ziel/);
+  assert.ok(await page.locator('.trip-play .primary').isDisabled());
+  await point(45, 70, 'A');
+  assert.equal(await mapTop(), initialTop);
+  assert.match(await page.locator('.trip-chart output').textContent(), /Nordsee/);
+  await choose('Prüfen');
+  assert.match(await page.locator('.feedback').textContent(), /Richtig!/);
+  await point(267, 51, 'B');
+  await point(250, 173, 'C');
+  await point(295, 378, 'D');
+  await point(376, 60, 'G');
+  await page.locator('.trip-pin').first().press('Enter');
+  assert.equal(await page.locator('.trip-pin.picked').textContent(), 'A');
+  const next = async (n) => {
+    for (let i = 0; i < n; i++) await choose('Weiter →');
+  };
+  await next(7);
+  await point(348, 406, 'B');
+  await point(48, 455, 'A');
+  await next(7);
+  await point(142, 105, 'A');
+  await point(251, 285, 'B');
+  await next(5);
+  await point(114, 505, 'A');
+  await open('bayern');
+  await point(257, 343, 'E');
+  await open('europa');
+  await point(55, 414, 'F');
+  await tap('[data-nav=tour]');
+  await tap('[data-paper=probeDE]');
+  await point(265, 439, 'E');
+  assert.equal(await page.locator('.trip-chart output').textContent(), 'Gewählt: E');
+  await choose('Prüfen');
+  assert.equal(await page.locator('.feedback').textContent(), 'Antwort gespeichert.');
+  assert.equal(
+    await page
+      .locator('.question')
+      .getByText(/Bayern|Niedersachsen –/)
+      .count(),
+    0,
+  );
+  await open('detektiv');
+  const second = page.locator('.trip-step').nth(1);
+  assert.ok(await second.isHidden());
+  await choose('Stimmt nicht');
+  assert.ok(await second.isVisible());
+  assert.ok(await page.locator('.trip-play .primary').isDisabled());
+  await choose('Bremen');
+  await choose('Prüfen');
+  assert.match(await page.locator('.feedback').textContent(), /Richtig ist Bayern/);
+  assert.doesNotMatch(await page.locator('.trip-preview .trip-code').textContent(), /K/);
+  await choose('Noch einmal');
+  await choose('Stimmt');
+  await choose('Zurücksetzen');
+  assert.ok(await second.isHidden());
+  await choose('Stimmt nicht');
+  await choose('Bayern');
+  await choose('Prüfen');
+  await choose('Weiter →');
+  assert.match(await page.locator('.trip-preview .trip-code').textContent(), /K _/);
+  await open('zeit');
+  await choose('Bau der Berliner Mauer');
+  await choose('Letzten Schritt zurück');
+  assert.ok(await page.getByRole('button', { name: 'Bau der Berliner Mauer' }).isEnabled());
+  await open('suche');
+  await page.locator('.trip-stage input').fill('Stuttgart');
+  await page.locator('.trip-stage input').press('Enter');
+  assert.match(await page.locator('.feedback').textContent(), /Richtig!/);
+  await tap('[data-nav=learn]');
+  await tap('[data-cat=natur]');
+  for (let i = 0; i < 8 && !(await page.locator('.trip-map').count()); i++) await tap('#next');
+  await tap('.trip-pin[data-target=A]');
+  await choose('Prüfen');
+  await tap('.trip-pin[data-target=B]');
+  assert.match(await page.locator('.trip-chart output').textContent(), /^B · /);
+  assert.deepEqual(await stats(), before);
+  console.log('HSU touch targets on seven maps, two-stage clues, flashcards, undo and free practice passed');
+}
 async function validation(page, audit) {
+  const mobile = await page
+    .context()
+    .browser()
+    .newPage({ hasTouch: true, viewport: { width: 375, height: 790 } });
+  try {
+    mobile.setDefaultTimeout(5000);
+    await mobile.goto(page.url() + '#entdeckertour');
+    await mobile.getByText('Ablehnen', { exact: true }).tap();
+    await touch(mobile);
+  } finally {
+    await mobile.close();
+  }
+
   const nav = () => page.locator('[data-nav=tour]').click();
   await nav();
   await audit('Tour');

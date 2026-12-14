@@ -80,3 +80,24 @@ test('German and Bavarian stanzas, facts and time sequences have consistent solu
     'Gründung der Bundesrepublik → Bau der Berliner Mauer → Öffnung der Mauer → Wiedervereinigung',
   );
 });
+test('map explanations, single song gaps and both detective steps match the answer keys', async () => {
+  const { extra, pinSets } = await load('journey');
+  const { answerText } = await load('boards');
+  const { songs } = await load('anthems');
+  for (const q of extra) {
+    if (q.board?.type === 'map') {
+      const name = pinSets[q.board.area].find(([key]) => key === q.a)[3];
+      assert.equal(answerText(q, q.a), q.a + ' · ' + name);
+      assert.ok(q.ex.includes(name), q.id);
+    }
+    if (q.board?.type === 'song') {
+      assert.equal(q.q.match(/…/g)?.length, 1);
+      assert.ok(songs[q.board.song].text.toLowerCase().includes(q.ex.toLowerCase()), q.id);
+    }
+    if (q.board?.type === 'fact') {
+      assert.match(q.board.follow, /\?$/);
+      assert.equal(q.options.length, 4);
+      assert.ok(q.board.reasons.includes(q.a.split(' · ')[1]));
+    }
+  }
+});

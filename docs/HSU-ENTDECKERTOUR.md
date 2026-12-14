@@ -5,11 +5,18 @@
 ## So übt ihr
 
 - Über **Was weißt du schon?** könnt ihr abwechselnd eigene Beispiele nennen. Tippt auf eine Themenkarte für Anregungen. Die App hat kein Mikrofon und sammelt keine eigenen Angaben dazu.
-- Beim freien Spielen könnt ihr Antworten ausprobieren, zurücksetzen und auflösen. Das gibt keine Punkte. In einer Station startet **5 passende Aufgaben** eine kurze Runde nach dem bisherigen Lernstand. **Alle Aufgaben starten** spielt die ganze Station durch.
+- Beim Öffnen einer Station übt ihr zuerst frei. Wählt eure Antwort, ändert sie bei Bedarf und tippt auf **Prüfen**. **Auflösen** zeigt die Lösung auch ohne Versuch. Beides gibt keine Punkte. **Mit Punkten ↓** führt zu den gewerteten Runden. Dort startet **5 passende Aufgaben** eine kurze Runde nach dem bisherigen Lernstand. **Alle Aufgaben starten** spielt die ganze Station durch.
 - **Kurz üben** wiederholt 7 Regierungssitze, 16 Landeshauptstädte, 9 Nachbarländer mit Hauptstädten oder Bundesstadt und 10 Sehenswürdigkeiten.
-- Unter **Probe** oder unten in der Tour gibt es drei feste Runden mit je 20 Aufgaben. In A und B kommen zuerst fünf Aufgaben auf einer stummen Karte. In C wechselt die Darstellung zwischen Spielen und Wissensfragen. Prüfe deine Wahl vor dem Abgeben. Erst nach der letzten Aufgabe erscheinen Lösungen und Punkte. Beim Verlassen der laufenden Probe verfällt der Versuch.
+- Unter **Probe** oder unten in der Tour gibt es drei feste Runden mit je 20 Aufgaben. In A und B kommen zuerst fünf Aufgaben auf einer stummen Karte. In C wechselt die Darstellung zwischen Spielen und Wissensfragen. Bei Kartenaufgaben zeigt die Probe nur den gewählten Buchstaben. Prüfe deine Wahl vor dem Abgeben. Erst nach der letzten Aufgabe erscheinen Lösungen und Punkte. Beim Verlassen der laufenden Probe verfällt der Versuch.
 - [Probe A und B](../modules/klasse-4/hsu/heimat-expedition/HSU-Proben.pdf) zum Schreiben und [Lösungen](../modules/klasse-4/hsu/heimat-expedition/HSU-Loesungen.pdf) zum Vergleichen sind separat verfügbar. Die digitalen Proben bieten auch Auswahlantworten.
 - **Fehler erneut üben** wiederholt offene Aufgaben im passenden Spiel. Unter **Fortschritt** findest du auch die später fälligen Wiederholungen. Die üblichen Profile und Sicherungen gelten weiter.
+
+## Tipps für die Lernbegleitung
+
+- Tippt auf den **Karten** auf eine markierte Fläche, ein Gewässer, ein Bergsymbol oder einen Buchstaben. Die Knöpfe mit den gleichen Buchstaben sind eine Alternative für kleine Ziele und für die Tastatur. Beim freien Erkunden erscheint der Name sofort. Auf der Lösungsseite könnt ihr andere Ziele vergleichen. Eine neue Wahl dort ändert die Wertung nicht. Die farbigen Landschaften sind eine grobe Orientierung, ihre Grenzen sind vereinfacht.
+- Lest beim **Fakten-Detektiv** die Aussage laut vor. Stimmt sie? Erst nach der Entscheidung erscheint die zweite Frage. Ihr könnt eure erste Wahl noch ändern. Prüft beide Antworten zusammen. Nur wenn beide richtig sind, gibt es den Buchstaben. Das Lösungswort im freien Spiel gilt für diesen Stationsbesuch. Unten seht ihr getrennt die Buchstaben aus gewerteten Runden.
+- Achtet bei **Zeitreise und Wappen** darauf, welcher Schritt gerade gefragt ist. Mit **Letzten Schritt zurück** könnt ihr einen einzelnen Baustein korrigieren.
+- Bei spielerischen **Lernkarten** könnt ihr direkt auf der Vorderseite mitmachen. Wie bisher zählt erst **Gewusst!** für den Lernstand.
 
 ## Vom Lernstoff zum Spiel
 
@@ -25,6 +32,12 @@
 | Zeitreise | Lege die Ereignisse der Reihe nach. Unterscheide Gründung, Bau und Öffnung der Mauer sowie Wiedervereinigung. |
 | Fakten-Detektiv | Beurteile zwölf Aussagen und löse je eine Zusatzfrage. Richtige Spuren ergeben ein Lösungswort. Auch Kurioses über Brot, Gartenzwerge, Uhren und Fruchtgummi kommt vor. |
 | Buchstaben-Safari | Markiere Anfang und Ende eines Städtenamens waagerecht oder senkrecht. Du kannst Pfeiltasten und Eingabetaste verwenden oder den Namen eingeben. |
+
+## Prüfroutine bei Änderungen
+
+Prüfe jede Station einmal frei und in der gewerteten Runde. Die Aufgabe soll vor der Bedienhilfe stehen. Teste eine richtige, eine falsche und eine korrigierte Wahl. Auf Karten auch neben den Buchstaben tippen. Prüfe bei Detektivfragen beide Teilantworten getrennt und bei Liedzeilen genau eine Lücke. Kontrolliere die gemischte Probe auf vorzeitig sichtbare Lösungen. Bei der Überarbeitung blieben die Aufgaben-IDs und die Buchstaben der Druckproben erhalten.
+
+Die Tests in `tests/expedition.test.cjs` prüfen die Daten. `tests/validation-browser.cjs` spielt die Stationen und Proben mit den hinterlegten Lösungen durch und prüft zusätzlich echte Touch-Ereignisse an ausgewählten Kartenstellen. Diese Tests können weder die Verständlichkeit für einzelne Kinder noch die fachliche Richtigkeit der Lösungsschlüssel beurteilen.
 
 ## Fachlicher Rahmen
 

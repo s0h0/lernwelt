@@ -1,7 +1,7 @@
 import { dashboard } from '../../../../core/learning/missions.mjs';
 import { Q as original, notes as oldNotes, categories as classic } from './content.mjs';
 import { extra, index, units } from './journey.mjs';
-import { illustration, play } from './boards.mjs';
+import { illustration, play, answerText, factReview } from './boards.mjs';
 import { silence } from './anthems.mjs';
 import { banner, tour, examPicker, codeFor } from './tour.mjs';
 
@@ -133,7 +133,7 @@ function openRound(round) {
   page = round.exam ? 'exam' : 'quiz';
   session = round;
   render();
-  window.scrollTo(0, 0);
+  main.querySelector('.question')?.scrollIntoView();
 }
 function render() {
   silence();
@@ -211,13 +211,35 @@ function learnPage() {
     flash = { cat: learnCat, index: 0, show: false, items: shuffle(list) };
   let q = flash.items[flash.index];
   put(
-    `<div class="eyebrow">Entdeckerbuch</div><h1>Schlau wie ein Fuchs</h1><p>Wähle ein Thema. Lies die Merkhilfe, dann versuche die Lernkarten aus dem Kopf zu beantworten.</p>${filterHTML(learnCat, false)}<div class="split"><section class="card"><p class="small">${q.tag} · ${q.source}</p><h2>${icons[learnCat]} ${categories[learnCat]}</h2><p>${esc(notes[learnCat])}</p>${pairs ? `<div class="learnlist">${pairs.map(([r, c]) => `<div class="learnitem"><span>${esc(r)}</span><b>${esc(c)}</b></div>`).join('')}</div>` : learnCat === 'dir' ? `<div class="directionbox">${['NW', 'N', 'NO', 'W', '🧭', 'O', 'SW', 'S', 'SO'].map((t) => `<div class="subtle center" style="margin:0;padding:9px;font-weight:800">${t}</div>`).join('')}</div><p class="small">N = Norden, O = Osten, S = Süden, W = Westen.</p>` : learnCat === 'map' ? `<div class="subtle"><b>Beispiel: Maßstab</b><p>1 cm = 5 km. Dann sind 3 cm in Wirklichkeit 15 km.</p></div><svg viewBox="0 0 250 120" style="width:100%" aria-label="Höhenlinien: links eng, rechts weit"><g fill="none" stroke="#af7950" stroke-width="2"><ellipse cx="120" cy="60" rx="103" ry="52"/><ellipse cx="106" cy="60" rx="80" ry="39"/><ellipse cx="92" cy="60" rx="57" ry="26"/><ellipse cx="79" cy="60" rx="34" ry="13"/></g><text x="15" y="115" font-size="11" fill="#193548">steil</text><text x="206" y="115" font-size="11" fill="#193548">flach</text></svg>` : ''}</section><section class="card stack"><div class="row between"><h2>Lernkarten</h2><span class="pill">${flash.index + 1} / ${flash.items.length}</span></div><button id="flip" class="flash ${flash.show ? 'revealed' : ''}">${flash.show ? `<div><div class="small">Lösung</div><div class="flashanswer">${esc(q.a)}</div><p class="small">${esc(q.ex)}</p></div>` : `<div>${esc(q.q)}<p class="small">Antippen zum Umdrehen</p></div>`}</button><div class="row between"><button id="prev">← Zurück</button><button id="shuffle">🔀 Mischen</button><button id="next" class="primary">Weiter →</button></div>${flash.show ? `<button id="known" class="gold">⭐ Gewusst! (+10 XP)</button>` : ''}</section></div>`,
+    `<div class="eyebrow">Entdeckerbuch</div><h1>Schlau wie ein Fuchs</h1><p>Wähle ein Thema. Lies die Merkhilfe, dann versuche die Lernkarten aus dem Kopf zu beantworten.</p>${filterHTML(learnCat, false)}<div class="split"><section class="card"><p class="small">${q.tag} · ${q.source}</p><h2>${icons[learnCat]} ${categories[learnCat]}</h2><p>${esc(notes[learnCat])}</p>${pairs ? `<div class="learnlist">${pairs.map(([r, c]) => `<div class="learnitem"><span>${esc(r)}</span><b>${esc(c)}</b></div>`).join('')}</div>` : learnCat === 'dir' ? `<div class="directionbox">${['NW', 'N', 'NO', 'W', '🧭', 'O', 'SW', 'S', 'SO'].map((t) => `<div class="subtle center" style="margin:0;padding:9px;font-weight:800">${t}</div>`).join('')}</div><p class="small">N = Norden, O = Osten, S = Süden, W = Westen.</p>` : learnCat === 'map' ? `<div class="subtle"><b>Beispiel: Maßstab</b><p>1 cm = 5 km. Dann sind 3 cm in Wirklichkeit 15 km.</p></div><svg viewBox="0 0 250 120" style="width:100%" aria-label="Höhenlinien: links eng, rechts weit"><g fill="none" stroke="#af7950" stroke-width="2"><ellipse cx="120" cy="60" rx="103" ry="52"/><ellipse cx="106" cy="60" rx="80" ry="39"/><ellipse cx="92" cy="60" rx="57" ry="26"/><ellipse cx="79" cy="60" rx="34" ry="13"/></g><text x="15" y="115" font-size="11" fill="#193548">steil</text><text x="206" y="115" font-size="11" fill="#193548">flach</text></svg>` : ''}</section><section class="card stack"><div class="row between"><h2>Lernkarten</h2><span class="pill">${flash.index + 1} / ${flash.items.length}</span></div><button id="flip" class="flash ${flash.show ? 'revealed' : ''}">${flash.show ? `<div><div class="small">Lösung</div><div class="flashanswer">${esc(answerText(q, q.a))}</div><p class="small">${esc(q.ex)}</p></div>` : `<div>${esc(q.q)}<p class="small">Antippen zum Umdrehen</p></div>`}</button><div class="row between"><button id="prev">← Zurück</button><button id="shuffle">🔀 Mischen</button><button id="next" class="primary">Weiter →</button></div>${flash.show ? `<button id="known" class="gold">⭐ Gewusst! (+10 XP)</button>` : ''}</section></div>`,
   );
   if (q.board) {
-    const pic = illustration(q, flash.show);
-    if (pic) main.querySelector('section.card').append(pic);
-    if (!flash.show && q.board.type === 'grid')
-      $('#flip').firstElementChild.prepend('Denke an die passende Stadt. ');
+    const flip = $('#flip');
+    const task = document.createElement('div');
+    task.className = 'trip-play';
+    const title = document.createElement('h3');
+    title.textContent = q.q;
+    flip.before(title, task);
+    if (flash.show) {
+      const pic = illustration(q, true);
+      if (pic) task.append(pic);
+    } else {
+      flip.hidden = true;
+      play(
+        task,
+        rules.session([q]).items[0],
+        (value) => {
+          flash.show = true;
+          render();
+          const card = $('#flip');
+          if (value)
+            card.querySelector('.small').textContent =
+              value === q.a ? 'Richtig!' : 'Deine Wahl: ' + answerText(q, value) + ' · Lösung';
+          card.focus();
+        },
+        true,
+      );
+    }
   }
   bindFilters((c) => {
     learnCat = c;
@@ -299,11 +321,8 @@ function normalize(v) {
 function correctTyped(v, a) {
   return (
     normalize(v) === normalize(a) ||
-    (a === 'Nürnberg' && normalize(v) === 'nuernberg') ||
-    (a === 'München' && normalize(v) === 'muenchen') ||
-    (a === 'Würzburg' && normalize(v) === 'wuerzburg') ||
-    (a === 'Düsseldorf' && normalize(v) === 'duesseldorf') ||
-    (a === 'Baden-Württemberg' && normalize(v) === 'badenwuerttemberg')
+    normalize(v) ===
+      normalize(a.toLowerCase().replaceAll('ä', 'ae').replaceAll('ö', 'oe').replaceAll('ü', 'ue'))
   );
 }
 function showSession() {
@@ -322,26 +341,32 @@ function showSession() {
     typed =
       (s.d === 'hard' || (s.d === 'auto' && rules.difficulty(stats(), q.skill) === 3)) &&
       !q.board &&
+      (!units[q.c] || /^reise\.\w+\.(bezirke|laender|nachbarn)-/.test(q.id) || /^\d{4}$/.test(q.a)) &&
       q.a.length < 28 &&
       !q.a.includes(',') &&
       !q.a.includes('→');
   put(
-    `<section class="question"><p class="small">${q.tag} · ${q.source}</p><div class="row between"><span class="pill">${s.exam ? '📝 Probe' : '🎯 Quiz'} · ${icons[q.c]} ${categories[q.c]}</span><span class="small">Frage ${s.i + 1} von ${s.items.length}</span></div><div class="bar"><i style="width:${(100 * s.i) / s.items.length}%"></i></div>${s.exam ? '<p class="testnotice">Prüfungsmodus: Die Lösungen bleiben bis zum Ende verborgen.</p>' : `<div class="row between"><span class="small">🔥 Serie: ${s.streak}</span><span class="small">⭐ ${s.answers.filter((a) => a.ok).length * 10} XP in dieser Runde</span></div>`}<div class="card" style="margin-top:12px"><h2>${esc(q.q)}</h2>${q.board ? '<div class="trip-play" id="board"></div>' : typed ? `<form id="typeform" class="stack"><label for="typed">Schreibe deine Antwort:</label><input id="typed" autocomplete="off" placeholder="Antwort eingeben" ${s.locked ? 'disabled' : ''} value="${esc(ans?.value || '')}"><button class="primary" ${s.locked ? 'disabled' : ''}>Prüfen</button></form>` : `<div class="answers">${q.options.map((o, i) => `<button data-answer="${i}" class="answer ${s.locked && !s.exam ? (o === q.a ? 'correct' : ans?.value === o ? 'incorrect' : '') : ''}" ${s.locked ? 'disabled' : ''}><span class="letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`}${s.locked ? `<div class="feedback ${!s.exam && !ans.ok ? 'bad' : ''}" role="status"><strong>${s.exam ? 'Antwort gespeichert.' : ans.ok ? '🎉 Richtig! +10 XP' : '💡 Fast! Richtig ist: ' + esc(q.a)}</strong>${s.exam ? '' : `<p>${esc(q.ex)}</p>`}</div><button id="nextQ" class="primary" style="margin-top:15px;width:100%">${s.i === s.items.length - 1 ? 'Ergebnis ansehen' : 'Nächste Frage'} →</button>` : `<button id="skip" class="secondary" style="margin-top:15px">${s.exam ? 'Keine Antwort' : 'Ich weiß es noch nicht'}</button>`}</div><p class="small" style="text-align:center;margin-top:12px">Mit den Tasten 1–4 kannst du Auswahlantworten geben.</p></section>`,
+    `<section class="question"><p class="small">${q.tag} · ${q.source}</p><div class="row between"><span class="pill">${s.exam ? '📝 Probe' : '🎯 Quiz'} · ${icons[q.c]} ${categories[q.c]}</span><span class="small">Frage ${s.i + 1} von ${s.items.length}</span></div><div class="bar"><i style="width:${(100 * s.i) / s.items.length}%"></i></div>${s.exam ? '<p class="testnotice">Prüfungsmodus: Die Lösungen bleiben bis zum Ende verborgen.</p>' : `<div class="row between"><span class="small">🔥 Serie: ${s.streak}</span><span class="small">⭐ ${s.answers.filter((a) => a.ok).length * 10} XP in dieser Runde</span></div>`}<div class="card" style="margin-top:12px"><h2>${esc(q.q)}</h2>${q.board ? '<div class="trip-play" id="board"></div>' : typed ? `<form id="typeform" class="stack"><label for="typed">Schreibe deine Antwort:</label><input id="typed" autocomplete="off" placeholder="Antwort eingeben" ${s.locked ? 'disabled' : ''} value="${esc(ans?.value || '')}"><button class="primary" ${s.locked ? 'disabled' : ''}>Prüfen</button></form>` : `<div class="answers">${q.options.map((o, i) => `<button data-answer="${i}" class="answer ${s.locked && !s.exam ? (o === q.a ? 'correct' : ans?.value === o ? 'incorrect' : '') : ''}" ${s.locked ? 'disabled' : ''}><span class="letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`}${s.locked ? `<div class="feedback ${!s.exam && !ans.ok ? 'bad' : ''}" role="status"><strong>${s.exam ? 'Antwort gespeichert.' : ans.ok ? '🎉 Richtig! +10 XP' : '💡 Fast! Richtig ist: ' + esc(answerText(q, q.a))}</strong>${s.exam ? '' : `<p>${esc(q.ex)}</p>`}</div><button id="nextQ" class="primary" style="margin-top:15px;width:100%">${s.i === s.items.length - 1 ? 'Ergebnis ansehen' : 'Nächste Frage'} →</button>` : `<button id="skip" class="secondary" style="margin-top:15px">${s.exam ? 'Keine Antwort' : 'Ich weiß es noch nicht'}</button>`}</div><p class="small" style="text-align:center;margin-top:12px">Mit den Tasten 1–4 kannst du Auswahlantworten geben.</p></section>`,
   );
   if (q.board) {
     const root = $('#board');
     main.querySelector('.question>p:last-child').remove();
     if (!s.locked) play(root, q, answer);
     else {
-      root.append(
-        Object.assign(document.createElement('p'), {
-          textContent: 'Deine Antwort: ' + (ans.value || 'Keine Antwort'),
-        }),
-      );
-      if (!s.exam) {
-        const solved = illustration(q, true);
-        if (solved) root.append(solved);
-        if (q.board.type === 'fact' && ans.ok) root.append('Dein Buchstabe: ' + q.board.letter);
+      const feedback = main.querySelector('.feedback');
+      if (!s.exam && q.board.type === 'fact') {
+        root.append(factReview(q, ans.value));
+        if (ans.ok) root.append('Dein Buchstabe: ' + q.board.letter);
+        else feedback.querySelector('strong').textContent = 'Prüfe beide Spuren noch einmal.';
+      } else {
+        const response = document.createElement('p');
+        response.textContent =
+          'Deine Antwort: ' + (s.exam ? ans.value || 'Keine Antwort' : answerText(q, ans.value));
+        root.append(response);
+        if (!s.exam) {
+          const solved = illustration(q, true);
+          if (solved) $('#nextQ').after(solved);
+        }
       }
     }
   }
@@ -351,7 +376,10 @@ function showSession() {
     if (!rules.answer(s, v, ok, stats())) return;
     if (!s.exam) save();
     render();
-    $('#nextQ')?.focus();
+    $('#nextQ')?.focus({ preventScroll: true });
+    main
+      .querySelector(q.board ? '.question h2' : '.feedback')
+      ?.scrollIntoView({ block: q.board ? 'start' : 'nearest' });
   }
   main
     .querySelectorAll('[data-answer]')
@@ -376,7 +404,7 @@ function showSession() {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
-    window.scrollTo(0, 0);
+    main.querySelector('.question')?.scrollIntoView();
   });
 }
 function resultPage() {
@@ -385,7 +413,7 @@ function resultPage() {
     p = Math.round((100 * n) / s.items.length),
     wrong = s.answers.filter((a) => !a.ok);
   put(
-    `<section class="question card center"><div class="eyebrow">Mission abgeschlossen</div><h2>${p >= 90 ? '🏆 Spitzenleistung!' : p >= 65 ? '🎉 Gut gemacht!' : '🌱 Jeder Versuch macht dich besser!'}</h2><div class="result-num">${n} / ${s.items.length}</div><p>${p}% richtig · ⭐ ${10 * n} XP</p><div class="bar"><i style="width:${p}%"></i></div><div class="row" style="justify-content:center;margin:15px 0"><button class="primary" id="again">Neue Runde</button>${wrong.length ? '<button class="gold" id="retry">Fehler erneut üben</button>' : ''}<button id="resultHome">Startseite</button></div><div style="text-align:left"><h3>Deine Antworten</h3>${s.answers.map((a) => `<div class="review"><b>${a.ok ? '✅' : '❌'} ${esc(a.q.q)}</b><p class="small">Deine Antwort: ${esc(a.value || 'Keine Antwort')}</p>${!a.ok ? `<p><b>Richtig:</b> ${esc(a.q.a)}</p>` : ''}</div>`).join('')}</div></section>`,
+    `<section class="question card center"><div class="eyebrow">Mission abgeschlossen</div><h2>${p >= 90 ? '🏆 Spitzenleistung!' : p >= 65 ? '🎉 Gut gemacht!' : '🌱 Jeder Versuch macht dich besser!'}</h2><div class="result-num">${n} / ${s.items.length}</div><p>${p}% richtig · ⭐ ${10 * n} XP</p><div class="bar"><i style="width:${p}%"></i></div><div class="row" style="justify-content:center;margin:15px 0"><button class="primary" id="again">Neue Runde</button>${wrong.length ? '<button class="gold" id="retry">Fehler erneut üben</button>' : ''}<button id="resultHome">Startseite</button></div><div style="text-align:left"><h3>Deine Antworten</h3>${s.answers.map((a) => `<div class="review"><b>${a.ok ? '✅' : '❌'} ${esc(a.q.q)}</b><p class="small">Deine Antwort: ${esc(answerText(a.q, a.value))}</p>${!a.ok ? `<p><b>Richtig:</b> ${esc(answerText(a.q, a.q.a))}</p>` : ''}</div>`).join('')}</div></section>`,
   );
   const code = codeFor(s.answers);
   if (code) main.querySelector('.result-num').after(code);
@@ -399,14 +427,12 @@ function resultPage() {
       }
     }
   });
-  main
-    .querySelector('#resultHome')
-    .after(
-      Object.assign(document.createElement('button'), {
-        textContent: 'Entdeckertour',
-        onclick: () => goto('tour'),
-      }),
-    );
+  main.querySelector('#resultHome').after(
+    Object.assign(document.createElement('button'), {
+      textContent: 'Entdeckertour',
+      onclick: () => goto('tour'),
+    }),
+  );
   click('again', () => {
     session = null;
     render();

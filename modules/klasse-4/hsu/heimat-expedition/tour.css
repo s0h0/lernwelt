@@ -104,12 +104,7 @@ button.trip-tile {
   max-width: 790px;
   margin: 16px auto;
 }
-.trip-preview .eyebrow {
-  margin-top: 22px;
-}
-.trip-preview h2 {
-  margin-bottom: 14px;
-}
+
 .trip-papers .trip-list {
   margin-bottom: 8px;
 }
@@ -214,16 +209,21 @@ button.trip-tile {
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 14px;
+  grid-template-areas: 'map guide' 'map controls';
+  gap: 10px;
 }
-.trip-pin {
+.trip-map button.trip-pin {
   position: absolute;
   background: var(--navy);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 2px solid white;
   color: white;
-  width: clamp(27px, 6vw, 36px);
+  width: clamp(26px, 8vw, 36px);
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  touch-action: manipulation;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -232,11 +232,7 @@ button.trip-tile {
   line-height: 1;
   user-select: none;
 }
-.trip-chart .trip-pin {
-  cursor: pointer;
-}
-.trip-pin.picked,
-.trip-chart .trip-pin:hover {
+.trip-map button.trip-pin.picked {
   background: #ffcf60;
   color: #18384c;
   border-color: #18384c;
@@ -267,7 +263,8 @@ button.trip-tile {
 @media (max-width: 620px) {
   .trip-chart {
     grid-template-columns: minmax(0, 1fr);
-    gap: 3px;
+    grid-template-areas: 'guide' 'map' 'controls';
+    gap: 4px;
   }
   button.trip-banner {
     gap: 10px;
@@ -340,4 +337,157 @@ button.trip-tile {
   border: 2px solid #18384c;
   overflow: hidden;
   border-radius: 4px 4px 16px 16px;
+}
+.trip-head,
+.trip-modes {
+  max-width: 790px;
+  margin: auto;
+}
+.trip-head,
+.trip-preview,
+.question,
+.trip-modes button,
+.question .feedback {
+  scroll-margin-top: 70px;
+}
+.trip-head .row button {
+  padding: 9px 11px;
+}
+.trip-head h1 {
+  font-size: clamp(25px, 4vw, 36px);
+}
+.trip-preview .eyebrow {
+  margin-top: 0;
+  letter-spacing: 1px;
+}
+.trip-preview h2 {
+  margin: 12px 0;
+  font-size: clamp(20px, 3vw, 25px);
+}
+.trip-steps {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.trip-preview .trip-code {
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 12px 0;
+}
+.trip-step {
+  border-left: 4px solid var(--green);
+  padding: 10px 12px;
+  background: #f2f8f6;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.trip-step .trip-keys {
+  margin-bottom: 4px;
+}
+.trip-step span {
+  font-size: 14px;
+}
+.trip-guide {
+  display: grid;
+  align-content: center;
+  grid-area: guide;
+}
+.trip-guide output:not(:empty) + span {
+  display: none;
+}
+
+.trip-chart .trip-map {
+  grid-area: map;
+}
+.trip-chart .trip-guide {
+  align-self: end;
+}
+.trip-controls {
+  grid-area: controls;
+  align-self: start;
+}
+.trip-chart .trip-keys {
+  gap: 5px;
+  margin: 6px 0;
+}
+.trip-chart .trip-keys button {
+  padding: 5px;
+  flex: 1;
+  min-width: 40px;
+}
+.trip-chart output {
+  display: block;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--mint);
+  font-weight: bold;
+}
+.trip-chart output:empty {
+  display: none;
+}
+.trip-map [data-target] {
+  cursor: pointer;
+}
+.trip-map svg text {
+  pointer-events: none;
+}
+.trip-map svg :is(path, rect, g:not([fill='none'])).picked {
+  fill: #ffcd61;
+  stroke: #855519;
+  stroke-width: 3;
+}
+.trip-map svg g.picked .trip-river {
+  stroke: #984313;
+  stroke-width: 11;
+}
+@media (hover: hover) {
+  .trip-map svg [data-target]:hover {
+    filter: brightness(0.88);
+  }
+}
+.trip-actions button {
+  flex-grow: 1;
+  padding: 10px;
+}
+.trip-actions button.trip-reveal {
+  background: transparent;
+  text-decoration: underline;
+}
+.trip-play .trip-stage .trip-step button {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 620px) {
+  .trip-guide {
+    font-size: 15px;
+    min-height: 4.5em;
+  }
+  .trip-head .row button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .trip-map {
+    margin: 3px auto;
+    width: min(100%, 310px);
+  }
+  .trip-chart .trip-keys {
+    gap: 4px;
+  }
+  .trip-chart .trip-keys button {
+    min-width: 36px;
+  }
+}
+.question h2,
+.trip-play {
+  scroll-margin-top: 70px;
+}
+.flash[hidden] {
+  display: none;
+}
+.split:has(.trip-play) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.trip-guide output:not(:empty) {
+  padding: 4px 10px;
 }
