@@ -48,6 +48,10 @@ Serve the repository over HTTP locally (e.g. `python -m http.server 8000`), then
 
 ## Privacy and limitations
 
-Use nicknames; do not enter sensitive personal data. Profiles are browser-local, not authenticated accounts. Anyone with access to the browser can see them. Clearing site data removes local progress; export backups regularly. Import replaces all existing local data after confirmation. Devices do not synchronize automatically. GitHub hosts public static files; never commit learner data. No analytics or tracking scripts are added. See [architecture](docs/architecture.md) for cloud synchronization considerations.
+Use nicknames; do not enter sensitive personal data. Profiles are browser-local, not authenticated accounts. Anyone with access to the browser can see them. Clearing site data removes local progress; export backups regularly. Import replaces all existing local data after confirmation. Devices do not synchronize automatically. GitHub hosts public static files; never commit learner data. Optional analytics adapter is installed but disabled until the operator configures and approves it; no provider script loads without opt-in. See [architecture](docs/architecture.md) for cloud synchronization considerations.
 
 HSU content is an unofficial learning aid; original map attribution is preserved inside the module. Validate new content against teacher-provided scope and relevant curriculum. 
+
+## Optional analytics and licensing
+
+See [analytics activation checklist](docs/analytics.md) and [privacy information](privacy.html). Usage analytics is currently disabled; learner profiles remain local. See [third-party notices](THIRD_PARTY_NOTICES.md) for map data attribution and current licensing status. No general open-source license has been selected.
