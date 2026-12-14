@@ -82,6 +82,7 @@ async function run() {
           if (name !== 'webkit') await context.setOffline(true);
         });
         await require('./modules-browser.cjs')(page, url);
+        await require('./preschool-browser.cjs').offline(page, url);
         assert.deepEqual(errors, []);
         console.log(name, 'offline HSU regression passed');
       } finally {

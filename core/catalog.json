@@ -159,6 +159,30 @@
         "cover.svg",
         "activities.mjs"
       ]
+    },
+    {
+      "id": "vorschule.entdeckerreise",
+      "title": "Meine erste Entdeckerreise",
+      "description": "Mit Fini Buchstaben, Laute, Zahlen und Mengen entdecken.",
+      "path": "modules/vorschule/entdeckerreise/index.html",
+      "type": "preschool",
+      "status": "published",
+      "assets": [
+        "art.mjs",
+        "audio.mjs",
+        "bank.mjs",
+        "fox.svg",
+        "games.mjs",
+        "journey.css",
+        "journey.mjs",
+        "land.svg",
+        "path.mjs",
+        "speech.mjs",
+        "start.mjs",
+        "stimme.mjs",
+        "stimme.ulaw",
+        "trace.mjs"
+      ]
     }
   ]
 }

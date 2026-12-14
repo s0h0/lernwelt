@@ -9,3 +9,5 @@ Base 220ea3a. Each stage requires passing applicable unit, integration, browser,
 5. Zahlenmeister, Geometrie-Werkstatt, Rechtschreibdetektive, Grammatik-Abenteuer, Rathaus-Expedition. At least 24 cards, 60 exercises, three games and two exams each.
 6. Run full suite and review curriculum coverage, privacy, documentation and release artifact. Open a PR against main. Keep incomplete work in draft.
 7. Apply the [shared design standard](module-design.md) to all seven dashboards. Add two subject-specific interactive stations to each new module. Verify every solution path, keyboard retry, offline availability and narrow layouts before updating the preview.
+
+8. Separate preschool milestone. Define 31 learning objectives in four domains, then author tasks and offline speech, then implement the illustrated route, play and review modes, rewards and family controls. Validate all task renderers, local profiles, touch, offline playback and the seven existing primary school modules. Supply a private preview before merging.

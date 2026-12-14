@@ -43,3 +43,11 @@ All seven entry screens use the same illustrated dashboard and progress metrics 
 The six learning modules supply their own `activities.mjs`. At mount time `workshop.mjs` registers interactive tasks under stable `werkstatt.<station>.<slug>` IDs in a copy of the module index. Topic IDs link them to the same skill levels and curriculum sources as conventional questions. Guided rounds follow an authored progression. The separate question pool keeps ordinary quizzes, exams and word puzzles compatible.
 
 Free play has no submit callback. Guided play and due reviews use the same renderer and session lock, so a correct attempt earns 10 XP once. State such as selected map buildings or coins stays in page memory. Only the existing progress data and scheduling metadata enter backups. The catalog caches the activity files alongside module content. Shared scripts and styles are explicit service worker dependencies.
+
+## Separate preschool journey
+
+The catalog entry of type `preschool` is published independently of grade and subject filters. The portal displays it above the primary school grid. Its stable ID `vorschule.entdeckerreise` works with guest and named profiles, including existing version 1 backups. No new profile grade or storage fields are introduced.
+
+The adapter uses the shared record and review functions. Each lesson starts at level 1. Its four-task round selects one due item when possible, then prioritizes unseen tasks and the current level. The first submitted result counts once, including a skip. A correction after a miss gives practice feedback and leaves the original error for a later independent attempt. The free-play option never calls the recorder. Stars, album and chapter animals are derived from successful IDs. The garden display and sound preferences reset when the page is left.
+
+Spoken instructions use Web Audio with a local binary clip bank. The browser requests one common file regardless of task, then decodes individual segments in memory. All module files are declared in the catalog. Only a completion signal for a scored round uses the existing consent adapter. No profile, answer, audio input or individual task identifier is sent.

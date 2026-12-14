@@ -293,3 +293,53 @@ form input,
     min-width: min(92px, 100%);
   }
 }
+
+.preschool-link {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  text-decoration: none;
+  background: #fff0c7;
+  border: 2px solid #e6ca82;
+  border-radius: 22px;
+  padding: 12px 24px;
+}
+.preschool-link img {
+  width: clamp(78px, 11vw, 125px);
+}
+.preschool-link strong {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #16634e;
+}
+.preschool-link h2,
+.preschool-link p {
+  margin: 3px 0;
+}
+.preschool-link .moduleLink {
+  margin-left: auto;
+  text-align: center;
+  white-space: nowrap;
+}
+.preschool-link:hover {
+  border-color: var(--green);
+}
+@media (max-width: 640px) {
+  .preschool-link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: 15px;
+    gap: 12px;
+  }
+  .preschool-link .moduleLink {
+    grid-column: span 2;
+    width: 100%;
+  }
+  .preschool-link h2 {
+    font-size: 20px;
+    line-height: 1.15;
+  }
+  .preschool-link p {
+    font-size: 14px;
+  }
+}

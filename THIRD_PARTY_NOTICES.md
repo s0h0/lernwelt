@@ -7,3 +7,7 @@ Original HSU module attribution is preserved: © Bundesamt für Kartographie und
 
 ## Contributor guidance
 Verify source provenance and redistribution rights before publishing new content. Preserve existing source attribution and licenses. Do not copy school worksheets, illustrations or other third-party content without appropriate rights. This notice does not grant additional rights in third-party material.
+
+## Vorschule
+
+Bundled German prompts are synthetic speech rendered locally using Piper and the [Thorsten medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium). The [model card](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) identifies the [Thorsten-Voice dataset](https://github.com/thorstenMueller/Thorsten-Voice) as CC0. Neither the inference runtime nor the model is distributed with the site.
