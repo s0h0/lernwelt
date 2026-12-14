@@ -44,7 +44,7 @@ Create `modules/klasse-<grade>/<subject>/<topic-slug>/index.html` and register i
 
 ## Development and deployment
 
-Serve the repository over HTTP locally (e.g. `python -m http.server 8000`), then open the root URL. Do not rely on file:// for shared storage or service workers. Run `node --test tests/*.test.cjs`. GitHub Pages deploys the main branch root. Update the service-worker cache version when releasing changed offline assets or catalog entries. Test the portal and modules on desktop and mobile before publishing.
+Serve the repository over HTTP locally (e.g. `python -m http.server 8000`), then open the root URL. Do not rely on file:// for shared storage or service workers. Run `node --test tests/*.test.cjs`. GitHub Pages deployment is defined in .github/workflows/pages.yml. Set Settings → Pages → Source to GitHub Actions once. The workflow tests and publishes the static site on main pushes; it can also be started manually. To reopen the consent dialog use https://s0h0.github.io/lernwelt/?privacy=1 . Update the service-worker cache version when releasing changed offline assets or catalog entries. Test the portal and modules on desktop and mobile before publishing.
 
 ## Privacy and limitations
 
