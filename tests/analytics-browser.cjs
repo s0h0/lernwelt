@@ -8,7 +8,7 @@ const cfg=require('../core/analytics-config.json');
  try {
   const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}}), page=await context.newPage();
   await page.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{get:()=> '1',configurable:true}));
-  const collected=[];let sdkLoads=0;const errors=[];
+  const collected=[],externalUmami=[];let sdkLoads=0;const errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   const origin='https://s0h0.github.io/lernwelt/';
   await context.route('**/*',async r=>{
@@ -20,14 +20,15 @@ const cfg=require('../core/analytics-config.json');
     const ext=path.extname(file),mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}[ext]||'application/octet-stream';
     return r.fulfill({status:200,contentType:mime,body:fs.readFileSync(file)});
    }
+   if(url.hostname.endsWith('umami.is'))externalUmami.push(req.url());
    if(req.method()==='POST'&&url.hostname.endsWith('umami.is')){
     collected.push(req.postDataJSON());return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'});
    }
    if(req.method()==='OPTIONS'&&url.hostname.endsWith('umami.is'))return r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*'}});
    return r.abort();
   });
-  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).waitFor();await page.waitForFunction(()=>typeof window.umami?.track==='function');assert.equal(sdkLoads,1);assert.equal(collected.length,0);assert.equal(await page.evaluate(()=>navigator.doNotTrack),'1');assert.match(await page.locator('#analytics-dialog-status').textContent(),/Do Not Track/);
-  await page.getByRole('button',{name:'Ablehnen',exact:true}).click();assert.equal(sdkLoads,1);assert.equal(collected.length,0);
+  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).waitFor();await page.waitForFunction(()=>typeof window.umami?.track==='function');assert.equal(sdkLoads,1);assert.equal(collected.length,0);assert.equal(externalUmami.length,0);assert.equal(await page.evaluate(()=>navigator.doNotTrack),'1');assert.match(await page.locator('#analytics-dialog-status').textContent(),/Do Not Track/);
+  await page.getByRole('button',{name:'Ablehnen',exact:true}).click();assert.equal(sdkLoads,1);assert.equal(collected.length,0);assert.equal(externalUmami.length,0);
   await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Zustimmen (Eltern)',exact:true}).click();
   await page.waitForFunction(()=>typeof window.umami?.track==='function',{},{timeout:20000});
   await page.waitForFunction(()=>document.querySelector('#analytics-settings [role=status]')?.textContent.includes('Tracker geladen'));
