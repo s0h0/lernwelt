@@ -6,6 +6,7 @@ const yes={version:cfg.consentVersion,choice:'yes',parentConfirmed:true,at:'2026
 test('embedded configuration matches documented JSON',()=>assert.deepEqual(CONFIG,cfg));
 test('only explicit current adult consent enables statistics',()=>{assert.equal(configured(cfg),true);assert.equal(allowedBy(cfg,decision(JSON.stringify(yes),cfg),signals),true);for(const r of [null,{...yes,choice:'no'},{...yes,parentConfirmed:false},{...yes,version:2},{...yes,at:'invalid'}])assert.equal(allowedBy(cfg,decision(JSON.stringify(r),cfg),signals),false)});
 test('kill switch, wrong endpoint and privacy signals block',()=>{assert.equal(allowedBy({...cfg,enabled:false},yes,signals),false);assert.equal(allowedBy({...cfg,scriptUrl:'https://example.com/script.js'},yes,signals),false);for(const s of [{dnt:true},{gpc:true},{online:false},{secure:false},{production:false}])assert.equal(allowedBy(cfg,yes,{...signals,...s}),false)});
+test('DNT requires explicit site exception, GPC and refusal always win',()=>{const dnt={...signals,dnt:true},exception={...yes,dntException:true};assert.equal(allowedBy(cfg,yes,dnt),false);assert.equal(allowedBy(cfg,exception,dnt),true);assert.equal(allowedBy(cfg,{...exception,choice:'no'},dnt),false);assert.equal(allowedBy(cfg,exception,{...dnt,gpc:true}),false)});
 test('invalid or legacy storage rejected',()=>{for(const r of ['invalid','{}','null',JSON.stringify({version:1,choice:'yes'}),JSON.stringify({version:2,choice:'yes',token:'old'})])assert.equal(decision(r,cfg),null)});
 test('source parses',()=>new vm.Script(fs.readFileSync(require.resolve('../core/analytics.js'),'utf8')));
 
@@ -41,11 +42,11 @@ test('accept loads SDK immediately without configuration fetch and closes forced
  const src=fs.readFileSync(require.resolve('../core/analytics.js'),'utf8'),store=new Map();
  function el(tag){return {tag,style:{},dataset:{},children:[],open:false,append(...x){this.children.push(...x)},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},addEventListener(){},showModal(){this.open=true},close(){this.open=false}}}
  const body=el('body'),head=el('head'),d={currentScript:{src:'https://s0h0.github.io/lernwelt/core/analytics.js?v=2026.12.14.4',dataset:{module:'portal'}},readyState:'complete',body,head,createElement:el,createTextNode:t=>t,addEventListener(){}};
- const w={navigator:{onLine:true},isSecureContext:true,location:{hostname:'s0h0.github.io',href:'https://s0h0.github.io/lernwelt/?privacy=1'},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener(){}};
+ const w={navigator:{onLine:true,doNotTrack:'1'},isSecureContext:true,location:{hostname:'s0h0.github.io',href:'https://s0h0.github.io/lernwelt/?privacy=1'},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener(){}};
  let fetchCount=0;
  vm.runInNewContext(src,{window:w,document:d,URL,fetch:()=>{fetchCount++;throw Error('unexpected config request')},setInterval:()=>1,clearInterval(){}});
  const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);
  dlg.children.find(e=>e.tag==='div').children[0].onclick();
- assert.equal(dlg.open,false);assert.equal(JSON.parse(store.get('lernwelt.analytics.consent.v3')).choice,'yes');assert.equal(head.children.length,1);assert.equal(w.LernweltAnalytics.isEnabled(),true);assert.equal(fetchCount,0);
+ assert.equal(dlg.open,false);assert.equal(JSON.parse(store.get('lernwelt.analytics.consent.v3')).choice,'yes');assert.equal(JSON.parse(store.get('lernwelt.analytics.consent.v3')).dntException,true);assert.equal(head.children.length,1);assert.equal(head.children[0].dataset.doNotTrack,'false');assert.equal(w.LernweltAnalytics.isEnabled(),true);assert.equal(fetchCount,0);
  await new Promise(resolve=>setImmediate(resolve));assert.equal(dlg.open,false);
 });
