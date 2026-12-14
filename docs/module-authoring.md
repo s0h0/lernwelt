@@ -12,8 +12,14 @@ A module represents a coherent topic or an exam preparation unit, not an entire 
 
 ## AI authoring brief
 
-Generate a self-contained HTML learning module for the supplied grade, subject, curriculum scope and exam topics. Use the existing HSU module as the UX reference and the starter as the integration reference. Include learning cards, differentiated quizzes, varied learning games, immediate constructive feedback, targeted repetition and a practice exam. Use the shared profile API, stable IDs, accessible controls, responsive layout and offline assets. Do not invent exam requirements, use private learner data, or modify other modules. Add a catalog record and document sources and any uncertainty. Deliver a reviewable change with functional tests.
+Use the shared module template to create a learning module for the supplied grade, subject, curriculum scope and exam topics. Use the existing HSU module as the UX reference and the starter as the integration reference. Include learning cards, differentiated quizzes, varied learning games, immediate constructive feedback, targeted repetition and a practice exam. Use the shared profile API, stable IDs, accessible controls, responsive layout and offline assets. Do not invent exam requirements, use private learner data, or modify other modules. Add a catalog record and document sources and any uncertainty. Deliver a reviewable change with functional tests.
 
 ## Optional platform analytics
 
 Load the shared analytics adapter with the module ID in `data-module` and call its allowlisted event API at genuine completion boundaries. See [analytics.md](analytics.md). Never pass names, profile IDs, scores, answers or custom payloads. No third-party tracking code directly in modules.
+
+## Shared module template
+
+Copy the entire templates/module directory. Replace the two-level root prefix with four levels in HTML and both ES modules. Set the same ID in analytics, the lesson and the catalog. List start.mjs, content.mjs, cover.svg and any further dependencies in the catalog assets array relative to the entry page.
+
+Use topic(id, title, source, cards, rows) and defineModule(id, topics, exams). Cards use one title|answer pair per line. Exercise lines use key|level|prompt|answer|distractor|distractor|explanation|kind|tag. The last two default to choice and Lehrplanbezug. Use number for unit-free decimal fields, exact for spelling and word for case-insensitive input. Use immutable topic and question keys, distinct plausible choices and explicit units. Set a source such as M3/4 3.1 and classify extensions as Vertiefung or Zusatzwissen. Never copy official assessment materials.

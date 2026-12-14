@@ -20,4 +20,10 @@ Keep the public portal URL stable. Add modules instead of overwriting existing t
 
 ## Optional usage analytics
 
-Consent-gated Umami adapter with aggregate events and foreground activity estimates. Configuration is disabled until operator setup and privacy review. It is not part of local learner persistence. See [analytics.md](analytics.md).
+Consent-gated Umami adapter with aggregate events and foreground activity estimates. See the embedded production configuration and operator checklist. It is not part of local learner persistence. See [analytics.md](analytics.md).
+
+## Shared framework
+
+Native ES modules in core/learning separate pure session and scheduling rules from UI and topic definitions. A quiz records each locked answer once. Exams keep answers in page memory, commit one batch at the end and discard unfinished attempts. Events pass only existing allowlisted completion names to the consent adapter. Production analytics is enabled in the current configuration subject to consent and privacy signals.
+
+Statistics can include learning version 1. Skills track levels 1–3 and up to four recent booleans. Each group of five raises the level for 4–5 successes or lowers it for 0–2. Review steps schedule 1, 3, 7, 14 and 30 days after success. Errors are due immediately. Old v1 data initializes lazily. Old clients can read new backups but discard scheduling metadata on save. Keep current backups when downgrading.

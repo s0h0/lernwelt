@@ -13,6 +13,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.cjs
-      - run: npm install --no-save --no-package-lock playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save --no-package-lock playwright@1.58.2 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: node tests/analytics-browser.cjs
+      - run: BROWSERS=chromium,firefox,webkit node tests/learning-browser.cjs

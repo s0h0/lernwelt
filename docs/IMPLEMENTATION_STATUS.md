@@ -8,3 +8,5 @@ Branch feature/adaptive-learning-platform. Baseline 220ea3a, 14 December 2026.
 Next step: implement phase 1 against the baseline fixtures.
 
 Checkout baseline passed 12 Node tests, the real SDK interception test, and offline Chromium and Firefox HSU regression at 360 px. Review confirmed the legacy exam delays scoring through the last submission. Fixture includes prompts, distractors, explanations, notes and map keys.
+
+Phase 1 complete. 17 Node checks passed. Chromium, Firefox and WebKit ran the offline template and HSU regression. Review caught a template import depth mismatch, now covered. Local WebKit requires user-local Debian libraries, independently checked with ctypes and linked into its bundle. Playwright host discovery checks the system cache only, so local runs use PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1. All tests run. WebKit offline uses a disconnected HTTP server because its emulated offline mode blocked navigation before the worker. CI installs system dependencies. Next: Größenlabor.
