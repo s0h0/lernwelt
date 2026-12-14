@@ -1,0 +1,42 @@
+"""Build the offline German voice bank using Python 3.12, piper-tts 1.3 and the Thorsten medium model."""
+import audioop
+import json
+from pathlib import Path
+import subprocess
+import sys
+import hashlib
+
+import numpy as np
+from piper import PiperVoice, SynthesisConfig
+import onnxruntime as rt
+
+base = Path(__file__).resolve().parents[1]
+folder = base / "modules/vorschule/entdeckerreise"
+sentences = json.loads(subprocess.check_output(["node",base / "tools/vorschule-voice.mjs"]))
+model = Path(sys.argv[1])
+cache = model.parent / 'clips'
+cache.mkdir(exist_ok=True)
+voice = PiperVoice.load(model)
+options = rt.SessionOptions()
+options.intra_op_num_threads = 2
+voice.session = rt.InferenceSession(str(model),options,providers=['CPUExecutionProvider'])
+atlas = {}
+with (folder / "stimme.ulaw").open("wb") as out:
+    for key,text in sentences.items():
+        dest = cache / hashlib.sha256(text.encode()).hexdigest()
+        if not dest.exists():
+            config = SynthesisConfig(length_scale=1.13, noise_scale=.45, noise_w_scale=.28)
+            chunks = [c.audio_int16_bytes for c in voice.synthesize(text,syn_config=config)]
+            data = bytes(4500).join(chunks)
+            if not data:
+                raise RuntimeError(text)
+            samples = np.frombuffer(data,dtype='<i2')
+            active = np.where(np.abs(samples)>300)[0]
+            samples = samples[max(0,active[0]-1400):active[-1]+2300]
+            pcm = audioop.ratecv(samples.tobytes(),2,1,22050,16000,None)[0]
+            dest.write_bytes(audioop.lin2ulaw(pcm,2))
+        clip = dest.read_bytes()
+        atlas[key] = [out.tell(),len(clip)]
+        out.write(clip)
+print(len(atlas),'clips')
+(folder / 'stimme.mjs').write_text('export default ' + json.dumps(atlas, ensure_ascii=False, indent=1) + ';\n')
