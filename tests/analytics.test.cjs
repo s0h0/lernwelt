@@ -7,3 +7,17 @@ test('only explicit current adult consent enables statistics',()=>{assert.equal(
 test('kill switch, wrong endpoint and privacy signals block',()=>{assert.equal(allowedBy({...cfg,enabled:false},yes,signals),false);assert.equal(allowedBy({...cfg,scriptUrl:'https://example.com/script.js'},yes,signals),false);for(const s of [{dnt:true},{gpc:true},{online:false},{secure:false},{production:false}])assert.equal(allowedBy(cfg,yes,{...signals,...s}),false)});
 test('invalid or legacy storage rejected',()=>{for(const r of ['invalid','{}','null',JSON.stringify({version:1,choice:'yes'}),JSON.stringify({version:2,choice:'yes',token:'old'})])assert.equal(decision(r,cfg),null)});
 test('source parses',()=>new vm.Script(fs.readFileSync(require.resolve('../core/analytics.js'),'utf8')));
+
+test('first visit loads no third-party script; opt-in loads once; withdrawal blocks send',async()=>{
+ const src=fs.readFileSync(require.resolve('../core/analytics.js'),'utf8'),nodes={},writes=[],store=new Map(),listeners={};
+ function el(tag){return {tag,style:{},dataset:{},children:[],open:false,append(...x){this.children.push(...x);for(const n of x)if(n&&n.tag==='script')writes.push(n)},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},addEventListener(){},showModal(){this.open=true},close(){this.open=false},remove(){}}}
+ const body=el('body'),head=el('head'),d={currentScript:{src:'https://s0h0.github.io/lernwelt/core/analytics.js',dataset:{module:'portal'}},readyState:'complete',body,head,visibilityState:'visible',createElement:el,createTextNode:t=>t,addEventListener(){}};
+ const w={navigator:{onLine:true},isSecureContext:true,location:{hostname:'s0h0.github.io'},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener:(k,fn)=>listeners[k]=fn};
+ vm.runInNewContext(src,{window:w,document:d,URL,fetch:async()=>({ok:true,json:async()=>cfg}),setInterval:()=>1,clearInterval(){}});
+ await new Promise(resolve=>setImmediate(resolve));
+ const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(writes.length,0);
+ const buttons=dlg.children.find(e=>e.tag==='div').children;buttons[1].onclick();assert.equal(writes.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
+ buttons[0].onclick();assert.equal(writes.length,1);assert.equal(w.LernweltAnalytics.isEnabled(),true);
+ let sends=0;w.umami={track:fn=>{fn({screen:'100x100',language:'de'});sends++}};writes[0].onload();assert.ok(sends>0);
+ buttons[1].onclick();const n=sends;assert.equal(w.LernweltAnalytics.event('quiz_completed'),false);assert.equal(w.lernweltBeforeSend('event',{}),false);assert.equal(sends,n);
+});
