@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict');
 const modules = require('../core/catalog.json').modules.filter((m) => m.type === 'learning');
-module.exports = async function checkModules(page, url) {
+module.exports = async function checkModules(page, url, selected=modules) {
   const button = (name) => page.getByRole('button', { name, exact: true }).click();
   const nav = (name) => page.locator('nav').getByText(name, { exact: true }).click();
-  for (const m of modules) {
+  for (const m of selected) {
     await page.goto(url + m.path);
     await page.getByRole('heading', { name: m.title, exact: true }).waitFor();
     const stats = () => page.evaluate((id) => Lernwelt.stats(id), m.id);

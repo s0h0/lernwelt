@@ -16,3 +16,5 @@ Phase 2 complete. 19 Node checks passed including independent calculations over 
 Phase 3 complete. 20 Node checks passed. Chromium axe WCAG A/AA checks, 320 px layout, keyboard, interrupted exam, cache transition, profile isolation, offline activities and intercepted SDK passed. Review fixed low locked-badge contrast, wrapping and an overwrite risk after corrupt storage reads. Next: HSU migration.
 
 Phase 4 complete. All 22 Node checks passed. The snapshot matches 130 questions, choices, notes and 75 targets. Legacy-to-current backup tests preserved XP, map errors and exam data. Three browsers passed offline card, map keyboard correction, paired matching, automatic quiz, exam, retry and reload. Shared theme extraction rechecked in Chromium including axe. Review retained typed-answer aliases and original category caps. Next: five new modules.
+
+Phase 5a. Zahlenmeister includes 24 cards and 72 exercises. 23 Node checks and focused Chromium offline games, training, exam and reload passed. Review checked the carry, rounding and remainder examples. Next: Geometrie-Werkstatt.

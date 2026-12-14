@@ -68,6 +68,23 @@
         "content.mjs",
         "cover.svg"
       ]
+    },
+    {
+      "id": "klasse-4.mathematik.zahlenmeister",
+      "grade": 4,
+      "subject": "mathematik",
+      "title": "Zahlenmeister",
+      "description": "Entdecke Zahlen bis zur Million und knacke Rechenrätsel.",
+      "topic": "Zahlen und Operationen",
+      "path": "modules/klasse-4/mathematik/zahlenmeister/index.html",
+      "icon": "🧮",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg"
+      ]
     }
   ]
 }
