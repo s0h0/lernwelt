@@ -73,14 +73,19 @@ function showCue(q, stage) {
         objects(Number(q.cue), { three: ['🐥', '🐢', '🐌', '🍓'][q.scene], five: '🫧', jump: '🪷' }[q.theme]),
       );
     } else stage.append(cue);
-  } else if (q.phoneme)
-    stage.append(
-      label(
-        button('👂', () => speak(['Laut ' + q.phoneme]), 'cue'),
-        'Laut anhören',
-      ),
-    );
-  else if (q.noise)
+  } else if (q.phoneme) {
+    const replay = button('', () => speak(['Laut ' + q.phoneme]), 'cue word-pair');
+    const ear = icon('👂');
+    ear.setAttribute('aria-hidden', 'true');
+    replay.append(ear);
+    for (const word of q.examples) {
+      const sample = el('span');
+      sample.append(el('b', word[0]), word.slice(1));
+      replay.append(' ', sample);
+    }
+    replay.title = 'Anfang noch einmal hören';
+    stage.append(replay);
+  } else if (q.noise)
     stage.append(
       label(
         button('🔊', () => speak([], q), 'cue'),

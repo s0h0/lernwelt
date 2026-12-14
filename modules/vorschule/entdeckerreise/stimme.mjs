@@ -3,792 +3,796 @@ export default {
   0,
   92083
  ],
- "Prima! Weiter geht’s!": [
+ "Hör auf den Anfang.": [
   92083,
+  19430
+ ],
+ "Prima! Weiter geht’s!": [
+  111513,
   30150
  ],
  "Das hast du toll gemacht!": [
-  122233,
+  141663,
   17702
  ],
  "Probier es noch einmal. Ich zeige dir einen Tipp.": [
-  139935,
+  159365,
   50973
  ],
  "Schau mal hier!": [
-  190908,
+  210338,
   14515
  ],
  "Tippe auf das Auge und schau genau hin.": [
-  205423,
+  224853,
   34459
  ],
  "Auf den Bildern kannst du etwas entdecken.": [
-  239882,
+  259312,
   33355
  ],
  "Tippe auf ein Bild und dann auf den grünen Haken.": [
-  273237,
+  292667,
   39300
  ],
  "Tippe auf die Glühbirne, wenn du Hilfe brauchst.": [
-  312537,
+  331967,
   39709
  ],
  "Decke zwei Karten auf. Suche immer den großen und den kleinen Buchstaben.": [
-  352246,
+  371676,
   72141
  ],
  "Du hast eine Schatztruhe gefunden. Tippe auf die Truhe!": [
-  424387,
+  443817,
   50661
  ],
  "Hurra! Ein Stern für dein Entdeckerbuch!": [
-  475048,
+  494478,
   41739
  ],
  "Du hast alle Orte entdeckt! Lass uns noch einmal spielen.": [
-  516787,
+  536217,
   53756
  ],
  "Versuche es noch einmal.": [
-  570543,
+  589973,
   25788
  ],
  "Tippe auf den Lautsprecher, um die Aufgabe noch einmal zu hören.": [
-  596331,
+  615761,
   53127
  ],
  "Tippe zum Schluss auf den grünen Haken.": [
-  649458,
+  668888,
   31082
  ],
  "Mit Plus legst du etwas dazu. Mit Minus nimmst du etwas weg.": [
-  680540,
+  699970,
   56665
  ],
  "Tippe auf die Bilder und hör dir die Namen an. Dann wähle mit dem Haken.": [
-  737205,
+  756635,
   61705
  ],
  "Jetzt bist du dran!": [
-  798910,
+  818340,
   14923
  ],
  "Auf den linken Teller kommen": [
-  813833,
+  833263,
   26326
  ],
  "Folge den Punkten. Beginne beim Stern.": [
-  840159,
+  859589,
   44506
  ],
  "Mach weiter!": [
-  884665,
+  904095,
   13160
  ],
  "null": [
-  897825,
+  917255,
   8685
  ],
  "eins": [
-  906510,
+  925940,
   10096
  ],
  "zwei": [
-  916606,
+  936036,
   9791
  ],
  "drei": [
-  926397,
+  945827,
   8320
  ],
  "vier": [
-  934717,
+  954147,
   8838
  ],
  "fünf": [
-  943555,
+  962985,
   8566
  ],
  "sechs": [
-  952121,
+  971551,
   9148
  ],
  "sieben": [
-  961269,
+  980699,
   9380
  ],
  "acht": [
-  970649,
+  990079,
   7265
  ],
  "neun": [
-  977914,
+  997344,
   9793
  ],
  "zehn": [
-  987707,
+  1007137,
   9074
  ],
  "Maus": [
-  996781,
+  1016211,
   9404
  ],
  "Mond": [
-  1006185,
+  1025615,
   8447
  ],
  "Nase": [
-  1014632,
+  1034062,
   10482
  ],
  "Nuss": [
-  1025114,
+  1044544,
   8418
  ],
  "Löwe": [
-  1033532,
+  1052962,
   9812
  ],
  "Lampe": [
-  1043344,
+  1062774,
   9022
  ],
  "Fisch": [
-  1052366,
+  1071796,
   7983
  ],
  "Feder": [
-  1060349,
+  1079779,
   10394
  ],
  "Wolke": [
-  1070743,
+  1090173,
   10905
  ],
  "Wurm": [
-  1081648,
+  1101078,
   9006
  ],
  "Hase": [
-  1090654,
+  1110084,
   10415
  ],
  "Haus": [
-  1101069,
+  1120499,
   7846
  ],
  "Sonne": [
-  1108915,
+  1128345,
   10259
  ],
  "Socke": [
-  1119174,
+  1138604,
   9398
  ],
  "Rose": [
-  1128572,
+  1148002,
   9979
  ],
  "Rakete": [
-  1138551,
+  1157981,
   12141
  ],
  "Schaf": [
-  1150692,
+  1170122,
   9738
  ],
  "Schuh": [
-  1160430,
+  1179860,
   8840
  ],
  "Vogel": [
-  1169270,
+  1188700,
   10048
  ],
  "Wal": [
-  1179318,
+  1198748,
   8342
  ],
  "Baum": [
-  1187660,
+  1207090,
   7910
  ],
  "Traum": [
-  1195570,
+  1215000,
   10235
  ],
  "Katze": [
-  1205805,
+  1225235,
   9923
  ],
  "Tatze": [
-  1215728,
+  1235158,
   9427
  ],
  "Ball": [
-  1225155,
+  1244585,
   7146
  ],
  "Fall": [
-  1232301,
+  1251731,
   8461
  ],
  "Hund": [
-  1240762,
+  1260192,
   6904
  ],
  "Mund": [
-  1247666,
+  1267096,
   8259
  ],
  "Hut": [
-  1255925,
+  1275355,
   6854
  ],
  "Pferd": [
-  1262779,
+  1282209,
   7753
  ],
  "Herd": [
-  1270532,
+  1289962,
   9421
  ],
  "Schnecke": [
-  1279953,
+  1299383,
   10925
  ],
  "Decke": [
-  1290878,
+  1310308,
   7702
  ],
  "Kuh": [
-  1298580,
+  1318010,
   7852
  ],
  "Uhr": [
-  1306432,
+  1325862,
   6940
  ],
  "Tür": [
-  1313372,
+  1332802,
   8727
  ],
  "Biene": [
-  1322099,
+  1341529,
   9058
  ],
  "Schiene": [
-  1331157,
+  1350587,
   10474
  ],
  "Eis": [
-  1341631,
+  1361061,
   9217
  ],
  "Mais": [
-  1350848,
+  1370278,
   10132
  ],
  "Brot": [
-  1360980,
+  1380410,
   6948
  ],
  "Boot": [
-  1367928,
+  1387358,
   4820
  ],
  "Stein": [
-  1372748,
+  1392178,
   11521
  ],
  "Schwein": [
-  1384269,
+  1403699,
   11934
  ],
  "Elefant": [
-  1396203,
+  1415633,
   11322
  ],
  "Tomate": [
-  1407525,
+  1426955,
   11119
  ],
  "Banane": [
-  1418644,
+  1438074,
   11471
  ],
  "Ananas": [
-  1430115,
+  1449545,
   13109
  ],
  "Apfel": [
-  1443224,
+  1462654,
   10131
  ],
  "Käfer": [
-  1453355,
+  1472785,
   11065
  ],
  "Auto": [
-  1464420,
+  1483850,
   10058
  ],
  "Melone": [
-  1474478,
+  1493908,
   12210
  ],
  "Blume": [
-  1486688,
+  1506118,
   9824
  ],
  "Pinguin": [
-  1496512,
+  1515942,
   11464
  ],
  "Krokodil": [
-  1507976,
+  1527406,
   12448
  ],
  "Zebra": [
-  1520424,
+  1539854,
   11500
  ],
  "Trommel": [
-  1531924,
+  1551354,
   9594
  ],
  "Glocke": [
-  1541518,
+  1560948,
   9142
  ],
  "Telefon": [
-  1550660,
+  1570090,
   12333
  ],
  "Wecker": [
-  1562993,
+  1582423,
   8939
  ],
  "Polizeiauto": [
-  1571932,
+  1591362,
   18941
  ],
  "Regen": [
-  1590873,
+  1610303,
   9064
  ],
  "Startdorf": [
-  1599937,
+  1619367,
   13738
  ],
  "Lautewald": [
-  1613675,
+  1633105,
   14744
  ],
  "ABC-Insel": [
-  1628419,
+  1647849,
   14655
  ],
  "Zahlenwiese": [
-  1643074,
+  1662504,
   16136
  ],
  "Zahlenbrücke": [
-  1659210,
+  1678640,
   15994
  ],
  "Schatzschloss": [
-  1675204,
+  1694634,
   13076
  ],
  "Sprechende Bilder": [
-  1688280,
+  1707710,
   18029
  ],
  "Tiere füttern": [
-  1706309,
+  1725739,
   14904
  ],
  "Geräuschesafari": [
-  1721213,
+  1740643,
   19698
  ],
  "Meine ersten Zahlen": [
-  1740911,
+  1760341,
   19444
  ],
  "Lautdetektiv": [
-  1760355,
+  1779785,
   18357
  ],
  "Blitzblick": [
-  1778712,
+  1798142,
   9901
  ],
  "Lautschatz": [
-  1788613,
+  1808043,
   15182
  ],
  "Zahlenangeln": [
-  1803795,
+  1823225,
   15421
  ],
  "Reimpaare": [
-  1819216,
+  1838646,
   14147
  ],
  "Fingerbilder": [
-  1833363,
+  1852793,
   15367
  ],
  "ABC-Safari": [
-  1848730,
+  1868160,
   18121
  ],
  "Würfelspaß": [
-  1866851,
+  1886281,
   14858
  ],
  "Buchstabenballons": [
-  1881709,
+  1901139,
   19319
  ],
  "Apfelernte": [
-  1901028,
+  1920458,
   14506
  ],
  "Laut und Zeichen": [
-  1915534,
+  1934964,
   19296
  ],
  "Zahlenhüpfen": [
-  1934830,
+  1954260,
   16180
  ],
  "Buchstabensuppe": [
-  1951010,
+  1970440,
   15411
  ],
  "Honig für den Bären": [
-  1966421,
+  1985851,
   17285
  ],
  "Buchstabenmemory": [
-  1983706,
+  2003136,
   17093
  ],
  "Die Null": [
-  2000799,
+  2020229,
   10057
  ],
  "Blumengarten": [
-  2010856,
+  2030286,
   14445
  ],
  "Zahlenzug": [
-  2025301,
+  2044731,
   13362
  ],
  "Buchstabenwäsche": [
-  2038663,
+  2058093,
   16216
  ],
  "Zahlenbaustelle": [
-  2054879,
+  2074309,
   18714
  ],
  "Zauberstift und Puzzle": [
-  2073593,
+  2093023,
   24146
  ],
  "Eisdiele": [
-  2097739,
+  2117169,
   14247
  ],
  "Silbentrommel": [
-  2111986,
+  2131416,
   15566
  ],
  "Zahlenrakete": [
-  2127552,
+  2146982,
   17704
  ],
  "Besondere Buchstaben": [
-  2145256,
+  2164686,
   20385
  ],
  "Zahlenspur und Zahlensuche": [
-  2165641,
+  2185071,
   30319
  ],
  "Keksverteilung": [
-  2195960,
+  2215390,
   17001
  ],
  "Finde das Bild.": [
-  2212961,
+  2232391,
   16122
  ],
  "Was hörst du?": [
-  2229083,
+  2248513,
   11867
  ],
- "Was beginnt mit diesem Laut?": [
-  2240950,
-  21150
- ],
  "Laut M": [
-  2262100,
-  8701
+  2260380,
+  34235
+ ],
+ "Welches Wort fängt genauso an?": [
+  2294615,
+  26402
  ],
  "Laut N": [
-  2270801,
-  13516
+  2321017,
+  34830
  ],
  "Laut L": [
-  2284317,
-  14342
+  2355847,
+  31244
  ],
  "Laut F": [
-  2298659,
-  9458
+  2387091,
+  34382
  ],
  "Laut W": [
-  2308117,
-  9012
+  2421473,
+  33401
  ],
  "Laut H": [
-  2317129,
-  11664
+  2454874,
+  29904
  ],
  "Was klingt am Anfang genauso?": [
-  2328793,
+  2484778,
   25872
  ],
  "Was reimt sich auf dieses Wort?": [
-  2354665,
+  2510650,
   23744
  ],
  "Trommle für jede Silbe einmal.": [
-  2378409,
+  2534394,
   30551
  ],
  "Welcher Buchstabe passt zum ersten Laut?": [
-  2408960,
+  2564945,
   32334
  ],
  "Tippe alle gleichen Buchstaben an.": [
-  2441294,
+  2597279,
   30747
  ],
  "Zeichen A": [
-  2472041,
+  2628026,
   6280
  ],
  "Zeichen B": [
-  2478321,
+  2634306,
   6451
  ],
  "Zeichen C": [
-  2484772,
+  2640757,
   8121
  ],
  "Zeichen D": [
-  2492893,
+  2648878,
   7025
  ],
  "Zeichen E": [
-  2499918,
+  2655903,
   6836
  ],
  "Zeichen F": [
-  2506754,
+  2662739,
   5284
  ],
  "Zeichen G": [
-  2512038,
+  2668023,
   6361
  ],
  "Zeichen H": [
-  2518399,
+  2674384,
   7170
  ],
  "Zeichen I": [
-  2525569,
+  2681554,
   6256
  ],
  "Zeichen J": [
-  2531825,
+  2687810,
   6590
  ],
  "Zeichen K": [
-  2538415,
+  2694400,
   6636
  ],
  "Zeichen L": [
-  2545051,
+  2701036,
   6452
  ],
  "Zeichen M": [
-  2551503,
+  2707488,
   7885
  ],
  "Zeichen N": [
-  2559388,
+  2715373,
   7030
  ],
  "Zeichen O": [
-  2566418,
+  2722403,
   7300
  ],
  "Zeichen P": [
-  2573718,
+  2729703,
   7322
  ],
  "Zeichen Q": [
-  2581040,
+  2737025,
   7852
  ],
  "Zeichen R": [
-  2588892,
+  2744877,
   6815
  ],
  "Zeichen S": [
-  2595707,
+  2751692,
   6755
  ],
  "Zeichen T": [
-  2602462,
+  2758447,
   7557
  ],
  "Zeichen U": [
-  2610019,
+  2766004,
   6743
  ],
  "Zeichen V": [
-  2616762,
+  2772747,
   8257
  ],
  "Zeichen W": [
-  2625019,
+  2781004,
   7686
  ],
  "Zeichen X": [
-  2632705,
+  2788690,
   7101
  ],
  "Zeichen Y": [
-  2639806,
+  2795791,
   12726
  ],
  "Zeichen Z": [
-  2652532,
+  2808517,
   7763
  ],
  "Zeichen Ä": [
-  2660295,
+  2816280,
   6654
  ],
  "Zeichen Ö": [
-  2666949,
+  2822934,
   6520
  ],
  "Zeichen Ü": [
-  2673469,
+  2829454,
   6313
  ],
  "Finde das Zeichen im Wald.": [
-  2679782,
+  2835767,
   22787
  ],
  "Zeichen SS": [
-  2702569,
+  2858554,
   10086
  ],
  "Hänge die kleinen Buchstaben zu den großen.": [
-  2712655,
+  2868640,
   35896
  ],
  "Fahre die Spur entlang.": [
-  2748551,
+  2904536,
   21729
  ],
  "Welche Hälfte fehlt?": [
-  2770280,
+  2926265,
   18743
  ],
  "Wo ist diese Zahl?": [
-  2789023,
+  2945008,
   16209
  ],
  "Wo ist nichts mehr?": [
-  2805232,
+  2961217,
   15564
  ],
  "Ordne die Wagen von klein nach groß.": [
-  2820796,
+  2976781,
   32219
  ],
  "Welche Zahl fehlt in der Reihe?": [
-  2853015,
+  3009000,
   25308
  ],
  "Zähle rückwärts. Was fehlt?": [
-  2878323,
+  3034308,
   33381
  ],
  "Wo hat sich die Zahl versteckt?": [
-  2911704,
+  3067689,
   23104
  ],
  "Gib jedem Hasen eine Karotte.": [
-  2934808,
+  3090793,
   25278
  ],
  "Wie viele Punkte hast du gesehen?": [
-  2960086,
+  3116071,
   25297
  ],
  "Wie viele Punkte zeigt der Würfel?": [
-  2985383,
+  3141368,
   31150
  ],
  "Wie viele Finger siehst du?": [
-  3016533,
+  3172518,
   22670
  ],
  "Lege so viele Äpfel in den Korb.": [
-  3039203,
+  3195188,
   28642
  ],
  "Male so viele Punkte auf den Käfer.": [
-  3067845,
+  3223830,
   32554
  ],
  "Pflanze genauso viele Blumen.": [
-  3100399,
+  3256384,
   28361
  ],
  "Lege eine Kugel mehr.": [
-  3128760,
+  3284745,
   19383
  ],
  "Lege eine Kugel weniger.": [
-  3148143,
+  3304128,
   22142
  ],
  "Wo ist mehr Honig?": [
-  3170285,
+  3326270,
   13491
  ],
  "Wo ist weniger Honig?": [
-  3183776,
+  3339761,
   16701
  ],
  "Verteile alle Kekse. Links siehst du, wie viele dort liegen sollen.": [
-  3200477,
+  3356462,
   64634
  ]
 };

@@ -16,6 +16,7 @@ const names =
     ' ',
   );
 [...alphabet, 'ß'].forEach((letter, i) => (lines[clipKey(letter)] = names[i]));
-for (const [letter, ipa] of Object.entries({ M: 'm', N: 'n', L: 'l', F: 'f', W: 'v', H: 'h' }))
-  lines['Laut ' + letter] = '[[' + ipa.repeat(5) + '.]]';
+for (const task of bank.values()) {
+  if (task.phoneme) lines['Laut ' + task.phoneme] = task.examples;
+}
 console.log(JSON.stringify(lines));

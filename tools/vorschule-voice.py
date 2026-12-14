@@ -22,14 +22,20 @@ options.intra_op_num_threads = 2
 voice.session = rt.InferenceSession(str(model),options,providers=['CPUExecutionProvider'])
 atlas = {}
 with (folder / "stimme.ulaw").open("wb") as out:
-    for key,text in sentences.items():
-        dest = cache / hashlib.sha256(text.encode()).hexdigest()
+    for key, prompt in sentences.items():
+        # Render the two real words separately. Keep the pause independent of TTS punctuation.
+        pair = isinstance(prompt, list)
+        phrases = [word + "." for word in prompt] if pair else [prompt]
+        speed = 1.35 if pair else 1.13
+        gap = 0.4 if pair else 4500 / (2 * 22050)
+        cache_key = json.dumps([phrases, speed, gap]) if pair else prompt
+        dest = cache / hashlib.sha256(cache_key.encode()).hexdigest()
         if not dest.exists():
-            config = SynthesisConfig(length_scale=1.13, noise_scale=.45, noise_w_scale=.28)
-            chunks = [c.audio_int16_bytes for c in voice.synthesize(text,syn_config=config)]
-            data = bytes(4500).join(chunks)
+            config = SynthesisConfig(length_scale=speed, noise_scale=.45, noise_w_scale=.28)
+            chunks = [c.audio_int16_bytes for text in phrases for c in voice.synthesize(text,syn_config=config)]
+            data = bytes(round(gap * 22050) * 2).join(chunks)
             if not data:
-                raise RuntimeError(text)
+                raise RuntimeError(key)
             samples = np.frombuffer(data,dtype='<i2')
             active = np.where(np.abs(samples)>300)[0]
             samples = samples[max(0,active[0]-1400):active[-1]+2300]

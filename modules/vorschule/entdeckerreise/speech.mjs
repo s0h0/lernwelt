@@ -1,6 +1,7 @@
 import { numberWords } from './bank.mjs';
 export const say = {
   welcome: 'Hallo, ich bin Fini! Komm mit auf unsere Entdeckerreise. Tippe auf den großen Pfeil.',
+  listen: 'Hör auf den Anfang.',
   next: 'Prima! Weiter geht’s!',
   yes: 'Das hast du toll gemacht!',
   retry: 'Probier es noch einmal. Ich zeige dir einen Tipp.',
@@ -32,7 +33,7 @@ export const clipKey = (value) =>
       : value;
 export function instruction(q) {
   const cue = q.cue ? [clipKey(q.cue)] : [];
-  if (q.phoneme) cue.push('Laut ' + q.phoneme);
+  if (q.phoneme) return [say.listen, 'Laut ' + q.phoneme, q.prompt];
   if (q.theme === 'apples' || q.theme === 'ladybug') cue.push(numberWords[q.n]);
   if (q.kind === 'split') cue.push(say.left, numberWords[q.left]);
   if (q.kind === 'trace') cue.push(say.trace);

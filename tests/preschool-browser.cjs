@@ -60,6 +60,25 @@ async function offline(page, url) {
     true,
   );
   assert.equal(await page.locator('#audio-note').isVisible(), false);
+  await nav(2);
+  await page.locator('.lesson').filter({ hasText: 'Lautdetektiv' }).click();
+  const cue = page.locator('.word-pair');
+  await cue.waitFor();
+  const words = await cue.locator('span:not([aria-hidden])').allTextContents();
+  assert.equal(words.length, 2);
+  assert.equal(words[0][0], words[1][0]);
+  const before = await stats();
+  await cue.press('Enter');
+  assert.deepEqual(await stats(), before);
+  assert.equal(await page.locator('#audio-note').isVisible(), false);
+  const pictures = await page.locator('.option').all();
+  const names = await Promise.all(pictures.map((picture) => picture.getAttribute('aria-label')));
+  const correct = names.findIndex((name) => name.startsWith(words[0][0]));
+  assert.notEqual(correct, -1);
+  await pictures[correct].click();
+  await go();
+  await page.locator('.success').waitFor();
+  assert.equal((await stats()).xp, before.xp + 10);
   console.log('Preschool offline, free play, guided path, keyboard retry, star and voice bank passed');
 }
 
@@ -73,6 +92,8 @@ async function allTasks(page, audit) {
   await audit('Preschool collection');
   await page.locator('nav button').nth(2).click();
   await audit('Preschool practice');
+  await page.locator('.lesson').filter({ hasText: 'Lautdetektiv' }).click();
+  await audit('Lautdetektiv word pair');
   const total = await page.evaluate(async () => {
     const { game } = await import('./games.mjs');
     const { route } = await import('./bank.mjs');

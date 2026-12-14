@@ -86,3 +86,33 @@ test('preschool starts gently, reviews missed tasks and awards one star per stat
   assert.equal(rewards(stats), 6);
   assert.deepEqual(openReviews(stats), []);
 });
+
+test('Lautdetektiv models each sound in two audible words outside the answer set', async () => {
+  const { games } = await load('bank');
+  const { instruction, say } = await load('speech');
+  const { default: clips } = await load('stimme');
+  const bytes = fs.readFileSync(require.resolve(prefix + 'stimme.ulaw'));
+  const items = games.get('initial');
+  assert.equal(items.length, 12);
+  assert.deepEqual(new Set(items.map((q) => q.phoneme)), new Set('MNLFWH'));
+  for (const q of items) {
+    const key = 'Laut ' + q.phoneme;
+    assert.deepEqual(instruction(q), [say.listen, key, q.prompt]);
+    assert.equal(new Set(q.examples).size, 2);
+    for (const word of q.examples) {
+      assert.ok(word.startsWith(q.phoneme));
+      assert.ok(!q.options.includes(word));
+    }
+    assert.deepEqual(
+      q.options.filter((word) => word.startsWith(q.phoneme)),
+      [q.answer],
+    );
+    // 16 kHz µ-law uses 255 for silence. Check both sides of a real pause.
+    const [start, n] = clips[key];
+    const clip = bytes.subarray(start, start + n);
+    const pause = clip.indexOf(Buffer.alloc(4800, 255));
+    assert.ok(pause > 0, key);
+    for (const part of [clip.subarray(0, pause), clip.subarray(pause + 4800)])
+      assert.ok(part.filter((b) => (b & 127) < 64).length > 600, key);
+  }
+});

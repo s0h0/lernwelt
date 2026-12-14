@@ -163,6 +163,15 @@ put('words', 24, (i, l) => pick('Finde das Bild.', vocab[i], vocab, i, l, { cue:
 put('noise', 12, (i, l) =>
   pick('Was hörst du?', noises[i % 6], noises, i, l, { noise: noises[i % 6], repeat: i >= 6 }),
 );
+// The two cues share an onset but use different vowels. Neither is an answer.
+const initialWords = {
+  M: ['Mama', 'Musik'],
+  N: ['Nadel', 'Nudel'],
+  L: ['Lama', 'Licht'],
+  F: ['Faden', 'Fuß'],
+  W: ['Wasser', 'Wiese'],
+  H: ['Hand', 'Hut'],
+};
 put('initial', 12, (i, l) => {
   const [word, , letter] = starters[i % 6];
   const target = starters[i % 6][i < 6 ? 0 : 1];
@@ -170,7 +179,10 @@ put('initial', 12, (i, l) => {
     .slice(0, 6)
     .filter(([a]) => a !== word)
     .map((x) => x[0]);
-  return pick('Was beginnt mit diesem Laut?', target, pool, i, l, { phoneme: letter });
+  return pick('Welches Wort fängt genauso an?', target, pool, i, l, {
+    phoneme: letter,
+    examples: initialWords[letter],
+  });
 });
 put('same', 20, (i, l) => {
   const pair = starters[i % 10];
