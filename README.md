@@ -44,7 +44,7 @@ Create `modules/klasse-<grade>/<subject>/<topic-slug>/index.html` and register i
 
 ## Development and deployment
 
-Serve the repository over HTTP locally (e.g. `python -m http.server 8000`), then open the root URL. Do not rely on file:// for shared storage or service workers. Run `node --test tests/profiles.test.cjs`. GitHub Pages deploys the main branch root. Update the service-worker cache version when releasing changed offline assets or catalog entries. Test the portal and modules on desktop and mobile before publishing.
+Serve the repository over HTTP locally (e.g. `python -m http.server 8000`), then open the root URL. Do not rely on file:// for shared storage or service workers. Run `node --test tests/*.test.cjs`. GitHub Pages deploys the main branch root. Update the service-worker cache version when releasing changed offline assets or catalog entries. Test the portal and modules on desktop and mobile before publishing.
 
 ## Privacy and limitations
 
@@ -54,7 +54,7 @@ HSU content is an unofficial learning aid; original map attribution is preserved
 
 ## Optional analytics and licensing
 
-See [analytics activation checklist](docs/analytics.md) and [privacy information](privacy.html). Usage analytics is configured but disabled. Controller contact and the operator-confirmed EU region and DPA are documented in the public privacy notice. Parental authorization verification, consent evidence, transfer/retention review and real-browser tests remain activation blockers; learner profiles remain local.
+See [analytics activation checklist](docs/analytics.md) and [privacy information](privacy.html). Usage analytics is configured but disabled. Controller contact and the operator-confirmed EU region and DPA are documented in the public privacy notice. A signed, expiring, profile-bound pilot authorization and local issuer are implemented. The operator must complete the [release checklist](docs/analytics-operator-checklist.md), private consent evidence, actual account/transfer/retention review and real-browser tests before activating. No public self-attestation; learner profiles remain local.
 
 ## License
 

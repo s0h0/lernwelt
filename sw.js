@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='lernwelt-v4',scope=self.registration.scope;
+const CACHE='lernwelt-v5',scope=self.registration.scope;
 const base=['','index.html','assets/portal.css','assets/icon.svg','core/profiles.js','core/portal.js','core/catalog.json','manifest.webmanifest','core/analytics.js','core/analytics-config.json','privacy.html','license.html'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(base.map(p=>new URL(p,scope).href));const r=await c.match(new URL('core/catalog.json',scope).href);const catalog=await r.json();const paths=catalog.modules.filter(m=>m.status==='published').map(m=>new URL(m.path,scope).href);await c.addAll(paths);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('lernwelt-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
