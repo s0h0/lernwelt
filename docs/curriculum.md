@@ -9,3 +9,4 @@ Checked 14 December 2026 against the official joint grade 3/4 subject pages. Gra
 | Zahlenmeister | [M3/4 1.1–1.3](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/mathematik) | Place value, rounding, mental and written strategies, patterns and practical arithmetic. |
 | Geometrie-Werkstatt | [M3/4 2.1–2.5](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/mathematik) | Spatial orientation, drawing, nets, transformations, repeating patterns and cube models. |
 | Rechtschreibdetektive | [D3/4 4.4](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/deutsch) | Sound length, syllables, stems, capitalization and spelling strategies. Exact German orthography in written answers. |
+| Grammatik-Abenteuer | [D3/4 4.3](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/deutsch) | Word structure, tense, article and case changes, moving sentence constituents and direct speech. |

@@ -119,6 +119,23 @@
         "content.mjs",
         "cover.svg"
       ]
+    },
+    {
+      "id": "klasse-4.deutsch.grammatik-abenteuer",
+      "grade": 4,
+      "subject": "deutsch",
+      "title": "Grammatik-Abenteuer",
+      "description": "Untersuche Wortarten, Zeiten und Satzglieder.",
+      "topic": "Sprache untersuchen",
+      "path": "modules/klasse-4/deutsch/grammatik-abenteuer/index.html",
+      "icon": "📖",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg"
+      ]
     }
   ]
 }
