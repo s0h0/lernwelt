@@ -5,7 +5,8 @@ const cfg=require('../core/analytics-config.json');
 (async()=>{
  const browser=await chromium.launch({headless:true});
  try {
-  const context=await browser.newContext({serviceWorkers:'block'}), page=await context.newPage();
+  const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}}), page=await context.newPage();
+  await page.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{get:()=> '1',configurable:true}));
   const collected=[];let sdkLoads=0;const errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   const origin='https://s0h0.github.io/lernwelt/';
@@ -24,7 +25,7 @@ const cfg=require('../core/analytics-config.json');
    if(req.method()==='OPTIONS'&&url.hostname.endsWith('umami.is'))return r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*'}});
    return r.abort();
   });
-  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).waitFor();assert.equal(sdkLoads,0);
+  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).waitFor();assert.equal(sdkLoads,0);assert.equal(await page.evaluate(()=>navigator.doNotTrack),'1');assert.match(await page.locator('#analytics-dialog-status').textContent(),/Do Not Track/);
   await page.getByRole('button',{name:'Ablehnen',exact:true}).click();assert.equal(sdkLoads,0);
   await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Zustimmen (Eltern)',exact:true}).click();
   await page.waitForFunction(()=>typeof window.umami?.track==='function',{},{timeout:20000});
