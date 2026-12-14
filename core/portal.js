@@ -10,7 +10,7 @@ function showEditor(id=null){editing=id;const p=id?LW.profile(id):null;$('profil
 function closeEditor(){editing=null;$('profileEditor').open=false;$('profileForm').reset();$('deleteProfile').hidden=true}
 $('profileEditor').addEventListener('toggle',()=>{if(!$('profileEditor').open){editing=null;$('profileForm').reset();$('deleteProfile').hidden=true}});
 $('cancelEdit').onclick=closeEditor;
-$('profileForm').onsubmit=e=>{e.preventDefault();try{const creating=!editing;LW.edit(editing,$('name').value,Number($('profileGrade').value),$('avatar').value);if(creating)window.LernweltAnalytics?.event('profile_created');grade=LW.active().grade;closeEditor();render()}catch(err){notice(err.message)}};
+$('profileForm').onsubmit=e=>{e.preventDefault();try{const creating=!editing;LW.edit(editing,$('name').value,Number($('profileGrade').value),$('avatar').value);if(creating)window.LernweltAnalytics?.stop();grade=LW.active().grade;closeEditor();render()}catch(err){notice(err.message)}};
 $('deleteProfile').onclick=()=>{if(editing&&confirm('Dieses Profil und alle zugehörigen Lernstände wirklich löschen?')){LW.remove(editing);grade=LW.active().grade;closeEditor();render()}};
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([LW.backup()],{type:'application/json'}));const a=el('a');a.href=url;a.download='lernwelt-sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $('import').onclick=()=>$('backupFile').click();
@@ -19,7 +19,7 @@ function moduleCard(m){const s=LW.stats(m.id),p=el('article',undefined,'panel');
 function render(){
  const p=LW.active(),s=LW.summary();$('greeting').textContent='Hallo, '+(p.id==='guest'?'Lernchampion':p.name)+'! 👋';
  put('heroStats',el('span','⭐ '+s.xp+' XP'),el('span','🏆 Level '+s.level),el('span',s.next+' XP bis zum nächsten Level'));
- const cards=LW.read().profiles.map(p=>{const b=button('',()=>{LW.setActive(p.id);grade=p.grade;closeEditor();render()},'profileCard');b.setAttribute('aria-pressed',String(p.id===LW.active().id));b.append(el('span',p.avatar,'avatar'),el('span',p.name),el('small',p.id==='guest'?'Ohne Anmeldung':p.grade+'. Klasse'));return b});
+ const cards=LW.read().profiles.map(p=>{const b=button('',()=>{if(p.id!==LW.active().id)window.LernweltAnalytics?.stop();LW.setActive(p.id);grade=p.grade;closeEditor();render()},'profileCard');b.setAttribute('aria-pressed',String(p.id===LW.active().id));b.append(el('span',p.avatar,'avatar'),el('span',p.name),el('small',p.id==='guest'?'Ohne Anmeldung':p.grade+'. Klasse'));return b});
  cards.push(button('＋ Neues Profil',()=>showEditor(),'profileCard'));
  if(p.id!=='guest')cards.push(button('✏️ Profil bearbeiten',()=>showEditor(p.id),'profileCard'));put('profileCards',...cards);
  if(catalog){const select=$('gradeFilter');select.replaceChildren(...catalog.grades.map(n=>{const o=el('option',n+'. Klasse');o.value=n;return o}));select.value=grade;select.onchange=()=>{grade=Number(select.value);render()};put('subjectCards',...catalog.subjects.map(sub=>{const card=el('article',undefined,'subject');card.style.background=sub.color;card.append(el('h3',sub.icon+' '+sub.title));const modules=catalog.modules.filter(m=>m.grade===grade&&m.subject===sub.id&&m.status==='published');if(!modules.length)card.append(el('p','Weitere Lernabenteuer folgen.'));else card.append(...modules.map(moduleCard));return card}));}
