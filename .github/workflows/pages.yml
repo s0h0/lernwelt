@@ -25,6 +25,9 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html privacy.html license.html manifest.webmanifest sw.js assets core modules _site/
+          curl --fail --silent --show-error --location --retry 3 --max-time 60 https://cloud.umami.is/script.js -o _site/assets/umami-tracker.js
+          node --check _site/assets/umami-tracker.js
+          test -s _site/assets/umami-tracker.js
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages
