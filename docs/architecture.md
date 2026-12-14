@@ -17,3 +17,7 @@ GitHub Pages is static. Cloud accounts require a separately selected backend, co
 
 ## Release safety
 Keep the public portal URL stable. Add modules instead of overwriting existing topics. Preserve original HSU content and source attribution. Release via main branch GitHub Pages deployment; smoke test on actual target devices.
+
+## Optional usage analytics
+
+Consent-gated Umami adapter with aggregate events and foreground activity estimates. Configuration is disabled until operator setup and privacy review. It is not part of local learner persistence. See [analytics.md](analytics.md).
