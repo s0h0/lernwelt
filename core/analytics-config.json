@@ -2,5 +2,9 @@
   "enabled": false,
   "websiteId": "69df02cd-d19d-427e-9ae4-c0990eb0fa8e",
   "scriptUrl": "https://cloud.umami.is/script.js",
-  "consentVersion": 1
+  "consentVersion": 2,
+  "mode": "verified-pilot",
+  "releaseApproved": false,
+  "authorizationPublicKey": null,
+  "revokedAuthorizationIds": []
 }
