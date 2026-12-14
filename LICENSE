@@ -1,0 +1,15 @@
+# Lernwelt licensing policy
+
+Lernwelt is publicly accessible for free, non-commercial educational use.
+
+## Source code, design and branding
+
+All rights in original source code, application design and branding are reserved to the respective rights holders. No general license to copy, modify, redistribute, rehost, sublicense or commercially exploit the software is granted. Non-commercial use of the published application, including ordinary browser caching and its supplied offline functionality, is permitted. Other rights granted by applicable law or GitHub's Terms of Service are unaffected.
+
+## Original educational materials
+
+To the extent that the Lernwelt project rights holders have rights and authority to license them, original questions, explanations and other original teaching materials are licensed under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). See LICENSE-CONTENT.md for scope and attribution. Commercial reuse requires separate authorization from the relevant rights holder.
+
+Third-party material remains governed by its own terms. See THIRD_PARTY_NOTICES.md. This policy does not claim ownership of material in the public domain, unprotected facts or third-party works, and does not limit statutory exceptions.
+
+This is a source-visible project, not an OSI-approved open-source software project. No MIT or other permissive software license is granted.
