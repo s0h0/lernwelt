@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require('playwright');
 const cfg=require('../core/analytics-config.json');
 (async()=>{
+ const sdkResponse=await fetch(cfg.scriptUrl);assert.ok(sdkResponse.ok);const sdk=await sdkResponse.text();assert.ok(sdk.length>100);
  const browser=await chromium.launch({headless:true});
  try {
   const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}}), page=await context.newPage();
@@ -12,7 +13,7 @@ const cfg=require('../core/analytics-config.json');
   const origin='https://s0h0.github.io/lernwelt/';
   await context.route('**/*',async r=>{
    const req=r.request(),url=new URL(req.url());
-   if(req.url()===cfg.scriptUrl){sdkLoads++;return r.continue()}
+   if(url.origin==='https://s0h0.github.io'&&url.pathname==='/lernwelt/assets/umami-tracker.js'){sdkLoads++;return r.fulfill({status:200,contentType:'application/javascript',body:sdk})}
    if(req.url().startsWith(origin)){
     const rel=url.pathname.slice('/lernwelt/'.length)||'index.html',file=path.resolve(__dirname,'..',rel);
     if(!file.startsWith(path.resolve(__dirname,'..')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.fulfill({status:404});
@@ -25,8 +26,8 @@ const cfg=require('../core/analytics-config.json');
    if(req.method()==='OPTIONS'&&url.hostname.endsWith('umami.is'))return r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*'}});
    return r.abort();
   });
-  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).waitFor();assert.equal(sdkLoads,0);assert.equal(await page.evaluate(()=>navigator.doNotTrack),'1');assert.match(await page.locator('#analytics-dialog-status').textContent(),/Do Not Track/);
-  await page.getByRole('button',{name:'Ablehnen',exact:true}).click();assert.equal(sdkLoads,0);
+  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).waitFor();await page.waitForFunction(()=>typeof window.umami?.track==='function');assert.equal(sdkLoads,1);assert.equal(collected.length,0);assert.equal(await page.evaluate(()=>navigator.doNotTrack),'1');assert.match(await page.locator('#analytics-dialog-status').textContent(),/Do Not Track/);
+  await page.getByRole('button',{name:'Ablehnen',exact:true}).click();assert.equal(sdkLoads,1);assert.equal(collected.length,0);
   await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Zustimmen (Eltern)',exact:true}).click();
   await page.waitForFunction(()=>typeof window.umami?.track==='function',{},{timeout:20000});
   await page.waitForFunction(()=>document.querySelector('#analytics-settings [role=status]')?.textContent.includes('Tracker geladen'));
@@ -36,6 +37,6 @@ const cfg=require('../core/analytics-config.json');
   assert.ok(collected.some(x=>x.payload?.name==='quiz_completed'),'actual SDK sends quiz event');
   await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Ablehnen',exact:true}).click();
   const count=collected.length;await page.evaluate(()=>window.LernweltAnalytics.event('quiz_completed'));await page.waitForTimeout(500);assert.equal(collected.length,count);
-  console.log('Actual Umami SDK: pageview, event, opt-out verified; all collection requests intercepted, no production data written.');
+  console.log('Actual Umami SDK: local preload before decision, no collection on refusal, pageview/event after consent, withdrawal verified. All collection requests intercepted.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
