@@ -13,3 +13,7 @@ A module represents a coherent topic or an exam preparation unit, not an entire 
 ## AI authoring brief
 
 Generate a self-contained HTML learning module for the supplied grade, subject, curriculum scope and exam topics. Use the existing HSU module as the UX reference and the starter as the integration reference. Include learning cards, differentiated quizzes, varied learning games, immediate constructive feedback, targeted repetition and a practice exam. Use the shared profile API, stable IDs, accessible controls, responsive layout and offline assets. Do not invent exam requirements, use private learner data, or modify other modules. Add a catalog record and document sources and any uncertainty. Deliver a reviewable change with functional tests.
+
+## Optional platform analytics
+
+Load the shared analytics adapter with the module ID in `data-module` and call its allowlisted event API at genuine completion boundaries. See [analytics.md](analytics.md). Never pass names, profile IDs, scores, answers or custom payloads. No third-party tracking code directly in modules.
