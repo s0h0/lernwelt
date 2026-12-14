@@ -1,0 +1,6 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neues Lernabenteuer</title><script src="../../../../core/profiles.js"></script></head><body><a href="../../../../">← Lernwelt</a><h1>Neues Lernabenteuer</h1><p id="player"></p><p>Beispiel: Was ergibt 2 + 2?</p><button id="answer">4</button><p id="feedback" aria-live="polite"></p><script>
+const moduleId='klasse-4.mathematik.beispiel'; // Replace with unique catalog ID.
+const profile=Lernwelt.active(),stats=Lernwelt.stats(moduleId,profile.id);
+document.getElementById('player').textContent=profile.name;
+document.getElementById('answer').onclick=()=>{stats.total++;stats.correct++;stats.xp+=10;stats.seen['q1']=(stats.seen['q1']||0)+1;Lernwelt.save(moduleId,profile.id,stats);document.getElementById('feedback').textContent='Richtig! +10 XP';document.getElementById('answer').disabled=true};
+</script></body></html>
