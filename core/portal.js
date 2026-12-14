@@ -10,7 +10,7 @@ function showEditor(id=null){editing=id;const p=id?LW.profile(id):null;$('profil
 function closeEditor(){editing=null;$('profileEditor').open=false;$('profileForm').reset();$('deleteProfile').hidden=true}
 $('profileEditor').addEventListener('toggle',()=>{if(!$('profileEditor').open){editing=null;$('profileForm').reset();$('deleteProfile').hidden=true}});
 $('cancelEdit').onclick=closeEditor;
-$('profileForm').onsubmit=e=>{e.preventDefault();try{LW.edit(editing,$('name').value,Number($('profileGrade').value),$('avatar').value);grade=LW.active().grade;closeEditor();render()}catch(err){notice(err.message)}};
+$('profileForm').onsubmit=e=>{e.preventDefault();try{const creating=!editing;LW.edit(editing,$('name').value,Number($('profileGrade').value),$('avatar').value);if(creating)window.LernweltAnalytics?.event('profile_created');grade=LW.active().grade;closeEditor();render()}catch(err){notice(err.message)}};
 $('deleteProfile').onclick=()=>{if(editing&&confirm('Dieses Profil und alle zugehörigen Lernstände wirklich löschen?')){LW.remove(editing);grade=LW.active().grade;closeEditor();render()}};
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([LW.backup()],{type:'application/json'}));const a=el('a');a.href=url;a.download='lernwelt-sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $('import').onclick=()=>$('backupFile').click();
