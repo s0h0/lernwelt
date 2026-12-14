@@ -10,7 +10,7 @@ test('DNT requires explicit site exception, GPC and refusal always win',()=>{con
 test('invalid or legacy storage rejected',()=>{for(const r of ['invalid','{}','null',JSON.stringify({version:1,choice:'yes'}),JSON.stringify({version:2,choice:'yes',token:'old'})])assert.equal(decision(r,cfg),null)});
 test('source parses',()=>new vm.Script(fs.readFileSync(require.resolve('../core/analytics.js'),'utf8')));
 
-test('first visit loads no third-party script; opt-in loads once; withdrawal blocks send',async()=>{
+test('first visit preloads local SDK; consent enables events; withdrawal blocks send',async()=>{
  const src=fs.readFileSync(require.resolve('../core/analytics.js'),'utf8'),nodes={},writes=[],store=new Map(),listeners={};
  function el(tag){return {tag,style:{},dataset:{},children:[],open:false,append(...x){this.children.push(...x);for(const n of x)if(n&&n.tag==='script')writes.push(n)},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},addEventListener(){},showModal(){this.open=true},close(){this.open=false},remove(){}}}
  const body=el('body'),head=el('head'),d={currentScript:{src:'https://s0h0.github.io/lernwelt/core/analytics.js',dataset:{module:'portal'}},readyState:'complete',body,head,visibilityState:'visible',createElement:el,createTextNode:t=>t,addEventListener(){}};
@@ -19,8 +19,8 @@ test('first visit loads no third-party script; opt-in loads once; withdrawal blo
  assert.equal(body.children.find(e=>e.tag==='dialog').open,true,'prompt opens immediately');
  assert.equal(body.children.find(e=>e.tag==='dialog').children.find(e=>e.tag==='div').children[0].disabled,false);
  await new Promise(resolve=>setImmediate(resolve));
- const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(writes.length,0);
- const buttons=dlg.children.find(e=>e.tag==='div').children;buttons[1].onclick();assert.equal(writes.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
+ const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(writes.length,1);
+ assert.match(writes[0].src,/^https:\/\/s0h0\.github\.io\/lernwelt\/assets\/umami-tracker\.js/);assert.equal(writes[0].dataset.autoTrack,'false');assert.equal(w.lernweltBeforeSend('event',{}),false);const buttons=dlg.children.find(e=>e.tag==='div').children;buttons[1].onclick();assert.equal(writes.length,1);assert.equal(w.LernweltAnalytics.isEnabled(),false);
  buttons[0].onclick();assert.equal(writes.length,1);assert.equal(w.LernweltAnalytics.isEnabled(),true);
  let sends=0;w.umami={track:fn=>{fn({screen:'100x100',language:'de'});sends++}};writes[0].onload();assert.ok(sends>0);
  buttons[1].onclick();const n=sends;assert.equal(w.LernweltAnalytics.event('quiz_completed'),false);assert.equal(w.lernweltBeforeSend('event',{}),false);assert.equal(sends,n);
@@ -34,11 +34,11 @@ test('prompt remains accessible with privacy signals or configuration outage; tr
   const w={navigator:{onLine:failure!=='offline',doNotTrack:failure==='dnt'?'1':'0',globalPrivacyControl:failure==='gpc'},isSecureContext:true,location:{hostname:'s0h0.github.io',href:'https://s0h0.github.io/lernwelt/'},localStorage:{getItem:()=>null,setItem(){}},addEventListener(){}};
   vm.runInNewContext(src,{window:w,document:d,URL,fetch:async()=>{throw Error('config must not be fetched')},setInterval:()=>1,clearInterval(){}});
   await new Promise(resolve=>setImmediate(resolve));
-  const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(dlg.children.find(e=>e.tag==='div').children[0].disabled,false);dlg.children.find(e=>e.tag==='div').children[0].onclick();assert.equal(dlg.open,false);assert.equal(head.children.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
+  const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(dlg.children.find(e=>e.tag==='div').children[0].disabled,false);dlg.children.find(e=>e.tag==='div').children[0].onclick();assert.equal(dlg.open,false);assert.equal(head.children.length,1);assert.equal(w.LernweltAnalytics.isEnabled(),false);
  }
 });
 
-test('accept loads SDK immediately without configuration fetch and closes forced dialog',async()=>{
+test('accept enables preloaded SDK without configuration fetch and closes forced dialog',async()=>{
  const src=fs.readFileSync(require.resolve('../core/analytics.js'),'utf8'),store=new Map();
  function el(tag){return {tag,style:{},dataset:{},children:[],open:false,append(...x){this.children.push(...x)},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},addEventListener(){},showModal(){this.open=true},close(){this.open=false}}}
  const body=el('body'),head=el('head'),d={currentScript:{src:'https://s0h0.github.io/lernwelt/core/analytics.js?v=2026.12.14.4',dataset:{module:'portal'}},readyState:'complete',body,head,createElement:el,createTextNode:t=>t,addEventListener(){}};
