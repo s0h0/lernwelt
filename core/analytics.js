@@ -10,10 +10,10 @@ if(typeof module!=='undefined'&&module.exports){module.exports={configured,decis
 const root=new URL('../',d.currentScript.src),moduleId=d.currentScript.dataset.module||'portal';
 const path=moduleId==='portal'?root.pathname:new URL('modules/'+moduleId.replace(/\./g,'/')+'/index.html',root).pathname;
 const title=moduleId==='portal'?'Lernwelt':moduleId;
-let cfg=null,script=null,ready=false,loading=false,opened=false,last=0,activeMs=0,lastTick=0,timer=null,dialog,status,settings,yes,no,notice;
+let cfg=null,localBlocked=false,script=null,ready=false,loading=false,opened=false,last=0,activeMs=0,lastTick=0,timer=null,dialog,status,settings,yes,no,notice;
 function signals(){return {dnt:w.navigator.doNotTrack==='1'||w.doNotTrack==='1',gpc:w.navigator.globalPrivacyControl===true,online:w.navigator.onLine!==false,secure:w.isSecureContext===true,production:root.href==='https://s0h0.github.io/lernwelt/'}}
 function read(){try{return decision(w.localStorage.getItem(KEY),cfg)}catch(e){return null}}
-function allowed(){return allowedBy(cfg,read(),signals())}
+function allowed(){return !localBlocked&&allowedBy(cfg,read(),signals())}
 function send(event,seconds){if(!allowed()||!ready||!w.umami?.track)return false;if(event&&!events.has(event))return false;
  const data=event==='learning_time'?{seconds:Math.max(1,Math.min(60,Math.floor(seconds)))}:event==='analytics_consent'?{version:cfg.consentVersion}:undefined;
  try{const p=w.umami.track(props=>{const out={website:cfg.websiteId,hostname:w.location.hostname,url:path,title,referrer:'',screen:props.screen,language:props.language};if(event){out.name=event;if(data)out.data=data}return out});Promise.resolve(p).catch(()=>{});return true}catch(e){return false}}
@@ -23,13 +23,13 @@ function flush(){if(activeMs>=1000){const s=Math.floor(activeMs/1000);if(send('l
 function stop(){if(timer){clearInterval(timer);timer=null}last=lastTick=activeMs=0;ready=false;opened=false}
 function start(){if(!allowed()||loading||ready)return;if(w.umami?.track){onReady();return}
  loading=true;script=d.createElement('script');script.async=true;script.src=cfg.scriptUrl;script.referrerPolicy='no-referrer';script.dataset.websiteId=cfg.websiteId;script.dataset.autoTrack='false';script.dataset.performance='false';script.dataset.errors='false';script.dataset.fetchCredentials='omit';script.dataset.excludeSearch='true';script.dataset.excludeHash='true';script.dataset.doNotTrack='true';script.dataset.domains=w.location.hostname;
- w.lernweltBeforeSend=(type,payload)=>allowed()&&type==='event'&&(!payload.name||events.has(payload.name))?payload:false;script.dataset.beforeSend='lernweltBeforeSend';
+ w.lernweltBeforeSend=(type,payload)=>allowed()&&type==='event'&&payload&&(!payload.name||events.has(payload.name))?payload:false;script.dataset.beforeSend='lernweltBeforeSend';
  script.onload=()=>{loading=false;if(allowed())onReady()};script.onerror=()=>{loading=false;script.remove();script=null;updateUI('Statistikdienst momentan nicht erreichbar.')};d.head.append(script)}
 function onReady(){if(!allowed())return;ready=true;if(!opened){opened=true;send();send(moduleId==='portal'?'portal_opened':'module_started');const r=read();if(r&&!r.reported&&send('analytics_consent')){try{if(read()?.at===r.at&&allowed())w.localStorage.setItem(KEY,JSON.stringify({...r,reported:true}))}catch(e){}}}lastTick=Date.now();if(!timer)timer=setInterval(tick,5000);updateUI()}
 function show(){if(!dialog||dialog.open)return;if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')}
 function hide(){if(!dialog)return;if(typeof dialog.close==='function'&&dialog.open)dialog.close();else dialog.removeAttribute('open')}
 function updateUI(message){if(!status)return;const s=signals(),r=read();status.textContent=message||(!configured(cfg)?'Nutzungsstatistik ist deaktiviert.':s.dnt||s.gpc?'Datenschutzsignal erkannt: Statistik bleibt aus.':!s.production?'Statistik ist außerhalb der veröffentlichten Lernwelt deaktiviert.':r?.choice==='no'?'Nutzungsstatistik abgelehnt.':r?.choice==='yes'?(allowed()?'Nutzungsstatistik erlaubt.':'Nutzungsstatistik momentan aus.'):'Nutzungsstatistik ist aus.');settings.hidden=!configured(cfg)||!s.production;yes.disabled=!configured(cfg)||s.dnt||s.gpc||!s.secure||!s.production}
-function choose(choice){if(choice==='yes'&&(!configured(cfg)||yes.disabled))return;try{w.localStorage.setItem(KEY,JSON.stringify({version:cfg.consentVersion,choice,at:new Date().toISOString(),parentConfirmed:choice==='yes',reported:false}))}catch(e){stop();hide();updateUI('Auswahl konnte nicht gespeichert werden. Statistik bleibt aus.');return}hide();if(choice==='yes')start();else stop();updateUI()}
+function choose(choice){if(!cfg)return;localBlocked=true;if(choice==='yes'&&(!configured(cfg)||yes.disabled))return;try{w.localStorage.setItem(KEY,JSON.stringify({version:cfg.consentVersion,choice,at:new Date().toISOString(),parentConfirmed:choice==='yes',reported:false}));localBlocked=false}catch(e){stop();hide();updateUI('Auswahl konnte nicht gespeichert werden. Statistik bleibt aus.');return}hide();if(choice==='yes')start();else stop();updateUI()}
 function button(label,fn){const b=d.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;b.style.cssText='flex:1;min-height:44px;padding:10px 12px;border:1px solid #536e77;border-radius:9px;background:#fff;color:#193548;font:600 15px system-ui;cursor:pointer';return b}
 function p(t){const e=d.createElement('p');e.textContent=t;return e}
 function privacyLink(){const a=d.createElement('a');a.href=new URL('privacy.html',root).href;a.textContent='Datenschutzhinweise';a.target='_blank';a.rel='noopener noreferrer';return a}
@@ -38,7 +38,7 @@ function initUI(){const panel=d.createElement('section');panel.id='analytics-set
 function sync(){if(allowed())start();else stop();if(read())hide();updateUI()}
 function init(){initUI();fetch(new URL('core/analytics-config.json',root),{cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw Error('config');return r.json()}).then(c=>{cfg=c;sync();const s=signals();if(configured(c)&&s.production&&s.secure&&!s.dnt&&!s.gpc&&!read())show()}).catch(()=>updateUI('Statistik ist momentan nicht verfügbar.'))}
 for(const ev of ['pointerdown','keydown','touchstart','scroll'])d.addEventListener(ev,mark,{passive:true});
-d.addEventListener('visibilitychange',()=>{if(d.visibilityState==='hidden'){tick();flush();last=lastTick=0}else{lastTick=Date.now();sync()}});w.addEventListener('pagehide',()=>{tick();flush()});w.addEventListener('pageshow',sync);w.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)sync()});w.addEventListener('offline',()=>{stop();updateUI()});w.addEventListener('online',sync);
+d.addEventListener('visibilitychange',()=>{if(d.visibilityState==='hidden'){tick();flush();last=lastTick=0}else{lastTick=Date.now();sync()}});w.addEventListener('pagehide',()=>{tick();flush()});w.addEventListener('pageshow',sync);w.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){localBlocked=false;sync()}});w.addEventListener('offline',()=>{stop();updateUI()});w.addEventListener('online',sync);
 w.LernweltAnalytics={event:(name)=>{if(['learning_time','portal_opened','module_started','analytics_consent'].includes(name))return false;return send(name)},isEnabled:allowed,stop:()=>choose('no')};
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(typeof window==='undefined'?null:window,typeof document==='undefined'?null:document);
