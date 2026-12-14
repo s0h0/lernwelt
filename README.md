@@ -14,6 +14,7 @@ A modular, German-language learning platform for primary school in Bavaria. Free
 | 4 | Mathematik | [Geometrie-Werkstatt](modules/klasse-4/mathematik/geometrie-werkstatt/index.html) — Raum und Form |
 | 4 | Deutsch | [Rechtschreibdetektive](modules/klasse-4/deutsch/rechtschreibdetektive/index.html) — Richtig schreiben |
 | 4 | Deutsch | [Grammatik-Abenteuer](modules/klasse-4/deutsch/grammatik-abenteuer/index.html) — Sprache untersuchen |
+| 4 | HSU | [Rathaus-Expedition](modules/klasse-4/hsu/rathaus-expedition/index.html) — Demokratie und Gesellschaft |
 
 The catalog supports grades 1–4 and multiple modules per subject. Empty subjects are displayed as upcoming, not as available lessons.
 

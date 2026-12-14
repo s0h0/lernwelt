@@ -136,6 +136,23 @@
         "content.mjs",
         "cover.svg"
       ]
+    },
+    {
+      "id": "klasse-4.hsu.rathaus-expedition",
+      "grade": 4,
+      "subject": "hsu",
+      "title": "Rathaus-Expedition",
+      "description": "Erkunde die Gemeinde, ihre Aufgaben und demokratische Entscheidungen.",
+      "topic": "Demokratie und Gesellschaft",
+      "path": "modules/klasse-4/hsu/rathaus-expedition/index.html",
+      "icon": "🏛️",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg"
+      ]
     }
   ]
 }

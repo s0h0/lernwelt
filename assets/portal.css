@@ -248,3 +248,48 @@ footer {
     scroll-behavior: auto;
   }
 }
+body {
+  overflow-wrap: anywhere;
+}
+.profileCard,
+form input,
+.moduleLink {
+  min-width: 0;
+  max-width: 100%;
+}
+.subject .panel h3 {
+  font-size: clamp(18px, 3vw, 21px);
+  hyphens: auto;
+}
+.subject .panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: start;
+}
+.subject .panel > * {
+  min-width: 0;
+}
+.subject .panel .moduleLink {
+  justify-self: stretch;
+  text-align: center;
+}
+@media (min-width: 950px) {
+  #subjectCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@media (max-width: 600px) {
+  .subject {
+    padding: 10px;
+  }
+  .subject .panel {
+    padding: 14px;
+  }
+  .moduleLink {
+    padding-inline: 6px;
+  }
+  .profileCard {
+    min-width: min(92px, 100%);
+  }
+}

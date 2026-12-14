@@ -24,3 +24,5 @@ Phase 5b. 24 Node checks and focused Chromium offline activities passed for Geom
 Phase 5c. 25 Node checks and focused Chromium offline run passed. Reviewed spelling strategies against D3/4 4.4. Typed spelling distinguishes case, ß, ss and umlauts. Next: Grammatik-Abenteuer.
 
 Phase 5d. 26 Node checks and focused Chromium offline run passed. Reviewed D3/4 4.3 activities and removed an explanation that depended on choice order. Next: Rathaus-Expedition.
+
+Phase 5e. 27 Node checks and focused Chromium offline run passed. All seven home screens and the portal passed accessibility and 320 px width checks after fixing title overflow. Reviewed fictional examples and marked simplified votes as extensions. Next: release review and PR.

@@ -193,3 +193,15 @@
     width: 100%;
   }
 }
+@media (max-width: 600px) {
+  .lab-banner h1 {
+    grid-column: 1/-1;
+  }
+  .lab-banner img {
+    grid-row: 1;
+    max-height: 76px;
+  }
+  .lab-banner .kicker {
+    font-size: 13px;
+  }
+}
