@@ -1,14 +1,23 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),vm=require('node:vm');
-const {verify,configured}=require('../core/analytics.js');
-const {issue,AUD,VERSION}=require('../tools/analytics-authorize.cjs');
-const {privateKey,publicKey}=crypto.generateKeyPairSync('ec',{namedCurve:'prime256v1'});
-const cfg={enabled:true,releaseApproved:true,mode:'verified-pilot',websiteId:'69df02cd-d19d-427e-9ae4-c0990eb0fa8e',scriptUrl:'https://cloud.umami.is/script.js',consentVersion:VERSION,authorizationPublicKey:publicKey.export({format:'jwk'}),revokedAuthorizationIds:[]};
-const challenge=crypto.randomBytes(32).toString('base64url'), now=1700000000;
-const issued=issue(privateKey,challenge,7,now);
-const check=(token=issued.token,c=cfg,ch=challenge,aud=AUD,t=now)=>verify(token,c,ch,aud,crypto.webcrypto,t);
-test('valid signed authorization',async()=>assert.equal((await check()).id,issued.id));
-test('release gates and production config fail closed',async()=>{for(const c of [{...cfg,enabled:false},{...cfg,releaseApproved:false},{...cfg,authorizationPublicKey:null},{...cfg,mode:'public'},{...cfg,scriptUrl:'https://evil.example/script.js'},require('../core/analytics-config.json')]){assert.equal(configured(c),false);assert.equal(await check(issued.token,c),null)}});
-test('wrong challenge, audience, version, expiry, revoked, malformed or tampered tokens',async()=>{assert.equal(await check(issued.token,cfg,crypto.randomBytes(32).toString('base64url')),null);assert.equal(await check(issued.token,cfg,challenge,'https://other.example/'),null);assert.equal(await check(issued.token,{...cfg,consentVersion:3}),null);assert.equal(await check(issued.token,cfg,challenge,AUD,now+7*86400),null);assert.equal(await check(issued.token,cfg,challenge,AUD,now-1),null);assert.equal(await check(issued.token,{...cfg,revokedAuthorizationIds:[issued.id]}),null);assert.equal(await check('not-a-token'),null);const [body,sig]=issued.token.split('.');const claims=JSON.parse(Buffer.from(body,'base64url'));claims.exp+=86400;assert.equal(await check(Buffer.from(JSON.stringify(claims)).toString('base64url')+'.'+sig),null)});
-test('wrong signing key and excessive lifetime',async()=>{const other=crypto.generateKeyPairSync('ec',{namedCurve:'prime256v1'});assert.equal(await check(issue(other.privateKey,challenge,7,now).token),null);assert.throws(()=>issue(privateKey,challenge,31,now));});
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const {configured,decision,allowedBy}=require('../core/analytics.js');
+const cfg=require('../core/analytics-config.json'),signals={dnt:false,gpc:false,online:true,secure:true,production:true};
+const yes={version:cfg.consentVersion,choice:'yes',parentConfirmed:true,at:'2026-12-14T08:00:00Z'};
+test('only explicit current adult consent enables statistics',()=>{assert.equal(configured(cfg),true);assert.equal(allowedBy(cfg,decision(JSON.stringify(yes),cfg),signals),true);for(const r of [null,{...yes,choice:'no'},{...yes,parentConfirmed:false},{...yes,version:2},{...yes,at:'invalid'}])assert.equal(allowedBy(cfg,decision(JSON.stringify(r),cfg),signals),false)});
+test('kill switch, wrong endpoint and privacy signals block',()=>{assert.equal(allowedBy({...cfg,enabled:false},yes,signals),false);assert.equal(allowedBy({...cfg,scriptUrl:'https://example.com/script.js'},yes,signals),false);for(const s of [{dnt:true},{gpc:true},{online:false},{secure:false},{production:false}])assert.equal(allowedBy(cfg,yes,{...signals,...s}),false)});
+test('invalid or legacy storage rejected',()=>{for(const r of ['invalid','{}','null',JSON.stringify({version:1,choice:'yes'}),JSON.stringify({version:2,choice:'yes',token:'old'})])assert.equal(decision(r,cfg),null)});
 test('source parses',()=>new vm.Script(fs.readFileSync(require.resolve('../core/analytics.js'),'utf8')));
+
+test('first visit loads no third-party script; opt-in loads once; withdrawal blocks send',async()=>{
+ const src=fs.readFileSync(require.resolve('../core/analytics.js'),'utf8'),nodes={},writes=[],store=new Map(),listeners={};
+ function el(tag){return {tag,style:{},dataset:{},children:[],open:false,append(...x){this.children.push(...x);for(const n of x)if(n&&n.tag==='script')writes.push(n)},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},addEventListener(){},showModal(){this.open=true},close(){this.open=false},remove(){}}}
+ const body=el('body'),head=el('head'),d={currentScript:{src:'https://s0h0.github.io/lernwelt/core/analytics.js',dataset:{module:'portal'}},readyState:'complete',body,head,visibilityState:'visible',createElement:el,createTextNode:t=>t,addEventListener(){}};
+ const w={navigator:{onLine:true},isSecureContext:true,location:{hostname:'s0h0.github.io'},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener:(k,fn)=>listeners[k]=fn};
+ vm.runInNewContext(src,{window:w,document:d,URL,fetch:async()=>({ok:true,json:async()=>cfg}),setInterval:()=>1,clearInterval(){}});
+ await new Promise(resolve=>setImmediate(resolve));
+ const dlg=body.children.find(e=>e.tag==='dialog');assert.equal(dlg.open,true);assert.equal(writes.length,0);
+ const buttons=dlg.children.find(e=>e.tag==='div').children;buttons[1].onclick();assert.equal(writes.length,0);assert.equal(w.LernweltAnalytics.isEnabled(),false);
+ buttons[0].onclick();assert.equal(writes.length,1);assert.equal(w.LernweltAnalytics.isEnabled(),true);
+ let sends=0;w.umami={track:fn=>{fn({screen:'100x100',language:'de'});sends++}};writes[0].onload();assert.ok(sends>0);
+ buttons[1].onclick();const n=sends;assert.equal(w.LernweltAnalytics.event('quiz_completed'),false);assert.equal(w.lernweltBeforeSend('event',{}),false);assert.equal(sends,n);
+});
