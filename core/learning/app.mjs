@@ -16,8 +16,10 @@ const LW = globalThis.Lernwelt;
 const event = (name) => globalThis.LernweltAnalytics?.event(name);
 const levels = ['Automatisch', 'Leicht', 'Mittel', 'Schwer'];
 export function mount(mod) {
-  const { topics, index, id } = mod;
-  const all = [...index.values()];
+  const { topics, index: questions, id } = mod;
+  const index = new Map(questions);
+  for (const q of mod.ordering || []) index.set(q.id, q);
+  const all = [...questions.values()];
   const root = document.querySelector('main');
   const profile = LW.active();
   let stats = LW.stats(id, profile.id);
@@ -216,7 +218,7 @@ export function mount(mod) {
         button('Neu legen', () => play(s)),
         button('Prüfen', () => submit(result.textContent), 'primary'),
       );
-    } else if (s.d === 'sort') {
+    } else if (q.order) {
       const options = shuffle(q.options);
       const order = [];
       const buttons = options.map((x) => {

@@ -9,6 +9,7 @@ A modular, German-language learning platform for primary school in Bavaria. Free
 | Grade | Subject | Module |
 |---|---|---|
 | 4 | HSU | [Heimat-Expedition](https://s0h0.github.io/lernwelt/modules/klasse-4/hsu/heimat-expedition/index.html) — Bavaria, Germany, rivers, cities, maps |
+| 4 | Mathematik | [Größenlabor](modules/klasse-4/mathematik/groessenlabor/index.html) — Größen und Messen |
 
 The catalog supports grades 1–4 and multiple modules per subject. Empty subjects are displayed as upcoming, not as available lessons.
 
@@ -61,3 +62,5 @@ See [analytics concept](docs/analytics.md) and [privacy information](privacy.htm
 Free non-commercial educational use of the hosted application. Original teaching content is licensed under [CC BY-NC 4.0](LICENSE-CONTENT.md), to the extent rights are available. Original software, design and branding are rights-reserved; no general software reuse license is granted. Commercial reuse of protected original materials is not authorized. See [LICENSE](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md) and the [public license page](https://s0h0.github.io/lernwelt/license.html). Third-party licenses and statutory exceptions remain unaffected.
 
 The shared learning framework uses native ES modules. See [the implementation roadmap](docs/IMPLEMENTATION_PLAN.md) and [validation record](docs/IMPLEMENTATION_STATUS.md).
+
+See the [LehrplanPLUS coverage matrix](docs/curriculum.md) for competency links and extension labels.

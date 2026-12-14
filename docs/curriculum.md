@@ -1,0 +1,7 @@
+# LehrplanPLUS · Grundschule Bayern
+
+Checked 14 December 2026 against the official joint grade 3/4 subject pages. Grade 4 placement, difficulty settings and practice exams are Lernwelt choices. Lehrplanbezug identifies a competency connection. Vertiefung exercises extend that skill. Zusatzwissen is supplementary. All tasks are original learning aids.
+
+| Module | Verified competency | Lernwelt activities |
+|---|---|---|
+| Größenlabor | [M3/4 3.1–3.3](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/mathematik) | Measure and convert lengths, mass, capacity, time and money. Estimate using familiar quantities. Use tables and compare plausible results. Cards prompt practical measuring away from the screen. |

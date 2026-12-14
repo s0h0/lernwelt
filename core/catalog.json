@@ -44,6 +44,23 @@
       "icon": "🧭",
       "type": "exam-preparation",
       "status": "published"
+    },
+    {
+      "id": "klasse-4.mathematik.groessenlabor",
+      "grade": 4,
+      "subject": "mathematik",
+      "title": "Größenlabor",
+      "description": "Messen, schätzen, umrechnen und Alltagsrätsel lösen",
+      "topic": "Größen und Messen",
+      "path": "modules/klasse-4/mathematik/groessenlabor/index.html",
+      "icon": "📏",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg"
+      ]
     }
   ]
 }

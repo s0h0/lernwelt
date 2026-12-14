@@ -60,7 +60,7 @@ async function run() {
           setOffline(true);
           if (name !== 'webkit') await context.setOffline(true);
         });
-        assert.deepEqual(errors, []);
+        await require('./modules-browser.cjs')(page,url);assert.deepEqual(errors, []);
         console.log(name, 'offline HSU regression passed');
       } finally {
         await browser.close();
