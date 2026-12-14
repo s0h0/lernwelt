@@ -43,7 +43,122 @@
       "path": "modules/klasse-4/hsu/heimat-expedition/index.html",
       "icon": "🧭",
       "type": "exam-preparation",
-      "status": "published"
+      "status": "published",
+      "assets": [
+        "heimat.css",
+        "content.mjs",
+        "questions.mjs",
+        "geography.mjs",
+        "start.mjs"
+      ]
+    },
+    {
+      "id": "klasse-4.mathematik.groessenlabor",
+      "grade": 4,
+      "subject": "mathematik",
+      "title": "Größenlabor",
+      "description": "Messen, schätzen, umrechnen und Alltagsrätsel lösen",
+      "topic": "Größen und Messen",
+      "path": "modules/klasse-4/mathematik/groessenlabor/index.html",
+      "icon": "📏",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg",
+        "activities.mjs"
+      ]
+    },
+    {
+      "id": "klasse-4.mathematik.zahlenmeister",
+      "grade": 4,
+      "subject": "mathematik",
+      "title": "Zahlenmeister",
+      "description": "Entdecke Zahlen bis zur Million und knacke Rechenrätsel.",
+      "topic": "Zahlen und Operationen",
+      "path": "modules/klasse-4/mathematik/zahlenmeister/index.html",
+      "icon": "🧮",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg",
+        "activities.mjs"
+      ]
+    },
+    {
+      "id": "klasse-4.mathematik.geometrie-werkstatt",
+      "grade": 4,
+      "subject": "mathematik",
+      "title": "Geometrie-Werkstatt",
+      "description": "Figuren bauen, Muster spiegeln und Würfel zählen.",
+      "topic": "Raum und Form",
+      "path": "modules/klasse-4/mathematik/geometrie-werkstatt/index.html",
+      "icon": "📐",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg",
+        "activities.mjs"
+      ]
+    },
+    {
+      "id": "klasse-4.deutsch.rechtschreibdetektive",
+      "grade": 4,
+      "subject": "deutsch",
+      "title": "Rechtschreibdetektive",
+      "description": "Finde Schreibspuren in Wörtern und knacke knifflige Stellen.",
+      "topic": "Richtig schreiben",
+      "path": "modules/klasse-4/deutsch/rechtschreibdetektive/index.html",
+      "icon": "🔎",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg",
+        "activities.mjs"
+      ]
+    },
+    {
+      "id": "klasse-4.deutsch.grammatik-abenteuer",
+      "grade": 4,
+      "subject": "deutsch",
+      "title": "Grammatik-Abenteuer",
+      "description": "Untersuche Wortarten, Zeiten und Satzglieder.",
+      "topic": "Sprache untersuchen",
+      "path": "modules/klasse-4/deutsch/grammatik-abenteuer/index.html",
+      "icon": "📖",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg",
+        "activities.mjs"
+      ]
+    },
+    {
+      "id": "klasse-4.hsu.rathaus-expedition",
+      "grade": 4,
+      "subject": "hsu",
+      "title": "Rathaus-Expedition",
+      "description": "Erkunde die Gemeinde, ihre Aufgaben und demokratische Entscheidungen.",
+      "topic": "Demokratie und Gesellschaft",
+      "path": "modules/klasse-4/hsu/rathaus-expedition/index.html",
+      "icon": "🏛️",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg",
+        "activities.mjs"
+      ]
     }
   ]
 }
