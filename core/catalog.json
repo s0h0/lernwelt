@@ -102,6 +102,23 @@
         "content.mjs",
         "cover.svg"
       ]
+    },
+    {
+      "id": "klasse-4.deutsch.rechtschreibdetektive",
+      "grade": 4,
+      "subject": "deutsch",
+      "title": "Rechtschreibdetektive",
+      "description": "Finde Schreibspuren in Wörtern und knacke knifflige Stellen.",
+      "topic": "Richtig schreiben",
+      "path": "modules/klasse-4/deutsch/rechtschreibdetektive/index.html",
+      "icon": "🔎",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg"
+      ]
     }
   ]
 }

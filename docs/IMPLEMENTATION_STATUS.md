@@ -20,3 +20,5 @@ Phase 4 complete. All 22 Node checks passed. The snapshot matches 130 questions,
 Phase 5a. Zahlenmeister includes 24 cards and 72 exercises. 23 Node checks and focused Chromium offline games, training, exam and reload passed. Review checked the carry, rounding and remainder examples. Next: Geometrie-Werkstatt.
 
 Phase 5b. 24 Node checks and focused Chromium offline activities passed for Geometrie-Werkstatt. Review checked both the drawing and folding activities and the 60 scored tasks. Next: Rechtschreibdetektive.
+
+Phase 5c. 25 Node checks and focused Chromium offline run passed. Reviewed spelling strategies against D3/4 4.4. Typed spelling distinguishes case, ß, ss and umlauts. Next: Grammatik-Abenteuer.

@@ -12,6 +12,7 @@ A modular, German-language learning platform for primary school in Bavaria. Free
 | 4 | Mathematik | [Größenlabor](modules/klasse-4/mathematik/groessenlabor/index.html) — Größen und Messen |
 | 4 | Mathematik | [Zahlenmeister](modules/klasse-4/mathematik/zahlenmeister/index.html) — Zahlen und Operationen |
 | 4 | Mathematik | [Geometrie-Werkstatt](modules/klasse-4/mathematik/geometrie-werkstatt/index.html) — Raum und Form |
+| 4 | Deutsch | [Rechtschreibdetektive](modules/klasse-4/deutsch/rechtschreibdetektive/index.html) — Richtig schreiben |
 
 The catalog supports grades 1–4 and multiple modules per subject. Empty subjects are displayed as upcoming, not as available lessons.
 
