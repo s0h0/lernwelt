@@ -11,3 +11,8 @@ Verify source provenance and redistribution rights before publishing new content
 ## Vorschule
 
 Bundled German prompts are synthetic speech rendered locally using Piper and the [Thorsten medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium). The [model card](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) identifies the [Thorsten-Voice dataset](https://github.com/thorstenMueller/Thorsten-Voice) as CC0. Neither the inference runtime nor the model is distributed with the site.
+
+## Germany and Bavaria practice
+The outline of Germany and its neighbours in europe.mjs uses [Natural Earth 1:50m Admin 0 Countries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/) ([public domain](https://www.naturalearthdata.com/about/terms-of-use/)). The paths are cropped to the learning area, projected and rounded. The other maps retain the BKG credits above. No workbook photos, scans or individual answers are distributed.
+
+The stylized landmarks, flag exercises and diagrammatic heraldic elements are original study illustrations. The locally synthesized monophonic tunes use the public-domain music of Konrad Max Kunz (Bayernhymne) and Joseph Haydn (German national anthem) with words by Michael Öchsner and August Heinrich Hoffmann von Fallersleben, respectively. See [Bavaria's sheet music](https://www.bayern.de/wp-content/uploads/2020/09/Bayernhymne_Noten-Textblatt-scaled.jpg), the [Deutschlandlied melody](https://de.wikipedia.org/wiki/Lied_der_Deutschen) and [Bundestag background](https://www.bundestag.de/parlament/symbole/hymne). No third-party recordings or scans are included.

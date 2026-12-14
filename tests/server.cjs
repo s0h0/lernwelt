@@ -23,6 +23,7 @@ module.exports = async function serve() {
         css: 'text/css',
         json: 'application/json',
         svg: 'image/svg+xml',
+        pdf: 'application/pdf',
         ulaw: 'application/octet-stream',
         webmanifest: 'application/manifest+json',
       }[file.split('.').pop()] + ';charset=utf-8',

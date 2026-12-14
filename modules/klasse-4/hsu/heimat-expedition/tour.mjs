@@ -1,0 +1,216 @@
+import { button, el, group } from '../../../../core/learning/ui.mjs';
+import { session, select } from '../../../../core/learning/engine.mjs';
+import { stations, groups, rounds, extra, stops, secret } from './journey.mjs';
+import { play, illustration } from './boards.mjs';
+import { silence, songs } from './anthems.mjs';
+import { scene } from './postcards.mjs';
+
+export const paperTitles = { probeBY: 'A · Bayern', probeDE: 'B · Deutschland', mix: 'C · Spielprobe' };
+const quick = {
+  bezirke: 'Regierungssitze',
+  laender: 'Landeshauptstädte',
+  nachbarn: 'Nachbarländer',
+  orte: 'Sehenswürdigkeiten',
+};
+const tile = (name, caption, pic, open) => {
+  const b = button('', open, 'trip-tile');
+  b.innerHTML = scene(pic);
+  b.append(el('strong', name), el('span', caption));
+  return b;
+};
+export function examPicker(start) {
+  const section = el('section', undefined, 'trip-papers');
+  section.append(
+    el('h2', 'Deutschland & Bayern'),
+    el(
+      'p',
+      'Je 20 Aufgaben. In A und B geht es mit fünf Kartenaufgaben los. C mischt die Spiele der Entdeckertour.',
+    ),
+  );
+  const row = group('trip-list');
+  for (const [key, name] of Object.entries(paperTitles)) {
+    const b = tile(
+      name,
+      'Probe starten →',
+      { probeBY: 'schloss', probeDE: 'tor', mix: 'detektiv' }[key],
+      () => start(session(rounds[key], true)),
+    );
+    b.dataset.paper = key;
+    row.append(b);
+  }
+  const print = el('details');
+  print.append(el('summary', 'Übungsproben ausdrucken (PDF)'));
+  for (const [name, file] of [
+    ['Probe A und B', 'Proben'],
+    ['Lösungen mit Erklärungen', 'Loesungen'],
+  ]) {
+    const link = el('a', name);
+    link.href = 'HSU-' + file + '.pdf';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    print.append(link);
+  }
+  section.append(row, print);
+  return section;
+}
+export function banner(launch) {
+  const b = button('', launch, 'trip-banner');
+  b.innerHTML =
+    scene('schloss') +
+    '<span><small>DEUTSCHLAND & BAYERN</small><strong>Auf zur Entdeckertour!</strong>10 Stationen und 3 Proben →</span>';
+  return b;
+}
+// No form data or personal notes are stored. Children can give answers aloud.
+function warmup() {
+  const panel = el('details', undefined, 'trip-intro');
+  panel.append(
+    el('summary', 'Zum Einstieg · Was weißt du schon?'),
+    el(
+      'p',
+      'Denke an Bayern oder ganz Deutschland. Nenne eigene Beispiele. Öffne dann die Karte für weitere Ideen.',
+    ),
+  );
+  const list = group('trip-list');
+  for (const [title, examples] of [
+    ['Essen und Trinken', 'Eine Breze aus Bayern oder Brot aus Roggen.'],
+    ['Orte und Sehenswürdigkeiten', 'Nürnberg mit der Kaiserburg oder Berlin mit dem Brandenburger Tor.'],
+    ['Tiere und Pflanzen', 'Edelweiß und Murmeltiere in den Alpen oder Seehunde an der Nordsee.'],
+    ['Produkte', 'Käse aus dem Allgäu oder Kuckucksuhren aus dem Schwarzwald.'],
+    ['Landschaften', 'Fränkisches Seenland, Bayerischer Wald oder Wattenmeer.'],
+    ['Bräuche und Sprache', 'Kirchweih in Franken, Oktoberfest in München und viele Dialekte.'],
+    ['Sport und Freizeit', 'Auf der Altmühl paddeln oder in den Alpen wandern.'],
+    ['Bekannte Personen', 'König Ludwig II. von Bayern oder der Dichter Hoffmann von Fallersleben.'],
+  ]) {
+    const b = button(title, () => {
+      b.textContent = b.textContent === title ? examples : title;
+    });
+    list.append(b);
+  }
+  panel.append(list);
+  return panel;
+}
+export function tour(main, stats, start) {
+  function top() {
+    silence();
+    window.scrollTo(0, 0);
+    main.replaceChildren(
+      el('div', 'Deutschland & Bayern', 'eyebrow'),
+      el('h1', 'Deine Entdeckertour'),
+      el('p', 'Wo geht es heute hin? Wähle eine Station zum Ausprobieren oder starte eine Probe.'),
+    );
+    const cards = group('trip-list');
+    for (const [key, [title, hint, pic]] of Object.entries(stations)) {
+      const tasks = extra.filter((q) => q.c === key);
+      const b = tile(title, hint, pic, () => visit(key));
+      b.dataset.station = key;
+      b.append(
+        el(
+          'small',
+          tasks.filter((q) => stats.seen[q.id] && !stats.wrong[q.id]).length +
+            ' / ' +
+            tasks.length +
+            ' sicher',
+        ),
+      );
+      cards.append(b);
+    }
+    const row = group('trip-keys');
+    for (const [key, list] of Object.entries(groups)) {
+      const b = button(quick[key] + ' · ' + list.length, () => start(session(list)));
+      b.dataset.round = key;
+      row.append(b);
+    }
+    main.append(warmup(), cards, el('h2', 'Kurz üben'), row, examPicker(start));
+  }
+  function visit(key) {
+    window.scrollTo(0, 0);
+    const [title, hint] = stations[key];
+    const list = extra.filter((q) => q.c === key);
+    // Start each station with the interactive tasks, retain the knowledge cards below.
+    const tasks = list.filter((q) => q.board).concat(list.filter((q) => !q.board));
+    const panel = group('trip-preview');
+    const back = button('← Alle Stationen', top, 'secondary');
+    const bar = group('trip-keys');
+    const run = button('Alle Aufgaben starten', () => start(session(tasks)), 'primary');
+    run.dataset.guided = key;
+    bar.append(
+      run,
+      button('5 passende Aufgaben', () => start(session(select(tasks, 5, stats), false, 'auto')), 'gold'),
+    );
+    main.replaceChildren(
+      back,
+      el('h1', title),
+      el(
+        'p',
+        key === 'detektiv'
+          ? 'Löse alle zwölf Aussagen. Jede richtige Spur bringt dir einen Buchstaben für das Lösungswort.'
+          : hint + '.',
+      ),
+      bar,
+      panel,
+    );
+    if (key === 'detektiv') {
+      const collected = list
+        .map((q) => (stats.seen[q.id] && !stats.wrong[q.id] ? q.board.letter : '_'))
+        .join(' ');
+      panel.before(el('p', 'Deine gesammelten Buchstaben · ' + collected, 'trip-code'));
+    }
+    if (key === 'berlin') {
+      const strip = group('trip-route');
+      for (const [i, [pic, name, , text]] of stops.slice(0, 5).entries()) {
+        const b = tile(i + 1 + ' · ' + name, 'Station besuchen', pic, () => {
+          note.textContent = text;
+          draw(i);
+          note.scrollIntoView({ block: 'center' });
+        });
+        strip.append(b);
+      }
+      const note = el('p', 'Wähle ein Ziel für deinen Rundgang in Berlin.', 'subtle');
+      note.setAttribute('role', 'status');
+      panel.before(strip, note);
+    }
+    if (key === 'musik') {
+      const info = el('details');
+      info.append(el('summary', 'Beide Strophen zum Mitsingen'));
+      for (const s of Object.values(songs))
+        info.append(el('h3', s.title), el('p', s.text), el('p', s.credit, 'small'));
+      panel.before(info);
+    }
+    function draw(i) {
+      silence();
+      const q = tasks[i];
+      const prev = button('← Zurück', () => draw((i + tasks.length - 1) % tasks.length));
+      const next = button('Weiter →', () => draw((i + 1) % tasks.length));
+      const box = el('div', undefined, 'trip-play');
+      panel.replaceChildren(
+        group('row between', prev, el('b', i + 1 + ' / ' + tasks.length), next),
+        el('div', 'Frei spielen · ohne Punkte', 'eyebrow'),
+        el('h2', q.q),
+        box,
+      );
+      play(
+        box,
+        session([q]).items[0],
+        (value) => {
+          silence();
+          const visual = illustration(q, true);
+          box.replaceChildren(el('b', value === q.a ? 'Richtig! ' + q.a : 'Lösung: ' + q.a), el('p', q.ex));
+          if (visual) box.append(visual);
+          box.append(button('Noch einmal', () => draw(i)));
+          next.focus({ preventScroll: true });
+        },
+        true,
+      );
+    }
+    draw(0);
+  }
+  top();
+}
+export function codeFor(answers) {
+  if (answers.length !== secret.length || !answers.every((x) => x.q.c === 'detektiv')) return null;
+  const word = extra
+    .filter((q) => q.c === 'detektiv')
+    .map((q) => (answers.find((a) => a.q.id === q.id)?.ok ? q.board.letter : '_'))
+    .join(' ');
+  return el('p', 'Dein Lösungswort · ' + word, 'trip-code');
+}

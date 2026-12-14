@@ -1,0 +1,343 @@
+#tour h1 {
+  margin-top: 14px;
+}
+#tour,
+.trip-papers,
+.trip-play {
+  overflow-wrap: anywhere;
+}
+button.trip-banner {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  background: #fff0c8;
+  border: 2px solid #e8c67d;
+  border-radius: 20px;
+  margin: 18px 0;
+  width: 100%;
+  padding: 0 12px 0 0;
+  overflow: hidden;
+  font-size: 15px;
+}
+.trip-banner svg {
+  width: clamp(150px, 25%, 220px);
+  align-self: stretch;
+  background: #bde6eb;
+}
+.trip-banner strong {
+  display: block;
+  font-size: clamp(19px, 2.4vw, 25px);
+  line-height: 1.28;
+}
+.trip-banner small,
+.trip-tile small {
+  font-weight: 800;
+  color: #135744;
+  letter-spacing: 0.07em;
+}
+.trip-banner span {
+  padding: 10px 0;
+}
+.trip-list,
+.trip-route {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 16px;
+  margin: 18px 0 26px;
+}
+.trip-route {
+  grid-template-columns: repeat(auto-fit, minmax(min(157px, 100%), 1fr));
+}
+button.trip-tile {
+  background: white;
+  border: 1px solid #cde0d6;
+  border-radius: 19px;
+  padding: 0 0 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 0 #dce8df;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.trip-tile .postcard {
+  display: block;
+  width: 100%;
+  margin-bottom: 11px;
+}
+.trip-tile strong,
+.trip-tile span,
+.trip-tile small {
+  display: block;
+  padding: 0 14px;
+}
+.trip-tile strong {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.trip-tile span {
+  font-size: 15px;
+  font-weight: 550;
+  margin: 5px 0 6px;
+}
+.trip-tile small {
+  margin-top: auto;
+}
+.trip-tile:hover {
+  border-color: var(--green);
+}
+.trip-preview,
+.trip-papers,
+#tour details {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  padding: clamp(12px, 3vw, 24px);
+  margin: 18px 0;
+}
+#tour summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.trip-preview {
+  max-width: 790px;
+  margin: 16px auto;
+}
+.trip-preview .eyebrow {
+  margin-top: 22px;
+}
+.trip-preview h2 {
+  margin-bottom: 14px;
+}
+.trip-papers .trip-list {
+  margin-bottom: 8px;
+}
+.trip-code {
+  color: #154f44;
+  background: #fff1c8;
+  padding: 15px;
+  font-weight: 800;
+}
+.trip-view,
+.trip-build {
+  width: min(100%, 400px);
+  display: block;
+  margin: 10px auto;
+}
+.trip-view .postcard,
+.trip-build svg {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+}
+.trip-build svg {
+  border-radius: 3px;
+}
+.trip-build {
+  max-width: 230px;
+  font-weight: bold;
+  text-align: center;
+}
+.trip-shield {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 3px solid #18384c;
+  overflow: hidden;
+  gap: 2px;
+  background: #18384c;
+  border-radius: 6px 6px 60px 60px;
+}
+.trip-shield span {
+  background: #e8f1ee;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 10/9;
+}
+.trip-stage,
+.trip-play {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.trip-play output {
+  display: block;
+  background: var(--mint);
+  padding: 10px;
+  border-radius: 14px;
+  font-weight: bold;
+}
+.trip-play output:empty {
+  display: none;
+}
+.trip-play button {
+  overflow-wrap: anywhere;
+}
+.trip-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 12px 0;
+}
+.trip-keys button {
+  min-width: 45px;
+  padding: 10px 14px;
+  border: 2px solid #d1e2db;
+  background: #f3f8f6;
+}
+.trip-keys button.primary {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.trip-keys button.gold {
+  background: #ffcf6e;
+}
+.trip-keys button[aria-pressed='true'],
+.trip-letters button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.trip-map {
+  position: relative;
+  width: min(100%, 370px);
+  margin: 10px auto;
+}
+.trip-map svg {
+  display: block;
+  width: 100%;
+  border-radius: 15px;
+}
+.trip-chart {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.trip-pin {
+  position: absolute;
+  background: var(--navy);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid white;
+  color: white;
+  width: clamp(27px, 6vw, 36px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+  user-select: none;
+}
+.trip-chart .trip-pin {
+  cursor: pointer;
+}
+.trip-pin.picked,
+.trip-chart .trip-pin:hover {
+  background: #ffcf60;
+  color: #18384c;
+  border-color: #18384c;
+}
+.trip-letters {
+  width: min(100%, 465px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 2px;
+}
+.trip-letters button {
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  font: 700 clamp(13px, 3vw, 20px)/1 system-ui;
+}
+.trip-stage input {
+  width: 100%;
+  margin-top: 6px;
+}
+.trip-stage label {
+  font-size: 15px;
+  font-weight: bold;
+}
+@media (max-width: 620px) {
+  .trip-chart {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  button.trip-banner {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .trip-banner svg {
+    width: 30%;
+    min-width: 72px;
+  }
+  .trip-banner small {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  .trip-play .row button {
+    flex-grow: 1;
+  }
+  .trip-preview {
+    padding: 13px;
+  }
+  .trip-route {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .trip-route .trip-tile strong {
+    font-size: 16px;
+    padding: 0 8px;
+  }
+  .trip-route .trip-tile span {
+    display: none;
+  }
+}
+.trip-map {
+  align-self: center;
+  justify-self: center;
+}
+.trip-papers details a {
+  display: inline-block;
+  margin: 12px 20px 4px 0;
+  color: var(--green);
+  font-weight: bold;
+  text-decoration: underline;
+}
+.trip-papers summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.trip-letters span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: #edf5ee;
+  font-size: clamp(11px, 3vw, 17px);
+}
+.trip-letters span.picked {
+  background: #ffcf60;
+  font-weight: bold;
+}
+.trip-intro .trip-list {
+  margin-bottom: 0;
+}
+.trip-shield {
+  position: relative;
+}
+.trip-heart {
+  width: 24%;
+  position: absolute;
+  top: 38%;
+  left: 38%;
+  border: 2px solid #18384c;
+  overflow: hidden;
+  border-radius: 4px 4px 16px 16px;
+}
