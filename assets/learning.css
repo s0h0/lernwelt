@@ -179,3 +179,17 @@
     font-size: 11px;
   }
 }
+.lab-banner .sun {
+  grid-column: 1/-1;
+}
+.lab-banner h1 {
+  hyphens: auto;
+}
+@media (max-width: 600px) {
+  .lab-grid .tile:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .lab-banner .sun {
+    width: 100%;
+  }
+}

@@ -27,3 +27,7 @@ Consent-gated Umami adapter with aggregate events and foreground activity estima
 Native ES modules in core/learning separate pure session and scheduling rules from UI and topic definitions. A quiz records each locked answer once. Exams keep answers in page memory, commit one batch at the end and discard unfinished attempts. Events pass only existing allowlisted completion names to the consent adapter. Production analytics is enabled in the current configuration subject to consent and privacy signals.
 
 Statistics can include learning version 1. Skills track levels 1–3 and up to four recent booleans. Each group of five raises the level for 4–5 successes or lowers it for 0–2. Review steps schedule 1, 3, 7, 14 and 30 days after success. Errors are due immediately. Old v1 data initializes lazily. Old clients can read new backups but discard scheduling metadata on save. Keep current backups when downgrading.
+
+## Failure modes and regression checks
+
+Invalid stored documents remain untouched until a valid explicit restore. Quota errors retain a page-local in-memory copy and show a warning. A new service worker completes precaching before taking control. Only Lernwelt cache versions are removed. Tests cover activation with an old cache present and a disconnected server under the Pages prefix.

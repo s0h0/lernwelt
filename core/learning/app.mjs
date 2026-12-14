@@ -348,7 +348,11 @@ export function mount(mod) {
     ['Training', () => start(false), () => 'Üben in deinem Tempo'],
     ['Spiele', games, () => 'Knobeln und kombinieren'],
     ['Generalprobe', () => start(true), () => '20 Aufgaben ohne Tipps'],
-    ['Wiederholen', progress, () => count() + ' Aufgaben fällig · Fortschritt'],
+    [
+      'Wiederholen',
+      progress,
+      () => count() + (count() === 1 ? ' Aufgabe' : ' Aufgaben') + ' fällig · Fortschritt',
+    ],
   ];
   for (const [name, fn] of routes) nav.append(button(name, fn));
   addEventListener('pageshow', (e) => {

@@ -118,6 +118,7 @@
     }
     return { version: 1, active: d.active, profiles, progress };
   }
+  let damaged = false;
   let memory = fresh(),
     persistent = true,
     warning = '';
@@ -132,9 +133,11 @@
   }
   function write(d) {
     memory = d;
+    if (damaged) return false;
     try {
       root.localStorage.setItem(KEY, JSON.stringify(d));
       persistent = true;
+      warning = '';
       return true;
     } catch (e) {
       persistent = false;
@@ -150,6 +153,7 @@
         return;
       } catch (e) {
         persistent = false;
+        damaged = true;
         warning = 'Gespeicherte Daten sind beschädigt. Bitte Sicherung wiederherstellen.';
         return;
       }
@@ -183,6 +187,8 @@
       try {
         memory = validate(JSON.parse(raw));
       } catch (e) {
+        damaged = true;
+        persistent = false;
         warning = 'Gespeicherte Daten konnten nicht gelesen werden.';
       }
     }
@@ -271,6 +277,7 @@
   }
   function restore(json) {
     const d = validate(JSON.parse(json));
+    damaged = false;
     return write(d);
   }
   root.Lernwelt = {

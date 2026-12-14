@@ -17,3 +17,4 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: node tests/analytics-browser.cjs
       - run: BROWSERS=chromium,firefox,webkit node tests/learning-browser.cjs
+      - run: node tests/validation-browser.cjs
