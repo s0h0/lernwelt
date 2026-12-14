@@ -1,0 +1,25 @@
+# Private operator workflow (no personal data in GitHub)
+
+## Release gates — all must pass
+- [ ] Verify actual Umami plan, analytics retention, log and backup retention, EU region, DPA version and applicable subprocessors/transfers; archive evidence privately. Assess GitHub Pages hosting and transfer arrangements separately.
+- [ ] Record Art. 35 GDPR screening; if high risk remains, complete a DPIA and any necessary consultation. Record Art. 6/7/8 and §25 TDDDG assessment, proportionality and child-friendly notice. Obtain professional review if uncertain.
+- [ ] Confirm Umami account has no public shares, no replay, error or performance capture, advertising integrations, or unnecessary additional data fields. Restrict dashboard access; enable MFA where available.
+- [ ] Run node --test tests/*.test.cjs and controlled browser tests below, using synthetic profiles and a separate test analytics property, never real children.
+- [ ] Publish final actual privacy notice BEFORE enabling collection. Confirm that the real verification workflow, retention, rights and recipients match it.
+- [ ] Generate signing key locally outside checkout, backup securely, configure only public JWK. Approve a small known-parent pilot; set releaseApproved and enabled only after gates pass. Do not enable a general public opt-in.
+
+## Parent verification and issuance
+1. Personally confirm parental responsibility through an existing trusted parent contact or direct conversation; do not ask children for ID or parent email. Provide the full current notice and confirm voluntary, specific authorization for a single learner and designated device/window; no disadvantage for refusal. Ask that all users of the window are authorized; do not use shared guest profile.
+2. Keep a restricted, private evidence register (never GitHub): parent contact, verification method/date, authorization scope, notice version, affirmative consent date, random authorization ID, expiry, withdrawal date, planned evidence deletion date. No unnecessary child identifiers, ID copies or school records. Set a documented evidence retention period and delete when no longer needed, subject to legal obligations.
+3. On the operator's trusted computer run `node tools/analytics-authorize.cjs keygen /private/path/analytics-key.pem` once. Protect the private file and never upload it. Copy only the output public JWK into authorizationPublicKey in the config. The private key must never be emailed or placed in a public repo. On Windows choose a secure folder outside the repo with restricted ACLs.
+4. Parent selects a distinct local profile, opens the settings and generates the random window code; exchange privately. Run `node tools/analytics-authorize.cjs issue /private/path/analytics-key.pem CODE 7`. Send only the token privately to the verified parent, who pastes it in the same window. Default 7 days, maximum 30. Record ID/expiry privately. No automatic renewal. The code is random, not proof of parental identity; the human verification step is essential.
+5. The token is stored in sessionStorage, not sent to Umami. This is a browser-window binding, not hardware identity or tamper-proof access control; a browser may clone tabs/restore sessions. A parent must supervise window use and stop statistics before a different person uses the same profile. Profile changes stop analytics. For an open or larger pilot use a properly secured backend with independently reviewed enrollment/revocation; no shared PIN.
+6. On withdrawal, stop via UI immediately, and contact operator to add the random authorization ID to revokedAuthorizationIds (no names or mapping in public GitHub). Remove expired IDs after expiry. Revoke globally with enabled=false and releaseApproved=false if necessary. Config polling is 30 seconds; fail closed after 90 seconds of stale config. CDN delays may extend remote revocation; requests already sent cannot be recalled. Document withdrawal and handle deletion/rights requests as applicable.
+7. For key compromise, disable, rotate key, revoke all previous authorizations and reissue only after renewed review.
+
+## Controlled real-browser acceptance (not yet executed)
+Test desktop and mobile, HTTPS, portal and module. In developer tools preserve network log and confirm:
+- No requests to Umami on default/reject/legacy self-attestation/missing config/offline/DNT/GPC/wrong token/expired token/revoked token.
+- Valid token only in matching window and selected profile; no token, challenge, profile ID, name, answer, grade result, query, hash, referrer or arbitrary event data in analytics payload. Verify actual requests (including SDK initialization) and dashboard.
+- Stop on local withdrawal, cross-tab broadcast, profile switch, invalid config, key rotation, revoked token and expiry. Verify no queued or replayed events; test ad blocker, offline, storage disabled, cached pages, refresh and back-forward cache. Verify learning is unaffected.
+- Check browser/device data and timing against stated purposes. Review script changes regularly; the hosted tracker is not immutable.
