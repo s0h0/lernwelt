@@ -1,2 +1,53 @@
-# lernwelt
-Interaktive Lernplattform für die Grundschule
+# Lernwelt
+
+A modular, German-language learning platform for primary school in Bavaria. Free static hosting on GitHub Pages; no server or account required.
+
+**Live portal:** https://s0h0.github.io/lernwelt/
+
+## Learning modules
+
+| Grade | Subject | Module |
+|---|---|---|
+| 4 | HSU | [Heimat-Expedition](https://s0h0.github.io/lernwelt/modules/klasse-4/hsu/heimat-expedition/index.html) — Bavaria, Germany, rivers, cities, maps |
+
+The catalog supports grades 1–4 and multiple modules per subject. Empty subjects are displayed as upcoming, not as available lessons.
+
+## Features
+
+- Named local profiles, avatars, grade selection, guest access, editing and deletion.
+- Shared XP, levels and achievements; module-specific answers, errors and practice exams.
+- Parent overview; JSON export/import of all local profiles and results.
+- Migration of legacy HSU profiles and progress (original keys retained).
+- Offline service worker and web app manifest; online first visit required. Installation depends on browser support.
+- No account server, central student database, or public leaderboard.
+
+## Structure
+
+```
+index.html                  Portal
+assets/                     Portal design and icon
+core/profiles.js            Versioned profile, progress and backup API
+core/portal.js              Portal UI
+core/catalog.json           Learning module registry
+modules/klasse-4/hsu/heimat-expedition/index.html
+docs/module-authoring.md    Module contract and AI authoring instructions
+docs/architecture.md        Persistence, deployment and extension decisions
+templates/module/index.html Starter template (not in catalog)
+tests/profiles.test.cjs     Dependency-free core smoke tests
+sw.js                       Offline caching
+manifest.webmanifest        PWA metadata
+```
+
+## Add a topic or exam
+
+Create `modules/klasse-<grade>/<subject>/<topic-slug>/index.html` and register its stable ID, grade, subject, title, description, topic and path in `core/catalog.json`. The portal automatically groups all published modules by grade and subject. Multiple exams can coexist; never reuse IDs for unrelated question banks. See [module authoring](docs/module-authoring.md).
+
+## Development and deployment
+
+Serve the repository over HTTP locally (e.g. `python -m http.server 8000`), then open the root URL. Do not rely on file:// for shared storage or service workers. Run `node --test tests/profiles.test.cjs`. GitHub Pages deploys the main branch root. Update the service-worker cache version when releasing changed offline assets or catalog entries. Test the portal and modules on desktop and mobile before publishing.
+
+## Privacy and limitations
+
+Use nicknames; do not enter sensitive personal data. Profiles are browser-local, not authenticated accounts. Anyone with access to the browser can see them. Clearing site data removes local progress; export backups regularly. Import replaces all existing local data after confirmation. Devices do not synchronize automatically. GitHub hosts public static files; never commit learner data. No analytics or tracking scripts are added. See [architecture](docs/architecture.md) for cloud synchronization considerations.
+
+HSU content is an unofficial learning aid; original map attribution is preserved inside the module. Validate new content against teacher-provided scope and relevant curriculum. 
