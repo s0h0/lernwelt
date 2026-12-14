@@ -1,10 +1,16 @@
 # Lernwelt
 
-A modular, German-language learning platform for primary school in Bavaria. Free static hosting on GitHub Pages; no server or account required.
+A modular, German-language learning platform for preschool and primary school in Bavaria. Free static hosting on GitHub Pages; no server or account required.
 
 **Live portal:** https://s0h0.github.io/lernwelt/
 
-## Learning modules
+## Vorschule · Meine erste Entdeckerreise
+
+[Enter preschool](modules/vorschule/entdeckerreise/index.html) directly from the portal at any grade. Fini guides children aged 5–6 through six illustrated locations with 31 lessons on speech sounds, letters, numbers and quantities. A round has four tasks. Three distinct successes earn one star. Choose **Frei spielen** to experiment without recording progress. Select **Eltern** to control audio and see suggestions.
+
+The first visit prepares local German voice clips for offline use. The clips require sound and a browser with Web Audio. No microphone or online speech provider is used. See the [German guide, educational scope and voice generation notes](docs/VORSCHULE.md).
+
+## Primary school modules
 
 | Grade | Subject | Module |
 |---|---|---|
@@ -20,7 +26,7 @@ The catalog supports grades 1–4 and multiple modules per subject. Empty subjec
 
 ## Interactive learning
 
-All seven modules share illustrated mission cards and progress indicators. Choose **Karten-Abenteuer** in Heimat-Expedition or **Entdecken** in the other modules. You can experiment freely, then choose **Aufträge starten** for guided practice with feedback and targeted review. The six new modules include 12 stations with 64 additional tasks, from setting a clock and building cube towers to arranging sentences and exploring a town map.
+All seven primary school modules share illustrated mission cards and progress indicators. Choose **Karten-Abenteuer** in Heimat-Expedition or **Entdecken** in the other modules. You can experiment freely, then choose **Aufträge starten** for guided practice with feedback and targeted review. The six new modules include 12 stations with 64 additional tasks, from setting a clock and building cube towers to arranging sentences and exploring a town map.
 
 See the [shared design standard and station list](docs/module-design.md) and [authoring guide](docs/module-authoring.md).
 

@@ -5,10 +5,17 @@ export const say = {
   yes: 'Das hast du toll gemacht!',
   retry: 'Probier es noch einmal. Ich zeige dir einen Tipp.',
   hint: 'Schau mal hier!',
+  peek: 'Tippe auf das Auge und schau genau hin.',
+  show: 'Auf den Bildern kannst du etwas entdecken.',
+  choose: 'Tippe auf ein Bild und dann auf den grünen Haken.',
+  guide: 'Tippe auf die Glühbirne, wenn du Hilfe brauchst.',
+  memory: 'Decke zwei Karten auf. Suche immer den großen und den kleinen Buchstaben.',
+  box: 'Du hast eine Schatztruhe gefunden. Tippe auf die Truhe!',
+
   star: 'Hurra! Ein Stern für dein Entdeckerbuch!',
   finish: 'Du hast alle Orte entdeckt! Lass uns noch einmal spielen.',
   again: 'Versuche es noch einmal.',
-  help: 'Tippe auf das Ohr, um die Aufgabe noch einmal zu hören.',
+  help: 'Tippe auf den Lautsprecher, um die Aufgabe noch einmal zu hören.',
   check: 'Tippe zum Schluss auf den grünen Haken.',
   plus: 'Mit Plus legst du etwas dazu. Mit Minus nimmst du etwas weg.',
   tap: 'Tippe auf die Bilder und hör dir die Namen an. Dann wähle mit dem Haken.',
@@ -31,5 +38,7 @@ export function instruction(q) {
   if (q.kind === 'trace') cue.push(say.trace);
   if (q.kind === 'count' && q.theme !== 'drum') cue.push(say.plus);
   if (q.pictures && q.theme !== 'noise') cue.push(say.tap);
+  if (q.theme === 'flash') return [say.peek, q.prompt];
+  if (q.theme === 'memory') return [say.memory];
   return [q.prompt, ...cue];
 }

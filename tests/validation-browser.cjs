@@ -71,6 +71,7 @@ async function run() {
       await page.goto(url + m.path);
       await page.locator('main h1').first().waitFor();
       await audit(m.title);
+      if (m.type === 'preschool') await require('./preschool-browser.cjs').allTasks(page, audit);
       if (process.env.CAPTURE) await page.screenshot({ path: '/tmp/' + m.id + '.png', fullPage: true });
       if (m.type === 'learning') {
         await nav('Entdecken');

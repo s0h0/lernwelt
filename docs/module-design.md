@@ -47,3 +47,7 @@ Für neue vollständige Module gehören mindestens zwei verschiedene Tätigkeite
 - [ ] Freies Ausprobieren, Korrektur, Zurücksetzen und richtige sowie falsche Lösung prüfen. Auch nach Neuladen und ohne Netz muss das Kind seine Fehler mit dem ursprünglichen Werkzeug üben können.
 - [ ] Keine Profile, Eingaben oder Lösungswege übertragen. Nur die gemeinsamen lokalen Fortschrittsfunktionen nutzen. Neue Bilder und Skripte müssen im Offlineumfang enthalten sein.
 - [ ] [Anleitung](module-authoring.md) befolgen. Lösungswege für alle Aufträge in `tests/station-solutions.cjs` ergänzen und die Tastaturprüfung in `tests/workshop-browser.cjs` erweitern. Die [Testfolge](../README.md) ausführen. Automatische Prüfungen durch Sichtkontrolle und Bedienproben ergänzen.
+
+## Vorschule
+
+Der eigene Einstieg [Meine erste Entdeckerreise](VORSCHULE.md) nutzt eine Karte mit sechs Orten. Für Kinder ohne Lesekenntnisse haben hörbare Hinweise, Bilder und klar erkennbare Handlungen Vorrang. Jede Aufgabe hat einen Lautsprecher, eine Hilfe, einen Neustart und eine Möglichkeit zum Weitergehen. Nachfahren ist auch durch Antippen des Sterns möglich. Der kurze Lernpfad ersetzt in der Vorschule die schulische Generalprobe. Die gemeinsamen Navigationsfarben, Profilanzeige und lokale Lernplanung bleiben erhalten.

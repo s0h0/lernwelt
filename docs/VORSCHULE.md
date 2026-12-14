@@ -22,3 +22,21 @@ Der [Themenkatalog](../modules/vorschule/entdeckerreise/path.mjs) benennt alle 3
 Vier Aufgaben bilden eine Runde. Zu Beginn gelten die leichtesten Aufgaben als Ziel. Die vorhandene Lernplanung steuert danach Schwierigkeit und Wiedervorlage. Drei verschiedene selbst gelöste Aufgaben ergeben einen Stern. Katalog und Weg verwenden stabile Schlüssel. Neue Varianten am Ende ergänzen und bestehende IDs unverändert lassen.
 
 Die Sprachbank wird ausschließlich aus redaktionellen Texten erzeugt. Die Audiodatei enthält kurze deutsche Clips als 16-kHz-µ-Law-Daten. Der Index enthält Byteposition und Länge pro Clip. Zum Erneuern mit Python 3.12 und piper-tts 1.3.0 das Modell und die zugehörige .onnx.json in dasselbe Verzeichnis laden und `python3 tools/vorschule-voice.py /pfad/de_DE-thorsten-medium.onnx` aufrufen. Der Cache neben dem Modell kann bei Modellwechsel durch ein neues Arbeitsverzeichnis umgangen werden. Nach jeder Änderung Kürzel, Eigennamen und isolierte Laute anhören. Automatische Abdeckungstests ersetzen diese Hörprobe nicht.
+
+## So spielt ihr
+
+1. Im Portal auf **Vorschule** tippen. Mit dem großen grünen Pfeil beginnt die empfohlene Runde. Zum Wiederholen einer Aufgabe auf den Lautsprecher tippen.
+2. Eine Antwort ausprobieren und mit dem grünen Haken prüfen. Die Glühbirne markiert einen möglichen nächsten Schritt. Der runde Pfeil setzt den Versuch zurück. Es gibt keine Zeitwertung. Beim Blitzblick erscheint die Menge nach dem Tippen auf das Auge und lässt sich beliebig oft wiederholen.
+3. Ein Stern entsteht nach drei verschiedenen beim ersten Prüfen gelösten Aufgaben derselben Lektion. Bei einem Fehler darf das Kind die Lösung gleich ausprobieren. Die Aufgabe bleibt für eine spätere selbstständige Wiederholung vorgemerkt. Das Entdeckerbuch zeigt Sterne, Garten und Tiere.
+4. Über **Frei spielen** gelingt der Einstieg ohne Wertung. Im Elternbereich lassen sich Stimme, Musik und Spieleffekte getrennt schalten. Für Lautspiele ist Ton wichtig. Das Mikrofon wird nie verwendet.
+
+| Ort | Spiele |
+|---|---|
+| Startdorf | Sprechende Bilder, Hasen füttern, Geräuschesafari, erste Zahlen |
+| Lautewald | Lautdetektiv, Blitzblick, Lautschatz, Zahlenangeln, Reime, Fingerbilder |
+| ABC-Insel | ABC-Safari, Würfelbilder, Ballons, Apfelernte und Marienkäfer, Laut und Zeichen |
+| Zahlenwiese | Froschsprünge, Buchstabensuppe, Honig vergleichen, Memory, Null, Blumengarten |
+| Zahlenbrücke | Zug, Wäscheleine, Lücken füllen, Zauberstift und Buchstabenpuzzle, Eisdiele |
+| Schatzschloss | Silbentrommel, Countdown, Sonderzeichen, Nachfahren und Zahlensuche, Kekse verteilen |
+
+Für die Nutzung ohne Netz das Portal zunächst mit Internet öffnen und die Bestätigung der Offline-Bereitschaft abwarten. Bei fehlendem Ton die Lautstärke prüfen und den Lautsprecher antippen. Die synthetische Aussprache und die Verständlichkeit der Geräusche sollten vor dem Einsatz in einer Gruppe von einer erwachsenen Person geprüft werden.
