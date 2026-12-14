@@ -1,6 +1,6 @@
 # Optional analytics — simple parental opt-in
 
-One dialog on first use of the portal or any module; both choices are equally available. No tracker before opt-in. A versioned choice and timestamp are stored in localStorage. Existing pilot tokens and old consent versions are ignored. Settings on each page allow withdrawal, synchronized across tabs. DNT/GPC, offline and non-production origins suppress analytics. No server, PIN, issuer, or keys.
+One dialog on first use of the portal or any module; both choices are equally available. No tracker before opt-in. A versioned choice and timestamp are stored in localStorage. Existing pilot tokens and old consent versions are ignored. Settings on each page allow withdrawal, synchronized across tabs. DNT suppresses analytics unless the user explicitly grants a site-specific exception while DNT is active; a prior opt-in without this exception does not override DNT. GPC, offline and non-production origins suppress analytics. No server, PIN, issuer, or keys.
 
 Events: portal_opened, module_started, quiz_completed, exam_completed, map_exercise_completed, match_completed, profile_created, error_training_started, learning_time (seconds), analytics_consent (version). No profile details, IDs, answers, scores, free text, referrer, URL queries or hashes. No recording, identify, error or performance capture. Umami may derive pseudonymous sessions, device details and approximate region from network/browser data. Active minutes are approximate, no replay of offline events.
 
