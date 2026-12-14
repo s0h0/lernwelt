@@ -91,3 +91,32 @@ test('failed storage retains in-memory backup, corrupt originals require explici
   assert.equal(boot(data).active().name, 'Test');
   assert.equal(broken.status().warning, '');
 });
+test('historical HSU records remain associated after shared practice and restore', async () => {
+  const id = 'klasse-4.hsu.heimat-expedition',
+    old = {
+      xp: 70,
+      correct: 7,
+      total: 9,
+      best: 3,
+      seen: { q129: 2 },
+      wrong: { q2: 1, 'm:by:regions:Oberbayern': 1 },
+      exams: [{ date: '1.1.2025', correct: 17, total: 20 }],
+    };
+  const data = new Map([
+    ['lernwelt-hsu-heimat-v1', JSON.stringify({ 'Spieler 2': old })],
+    ['lernwelt-hsu-heimat-profile', 'Spieler 2'],
+  ]);
+  const lw = boot(data),
+    s = lw.stats(id);
+  const { record } = await import('../core/learning/engine.mjs');
+  record(s, { id: 'q2', skill: 'by' }, true);
+  lw.save(id, lw.active().id, s);
+  const restored = boot();
+  restored.restore(lw.backup());
+  const out = restored.stats(id);
+  assert.equal(out.seen.q129, 2);
+  assert.equal(out.xp, 80);
+  assert.equal(out.exams[0].correct, 17);
+  assert.deepEqual(Object.keys(out.wrong), ['m:by:regions:Oberbayern']);
+  assert.equal(JSON.parse(data.get('lernwelt-hsu-heimat-v1'))['Spieler 2'].xp, 70);
+});

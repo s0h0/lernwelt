@@ -31,3 +31,7 @@ Statistics can include learning version 1. Skills track levels 1–3 and up to f
 ## Failure modes and regression checks
 
 Invalid stored documents remain untouched until a valid explicit restore. Quota errors retain a page-local in-memory copy and show a warning. A new service worker completes precaching before taking control. Only Lernwelt cache versions are removed. Tests cover activation with an old cache present and a disconnected server under the Pages prefix.
+
+## Heimat-Expedition adapter
+
+The original URL loads the shared engines with a dedicated view for the atlas, typed place names and historical workflows. Explicit q0 through q129 IDs preserve associations across reordering. Map targets retain m:area:kind:name. Existing easy, mixed and typed modes remain available alongside automatic practice. The 220ea3a fixture is independent of runtime assets. Preserve it as the compatibility reference.

@@ -40,6 +40,22 @@ async function baseline(page, context, url, disconnect) {
   assert.equal((await stats()).exams[0].total, 20);
   await click('#retry');
   assert.match(await page.locator('main').innerText(), /Frage 1 von 20/);
+  await click('[data-nav=progress]');
+  await click('[data-maperror="0"]');
+  const target = Object.keys(s.wrong)[0].split(':')[3];
+  await page.locator('[data-hit="' + target + '"]').press('Enter');
+  assert.equal((await stats()).xp, 20);
+  await click('[data-nav=match]');
+  const first = await page.locator('[data-pair]').first().getAttribute('data-pair');
+  await click('[data-side="0"][data-pair="' + first + '"]');
+  await click('[data-side="1"][data-pair="' + first + '"]');
+  assert.equal((await stats()).xp, 30);
+  await click('[data-nav=quiz]');
+  await page.selectOption('#difficulty', 'auto');
+  await click('#start');
+  await page.keyboard.press('1');
+  await page.locator('#nextQ').waitFor();
+  assert.equal((await stats()).total, 25);
 }
 async function run() {
   const { url, close, setOffline } = await serve();

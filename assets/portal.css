@@ -1,15 +1,4 @@
-:root {
-  color-scheme: light;
-  --ink: #193548;
-  --muted: #465f68;
-  --bg: #f5f8ee;
-  --green: #176c57;
-  --navy: #163d50;
-  --line: #dce7df;
-}
-* {
-  box-sizing: border-box;
-}
+@import './theme.css';
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 16px;

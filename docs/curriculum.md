@@ -5,3 +5,4 @@ Checked 14 December 2026 against the official joint grade 3/4 subject pages. Gra
 | Module | Verified competency | Lernwelt activities |
 |---|---|---|
 | Größenlabor | [M3/4 3.1–3.3](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/mathematik) | Measure and convert lengths, mass, capacity, time and money. Estimate using familiar quantities. Use tables and compare plausible results. Cards prompt practical measuring away from the screen. |
+| Heimat-Expedition | [HSU3/4 5.1](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/hsu) | Orientation and map reading. Memorizing lists of capitals and rivers is Vertiefung. Local details and Europe trivia are Zusatzwissen. |

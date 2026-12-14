@@ -43,7 +43,14 @@
       "path": "modules/klasse-4/hsu/heimat-expedition/index.html",
       "icon": "🧭",
       "type": "exam-preparation",
-      "status": "published"
+      "status": "published",
+      "assets": [
+        "heimat.css",
+        "content.mjs",
+        "questions.mjs",
+        "geography.mjs",
+        "start.mjs"
+      ]
     },
     {
       "id": "klasse-4.mathematik.groessenlabor",
