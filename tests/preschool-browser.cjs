@@ -3,7 +3,11 @@ const preschool = require('../core/catalog.json').modules.find((m) => m.type ===
 
 async function offline(page, url) {
   await page.goto(url);
+  // The select exists in the initial HTML. Its options arrive with the asynchronous catalog.
+  await page.locator('.preschool-link').waitFor();
   const grade = await page.locator('#gradeFilter').inputValue();
+  assert.match(grade, /^[1-4]$/);
+  assert.equal(grade, await page.evaluate(() => String(Lernwelt.active().grade)));
   await page.locator('.preschool-link').click();
   await page.locator('.journey-map').waitFor();
   assert.equal(await page.locator('.place').count(), 6);
