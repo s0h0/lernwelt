@@ -85,6 +85,23 @@
         "content.mjs",
         "cover.svg"
       ]
+    },
+    {
+      "id": "klasse-4.mathematik.geometrie-werkstatt",
+      "grade": 4,
+      "subject": "mathematik",
+      "title": "Geometrie-Werkstatt",
+      "description": "Figuren bauen, Muster spiegeln und Würfel zählen.",
+      "topic": "Raum und Form",
+      "path": "modules/klasse-4/mathematik/geometrie-werkstatt/index.html",
+      "icon": "📐",
+      "type": "learning",
+      "status": "published",
+      "assets": [
+        "start.mjs",
+        "content.mjs",
+        "cover.svg"
+      ]
     }
   ]
 }
