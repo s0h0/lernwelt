@@ -1,0 +1,13 @@
+# Optional usage analytics — activation checklist
+
+Analytics is disabled in production by default. No provider account has been created. The portal and HSU integrate a shared opt-in adapter. Only the operator's private Umami Cloud dashboard is intended for reporting; do not enable public shares or commit API keys.
+
+## Configure (operator)
+1. Register at https://cloud.umami.is/signup?plan=hobby and choose the EU data region. Add website Lernwelt with domain s0h0.github.io.
+2. Review current Umami DPA, subprocessors, retention, international transfers and child consent requirements (GDPR Art. 8, TDDDG §25). Complete the public privacy notice with controller contact, processing details, recipients, retention, rights and supervisory authority; assess parental authorization/verification before enabling. The current checkbox/confirmation is self-attestation, not verified age or parental identity.
+3. Copy the website UUID and exact tracker URL from Settings > Websites > Tracking code into core/analytics-config.json. Supported Cloud script hosts are cloud.umami.is and analytics.umami.is with /script.js. The ID is public, not a secret. Do not supply API keys. Only after completing the previous step set enabled=true. Bump consentVersion when purposes change and bump sw.js cache version for releases.
+4. Sign in to https://cloud.umami.is/ for the private dashboard. Use Events and page paths for module reporting. Approximate active minutes = sum learning_time.seconds / 60 where available in event data or export. Native visit duration is not active learning time. Visits/unique visitors are estimates, not identified children.
+5. On a real browser verify zero external requests before consent/after rejection, opt-in and actual pageviews, withdrawal and cross-tab withdrawal, Do Not Track/GPC, ad blocker, offline behavior, and no identifying content in network payload. Disable analytics if anything fails.
+
+## Event contract
+Portal: portal_opened, profile_created. Modules: module_started, quiz_completed, exam_completed, map_exercise_completed, match_completed, error_training_started. Learning time: learning_time with seconds (1–60); counts foreground interaction windows, 60s idle timeout, periodic flush. Lost final events, read-only time and blockers can undercount; no offline event replay. No individual tracking or identifying data. Umami may derive pseudonymous sessions from IP/UA and region. No identify calls, replay or automatic click tracking. URL excludes query/hash and referrer. Call window.LernweltAnalytics?.event('quiz_completed') once at actual completion, not rendering. Add data-module to script tag with stable catalog ID; use correct relative path. The path assumes grade.subject.slug convention.
