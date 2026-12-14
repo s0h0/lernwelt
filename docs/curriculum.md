@@ -17,3 +17,5 @@ Interactive stations use the competency references of their linked topics. The [
 ## Vorschule
 
 The separate [preschool journey](VORSCHULE.md) draws on [AVBayKiBiG § 5](https://www.gesetze-bayern.de/Content/Document/BayAVKiBiG-5) for vocabulary and sound formation and [§ 6](https://www.gesetze-bayern.de/Content/Document/BayAVKiBiG-6) for numbers and quantities. Alphabet matching, tracing and the 0–10 range are optional teaching choices. The preschool activities do not assess readiness for school.
+
+The [Heimat-Expedition tour](HSU-ENTDECKERTOUR.md) distinguishes HSU 3/4 5.1 map practice from supplemental hymn, cultural and historical activities. The two print papers and the interactive mixed exam are original practice materials.

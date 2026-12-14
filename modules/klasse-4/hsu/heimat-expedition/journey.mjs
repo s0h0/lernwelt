@@ -365,7 +365,11 @@ for (const [i, [pic, name, place, detail]] of stops.entries()) {
       i,
     ),
     detail,
-    { type: 'picture', pic, alt: detail.split('.')[0] },
+    {
+      type: 'picture',
+      pic,
+      alt: pic === 'schloss' ? 'Ein helles Schloss mit spitzen Türmen am Alpenrand' : detail.split('. ')[0],
+    },
   );
 }
 groups.orte = [];
@@ -552,6 +556,21 @@ einheit|2|Wann feiern wir den Tag der Deutschen Einheit?|3. Oktober|9. November|
 brd|2|Wofür steht BRD?|Bundesrepublik Deutschland|Bundesrat Deutschland|Bayerische Republik Deutschland|Deutschland ist ein Bundesstaat. Seine 16 Länder regeln viele Dinge selbst.`,
   'Zusatzwissen',
 );
+// Both judgements need a supporting fact. The second choice never depends on the first.
+const evidence = [
+  ['Welches Bundesland hat die größte Fläche?', 'Bayern', 'Bremen'],
+  ['Welches Land grenzt im Norden an Deutschland?', 'Dänemark', 'Italien'],
+  ['Welches Gewässer ist ein See?', 'Bodensee', 'Ostsee'],
+  ['Welcher Fluss hat hier den längsten Abschnitt?', 'Rhein', 'Weser'],
+  ['Wer entwickelte die ersten Fruchtgummibären?', 'Hans Riegel', 'Joseph Haydn'],
+  ['Woraus kann man Brot backen?', 'Aus Roggen und Weizen', 'Nur aus Mais'],
+  ['Was hörst du zur vollen Stunde?', 'Einen Vogelruf', 'Einen Löwen'],
+  ['Was eignet sich noch für diese Figuren?', 'Kunststoff', 'Zuckerwatte'],
+  ['Was liegt zwischen beiden Ländern?', 'Ostsee', 'Alpen'],
+  ['Welche Fläche ist kleiner als die von Deutschland?', 'Bayerns Fläche', 'Europas Fläche'],
+  ['Welche Einwohnerzahl passt zu Bayern?', 'Etwa 13 Millionen', 'Etwa 90 Millionen'],
+  ['Wer wählt den Ministerpräsidenten?', 'Bayerischer Landtag', 'Bundesrat'],
+];
 const claims = [
   [
     false,
@@ -604,16 +623,18 @@ const claims = [
 ];
 export const secret = 'KARTENPROFIS';
 for (const [i, [yes, q, ex]] of claims.entries()) {
-  const a = yes ? 'Stimmt' : 'Stimmt nicht';
+  const [follow, correct, wrong] = evidence[i];
+  const a = (yes ? 'Stimmt' : 'Stimmt nicht') + ' · ' + correct;
+  const combinations = ['Stimmt', 'Stimmt nicht'].flatMap((v) => [correct, wrong].map((x) => v + ' · ' + x));
   add(
     'detektiv',
     'spur' + i,
     yes ? 1 : 2,
     q,
     a,
-    [yes ? 'Stimmt nicht' : 'Stimmt'],
+    combinations.filter((x) => x !== a),
     ex,
-    { type: 'fact', letter: secret[i] },
+    { type: 'fact', letter: secret[i], follow, reasons: [correct, wrong] },
     'Zusatzwissen',
   );
 }

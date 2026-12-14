@@ -43,3 +43,7 @@ Follow the [module design standard](module-design.md). The starter shows a singl
 ## Preschool activities
 
 Use the [preschool guide](VORSCHULE.md) for early childhood learning. Extend the ordered lesson definitions and task factories inside the existing preschool module. Match the lesson key, skill and catalog asset declarations. Never recycle a saved task ID. Add visual examples and spoken instructions, test the renderer with all variants in the preschool browser suite, and regenerate and review the local voice bank after changing prompts. The grade-based template and 20-question exams apply to primary school modules.
+
+## Heimat-Expedition
+
+Extend the German station definitions in `journey.mjs` and preserve existing identifiers. Do not shift numeric suffixes, reorder fixed source lists or reuse a key for another solution. Keep the two paper sequences, map letters, PDFs and solution checks synchronized. The optional board model controls a map, painting, sequence, picture, symbol, song, fact or grid. Provide a solvable keyboard alternative, use explicit submission, and add renderer coverage in `tests/expedition-browser.cjs`. Verify feedback and offline error replay. Check the [teaching notes](HSU-ENTDECKERTOUR.md) for time-dependent facts. Keep original textbook pages, personal answers, photos and names out of the repository.

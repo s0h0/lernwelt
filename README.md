@@ -24,6 +24,10 @@ The first visit prepares local German voice clips for offline use. The clips req
 
 The catalog supports grades 1–4 and multiple modules per subject. Empty subjects are displayed as upcoming, not as available lessons.
 
+## HSU · Deutschland & Bayern
+
+Open **Heimat-Expedition → Entdeckertour** or append `#entdeckertour` to the existing module URL. Ten illustrated stations include offline melody playback, maps, word searches, timelines and a coat-of-arms puzzle. Free exploration leaves scores unchanged. The two practice papers and the mixed interactive exam each have 20 tasks. The original quiz, atlas and exam are still available. See the [German guide and sources](docs/HSU-ENTDECKERTOUR.md).
+
 ## Interactive learning
 
 All seven primary school modules share illustrated mission cards and progress indicators. Choose **Karten-Abenteuer** in Heimat-Expedition or **Entdecken** in the other modules. You can experiment freely, then choose **Aufträge starten** for guided practice with feedback and targeted review. The six new modules include 12 stations with 64 additional tasks, from setting a clock and building cube towers to arranging sentences and exploring a town map.

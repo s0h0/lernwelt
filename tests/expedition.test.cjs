@@ -37,3 +37,46 @@ test('extended HSU bank retains all historic associations and both printable pap
     ['F', 'C', 'B', 'A', 'D'],
   );
 });
+test('the 16 searches contain three intact names, horizontally or vertically', async () => {
+  const { extra } = await load('journey');
+  const { puzzle } = await load('boards');
+  const grids = extra.filter((q) => q.board?.type === 'grid');
+  assert.equal(grids.length, 16);
+  const directions = new Set();
+  for (const q of grids) {
+    const grid = puzzle(q);
+    assert.deepEqual(puzzle(q), grid);
+    for (const [i, path] of grid.paths.entries()) {
+      const step = path[1] - path[0];
+      assert.ok([1, grid.n].includes(step));
+      directions.add(step === 1 ? 'row' : 'column');
+      assert.equal(path.map((x) => grid.letters[x]).join(''), q.o[i].toUpperCase());
+    }
+  }
+  assert.equal(directions.size, 2);
+});
+test('German and Bavarian stanzas, facts and time sequences have consistent solutions', async () => {
+  const { songs } = await load('anthems');
+  const { extra, secret } = await load('journey');
+  for (const [key, s] of Object.entries(songs))
+    for (const phrase of s.phrases) {
+      const notes = phrase.split(' ').map((x) => x.split(':').map(Number));
+      assert.ok(notes.every(([pitch, beats = 1]) => pitch >= 55 && pitch <= 74 && beats > 0));
+      assert.equal(
+        notes.reduce((sum, [, beats = 1]) => sum + beats, 0),
+        key === 'by' ? 32 : 16,
+      );
+    }
+  const facts = extra.filter((q) => q.board?.type === 'fact');
+  assert.equal(facts.map((q) => q.board.letter).join(''), secret);
+  assert.equal(new Set(facts.map((q) => q.q)).size, 12);
+  for (const q of extra) {
+    const b = q.board;
+    if (b?.type === 'song') assert.ok(songs[b.song].text.toLowerCase().includes(q.a.toLowerCase()));
+    if (b?.steps) assert.equal(q.a, b.steps.join(' → '));
+  }
+  assert.equal(
+    extra.find((q) => q.id === 'reise.zeit.de').a,
+    'Gründung der Bundesrepublik → Bau der Berliner Mauer → Öffnung der Mauer → Wiedervereinigung',
+  );
+});

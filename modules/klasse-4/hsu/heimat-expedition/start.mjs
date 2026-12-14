@@ -1,5 +1,13 @@
 import { dashboard } from '../../../../core/learning/missions.mjs';
-import { Q, index, notes, categories } from './content.mjs';
+import { Q as original, notes as oldNotes, categories as classic } from './content.mjs';
+import { extra, index, units } from './journey.mjs';
+import { illustration, play } from './boards.mjs';
+import { silence } from './anthems.mjs';
+import { banner, tour, examPicker, codeFor } from './tour.mjs';
+
+const Q = [...original, ...extra];
+const categories = { ...classic, ...Object.fromEntries(Object.entries(units).map(([k, v]) => [k, v[0]])) };
+const notes = { ...oldNotes, ...Object.fromEntries(Object.entries(units).map(([k, v]) => [k, v[1]])) };
 import {
   mapItems as targets,
   shapesDE,
@@ -22,9 +30,29 @@ const esc = (s) =>
     (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m],
   );
 
-const icons = { by: '🏰', de: '🇩🇪', water: '🌊', dir: '🧭', map: '🗺️', home: '🏡' };
+const icons = {
+  bayern: '🏰',
+  europa: '🌍',
+  natur: '⛰️',
+  farben: '🎨',
+  musik: '🎵',
+  safari: '📷',
+  berlin: '🏛️',
+  zeit: '⏳',
+  detektiv: '🔎',
+  suche: '🔤',
+  probeBY: '🏔️',
+  probeDE: '🇩🇪',
+  by: '🏰',
+  de: '🇩🇪',
+  water: '🌊',
+  dir: '🧭',
+  map: '🗺️',
+  home: '🏡',
+};
 const pages = [
   ['home', '🏕️ Start'],
+  ['tour', '🧳 Entdeckertour'],
   ['learn', '📚 Lernen'],
   ['quiz', '🎯 Quiz'],
   ['atlas', '🗺️ Karten'],
@@ -66,7 +94,7 @@ function record(id, ok) {
   rules.record(stats(), index.get(id) || { id, skill: 'atlas' }, ok);
   save();
 }
-let page = 'home',
+let page = location.hash === '#entdeckertour' ? 'tour' : 'home',
   category = 'all',
   learnCat = 'by',
   flash = null,
@@ -101,11 +129,22 @@ function navRender() {
 }
 const footer = () =>
   `<div class="footer">Heimat-Expedition · HSU 4 · <a href="../../../../license.html">Lizenz &amp; Nutzungsrechte</a> · <a href="../../../../privacy.html">Datenschutz</a> · <a href="https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/4/hsu" target="_blank" rel="noopener">LehrplanPLUS</a> · Grenzdaten: © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (Datenabruf aus Spiegel 2026), <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · <a href="https://github.com/juliuste/german-administrative-areas" target="_blank" rel="noopener">GeoJSON-Quelle</a> · <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a> · Bearbeitung: reprojiziert, vereinfacht und gerundet; Datenstand des Spiegels nicht verifiziert<br>Karten und Aufgaben sind Lernhilfen, keine amtlichen Karten. Zusatzstoff kann von der Schulprobe abweichen. ${storageOK ? 'Spielstände werden lokal im Browser gespeichert.' : 'Speichern ist in diesem Browser nicht verfügbar; Spielstand bleibt nur bis zum Schließen erhalten.'}</div>`;
+function openRound(round) {
+  page = round.exam ? 'exam' : 'quiz';
+  session = round;
+  render();
+  window.scrollTo(0, 0);
+}
 function render() {
+  silence();
   navRender();
   (
     ({
       home: homePage,
+      tour: () => {
+        put('<div id="tour"></div>');
+        tour($('#tour'), stats(), openRound);
+      },
       learn: learnPage,
       quiz: quizPage,
       atlas: atlasPage,
@@ -114,6 +153,7 @@ function render() {
       progress: progressPage,
     })[page] || homePage
   )();
+  if (page === 'match' || page === 'atlas') main.append(banner(() => goto('tour')));
   main.insertAdjacentHTML('beforeend', footer());
 }
 function put(html) {
@@ -131,6 +171,7 @@ function homePage() {
   put(
     `<section class="hero"><div><div class="eyebrow">Mission 01 · Heimat entdecken</div><h1>Auf Entdeckungsreise,<br>${esc(profile)}!</h1><p>Erkunde Bayern und Deutschland, löse knifflige Rätsel und sammle Sterne. Werde Karten-Profi!</p><button class="primary" id="quick">🎯 10 Fragen starten</button></div><svg viewBox="0 0 320 205" aria-hidden="true"><path d="M10 151 Q76 60 136 120 T310 71 V205 H10Z" fill="#8ac0a2"/><path d="M0 175 Q100 108 164 160 T320 129 V205H0Z" fill="#5b9b81"/><path d="M30 155 Q105 168 115 110T193 67" fill="none" stroke="#fff2bd" stroke-width="6" stroke-dasharray="6 9" stroke-linecap="round"/><circle cx="226" cy="76" r="59" fill="#fff9e7" stroke="#245b58" stroke-width="4"/><circle cx="226" cy="76" r="42" fill="none" stroke="#b0c9b9" stroke-width="1"/><g transform="rotate(28 226 76)"><path d="M226 24 240 76 226 70 212 76Z" fill="#dc7053"/><path d="M226 128 240 76 226 82 212 76Z" fill="#286a73"/></g><circle cx="226" cy="76" r="5" fill="#245b58"/><text x="226" y="13" font-size="12" font-weight="800" text-anchor="middle" fill="#245b58">N</text><path d="M32 80 46 106 18 106Z M77 53 99 97 55 97Z" fill="#fff9e7"/><path d="M16 106H101" stroke="#245b58" stroke-width="2"/><circle cx="135" cy="31" r="16" fill="#ffcc65"/></svg></section>`,
   );
+  main.append(banner(() => goto('tour')));
   const missions = [
     ['learn', 'Entdeckerbuch', 'Merkhilfen und digitale Lernkarten', 'learn'],
     ['explore', 'Karten-Abenteuer', 'Finde Länder, Städte und Flüsse', 'atlas'],
@@ -148,7 +189,7 @@ function homePage() {
   main.append(
     Object.assign(document.createElement('p'), {
       className: 'small',
-      textContent: Q.length + ' Wissensfragen + Karten',
+      textContent: Q.length + ' Aufgaben + Karten',
     }),
   );
   click('quick', () => {
@@ -158,7 +199,7 @@ function homePage() {
   });
 }
 function filterHTML(selected, all = true) {
-  return `<div class="filters">${(all ? [['all', 'Alle Themen'], ...Object.entries(categories)] : Object.entries(categories)).map(([k, v]) => `<button data-cat="${k}" class="${k === selected ? 'sel' : ''}">${icons[k] || '✨'} ${v}</button>`).join('')}</div>`;
+  return `<div class="filters">${(all ? [['all', 'Klassische Themen'], ...Object.entries(categories)] : Object.entries(categories)).map(([k, v]) => `<button data-cat="${k}" class="${k === selected ? 'sel' : ''}">${icons[k] || '✨'} ${v}</button>`).join('')}</div>`;
 }
 function bindFilters(fn) {
   main.querySelectorAll('[data-cat]').forEach((b) => (b.onclick = () => fn(b.dataset.cat)));
@@ -172,6 +213,12 @@ function learnPage() {
   put(
     `<div class="eyebrow">Entdeckerbuch</div><h1>Schlau wie ein Fuchs</h1><p>Wähle ein Thema. Lies die Merkhilfe, dann versuche die Lernkarten aus dem Kopf zu beantworten.</p>${filterHTML(learnCat, false)}<div class="split"><section class="card"><p class="small">${q.tag} · ${q.source}</p><h2>${icons[learnCat]} ${categories[learnCat]}</h2><p>${esc(notes[learnCat])}</p>${pairs ? `<div class="learnlist">${pairs.map(([r, c]) => `<div class="learnitem"><span>${esc(r)}</span><b>${esc(c)}</b></div>`).join('')}</div>` : learnCat === 'dir' ? `<div class="directionbox">${['NW', 'N', 'NO', 'W', '🧭', 'O', 'SW', 'S', 'SO'].map((t) => `<div class="subtle center" style="margin:0;padding:9px;font-weight:800">${t}</div>`).join('')}</div><p class="small">N = Norden, O = Osten, S = Süden, W = Westen.</p>` : learnCat === 'map' ? `<div class="subtle"><b>Beispiel: Maßstab</b><p>1 cm = 5 km. Dann sind 3 cm in Wirklichkeit 15 km.</p></div><svg viewBox="0 0 250 120" style="width:100%" aria-label="Höhenlinien: links eng, rechts weit"><g fill="none" stroke="#af7950" stroke-width="2"><ellipse cx="120" cy="60" rx="103" ry="52"/><ellipse cx="106" cy="60" rx="80" ry="39"/><ellipse cx="92" cy="60" rx="57" ry="26"/><ellipse cx="79" cy="60" rx="34" ry="13"/></g><text x="15" y="115" font-size="11" fill="#193548">steil</text><text x="206" y="115" font-size="11" fill="#193548">flach</text></svg>` : ''}</section><section class="card stack"><div class="row between"><h2>Lernkarten</h2><span class="pill">${flash.index + 1} / ${flash.items.length}</span></div><button id="flip" class="flash ${flash.show ? 'revealed' : ''}">${flash.show ? `<div><div class="small">Lösung</div><div class="flashanswer">${esc(q.a)}</div><p class="small">${esc(q.ex)}</p></div>` : `<div>${esc(q.q)}<p class="small">Antippen zum Umdrehen</p></div>`}</button><div class="row between"><button id="prev">← Zurück</button><button id="shuffle">🔀 Mischen</button><button id="next" class="primary">Weiter →</button></div>${flash.show ? `<button id="known" class="gold">⭐ Gewusst! (+10 XP)</button>` : ''}</section></div>`,
   );
+  if (q.board) {
+    const pic = illustration(q, flash.show);
+    if (pic) main.querySelector('section.card').append(pic);
+    if (!flash.show && q.board.type === 'grid')
+      $('#flip').firstElementChild.prepend('Denke an die passende Stadt. ');
+  }
   bindFilters((c) => {
     learnCat = c;
     flash = null;
@@ -203,7 +250,8 @@ function learnPage() {
   });
 }
 function makePool(c, d) {
-  let p = Q.filter((q) => c === 'all' || q.c === c);
+  // The original random rounds and their keyboard shortcuts remain available.
+  let p = c === 'all' ? original : Q.filter((q) => q.c === c);
   return d === 'easy' ? p.filter((q) => q.level === 1) : p;
 }
 function startQuiz(c, n, d, exam, custom) {
@@ -215,6 +263,15 @@ function setup(exam) {
   put(
     `<div class="eyebrow">${exam ? 'Generalprobe' : 'Quiz-Arena'}</div><h1>${exam ? 'Bereit für die HSU-Probe?' : 'Wissens-Schatzjagd'}</h1><p>${exam ? 'Löse 20 Fragen ohne Hinweise. Die Auflösung gibt es erst am Ende.' : 'Sammle für jede richtige Antwort 10 XP. Falsche Antworten landen in deinem Fehlertraining.'}</p><div class="card" style="margin-top:17px"><h2>${exam ? 'Prüfungsstoff' : 'Thema auswählen'}</h2>${filterHTML(category)}<div class="formrow"><div class="field"><label for="difficulty">Schwierigkeit</label><select id="difficulty"><option value="mix">Normal · gemischt</option><option value="easy">Leicht · Auswahlfragen</option><option value="hard">Schwer · selbst schreiben</option>${exam ? '' : '<option value="auto">Automatisch</option>'}</select></div>${exam ? '' : `<div class="field"><label for="count">Rundenlänge</label><select id="count"><option value="10">10 Fragen</option><option value="5">5 Fragen</option><option value="20">20 Fragen</option><option value="40">40 Fragen</option><option value="999">Alle Fragen</option></select></div>`}</div><button class="primary" id="start">${exam ? 'Probe beginnen' : 'Los geht’s'} →</button><p class="small">Die Anzahl ist auf die verfügbaren Fragen des gewählten Themas begrenzt.</p></div>`,
   );
+  if (exam) main.insertBefore(examPicker(openRound), main.querySelector('.card'));
+  else main.append(banner(() => goto('tour')));
+  const diff = $('#difficulty');
+  const easy = diff.querySelector('[value=easy]');
+  easy.disabled = !makePool(category, 'easy').length;
+  if (units[category]) {
+    easy.textContent = 'Leicht · Stufe 1';
+    diff.querySelector('[value=hard]').textContent = 'Schwer · Schreiben und Spiele';
+  }
   bindFilters((c) => {
     category = c;
     render();
@@ -264,14 +321,32 @@ function showSession() {
   let ans = s.answers[s.i],
     typed =
       (s.d === 'hard' || (s.d === 'auto' && rules.difficulty(stats(), q.skill) === 3)) &&
+      !q.board &&
       q.a.length < 28 &&
       !q.a.includes(',') &&
       !q.a.includes('→');
   put(
-    `<section class="question"><p class="small">${q.tag} · ${q.source}</p><div class="row between"><span class="pill">${s.exam ? '📝 Probe' : '🎯 Quiz'} · ${icons[q.c]} ${categories[q.c]}</span><span class="small">Frage ${s.i + 1} von ${s.items.length}</span></div><div class="bar"><i style="width:${(100 * s.i) / s.items.length}%"></i></div>${s.exam ? '<p class="testnotice">Prüfungsmodus: Die Lösungen bleiben bis zum Ende verborgen.</p>' : `<div class="row between"><span class="small">🔥 Serie: ${s.streak}</span><span class="small">⭐ ${s.answers.filter((a) => a.ok).length * 10} XP in dieser Runde</span></div>`}<div class="card" style="margin-top:12px"><h2>${esc(q.q)}</h2>${typed ? `<form id="typeform" class="stack"><label for="typed">Schreibe deine Antwort:</label><input id="typed" autocomplete="off" placeholder="Antwort eingeben" ${s.locked ? 'disabled' : ''} value="${esc(ans?.value || '')}"><button class="primary" ${s.locked ? 'disabled' : ''}>Prüfen</button></form>` : `<div class="answers">${q.options.map((o, i) => `<button data-answer="${i}" class="answer ${s.locked && !s.exam ? (o === q.a ? 'correct' : ans?.value === o ? 'incorrect' : '') : ''}" ${s.locked ? 'disabled' : ''}><span class="letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`}${s.locked ? `<div class="feedback ${!s.exam && !ans.ok ? 'bad' : ''}" role="status"><strong>${s.exam ? 'Antwort gespeichert.' : ans.ok ? '🎉 Richtig! +10 XP' : '💡 Fast! Richtig ist: ' + esc(q.a)}</strong>${s.exam ? '' : `<p>${esc(q.ex)}</p>`}</div><button id="nextQ" class="primary" style="margin-top:15px;width:100%">${s.i === s.items.length - 1 ? 'Ergebnis ansehen' : 'Nächste Frage'} →</button>` : `<button id="skip" class="secondary" style="margin-top:15px">${s.exam ? 'Keine Antwort' : 'Ich weiß es noch nicht'}</button>`}</div><p class="small" style="text-align:center;margin-top:12px">Mit den Tasten 1–4 kannst du Auswahlantworten geben.</p></section>`,
+    `<section class="question"><p class="small">${q.tag} · ${q.source}</p><div class="row between"><span class="pill">${s.exam ? '📝 Probe' : '🎯 Quiz'} · ${icons[q.c]} ${categories[q.c]}</span><span class="small">Frage ${s.i + 1} von ${s.items.length}</span></div><div class="bar"><i style="width:${(100 * s.i) / s.items.length}%"></i></div>${s.exam ? '<p class="testnotice">Prüfungsmodus: Die Lösungen bleiben bis zum Ende verborgen.</p>' : `<div class="row between"><span class="small">🔥 Serie: ${s.streak}</span><span class="small">⭐ ${s.answers.filter((a) => a.ok).length * 10} XP in dieser Runde</span></div>`}<div class="card" style="margin-top:12px"><h2>${esc(q.q)}</h2>${q.board ? '<div class="trip-play" id="board"></div>' : typed ? `<form id="typeform" class="stack"><label for="typed">Schreibe deine Antwort:</label><input id="typed" autocomplete="off" placeholder="Antwort eingeben" ${s.locked ? 'disabled' : ''} value="${esc(ans?.value || '')}"><button class="primary" ${s.locked ? 'disabled' : ''}>Prüfen</button></form>` : `<div class="answers">${q.options.map((o, i) => `<button data-answer="${i}" class="answer ${s.locked && !s.exam ? (o === q.a ? 'correct' : ans?.value === o ? 'incorrect' : '') : ''}" ${s.locked ? 'disabled' : ''}><span class="letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`}${s.locked ? `<div class="feedback ${!s.exam && !ans.ok ? 'bad' : ''}" role="status"><strong>${s.exam ? 'Antwort gespeichert.' : ans.ok ? '🎉 Richtig! +10 XP' : '💡 Fast! Richtig ist: ' + esc(q.a)}</strong>${s.exam ? '' : `<p>${esc(q.ex)}</p>`}</div><button id="nextQ" class="primary" style="margin-top:15px;width:100%">${s.i === s.items.length - 1 ? 'Ergebnis ansehen' : 'Nächste Frage'} →</button>` : `<button id="skip" class="secondary" style="margin-top:15px">${s.exam ? 'Keine Antwort' : 'Ich weiß es noch nicht'}</button>`}</div><p class="small" style="text-align:center;margin-top:12px">Mit den Tasten 1–4 kannst du Auswahlantworten geben.</p></section>`,
   );
+  if (q.board) {
+    const root = $('#board');
+    main.querySelector('.question>p:last-child').remove();
+    if (!s.locked) play(root, q, answer);
+    else {
+      root.append(
+        Object.assign(document.createElement('p'), {
+          textContent: 'Deine Antwort: ' + (ans.value || 'Keine Antwort'),
+        }),
+      );
+      if (!s.exam) {
+        const solved = illustration(q, true);
+        if (solved) root.append(solved);
+        if (q.board.type === 'fact' && ans.ok) root.append('Dein Buchstabe: ' + q.board.letter);
+      }
+    }
+  }
   function answer(v) {
-    if (s.locked) return;
+    if (session !== s || s.locked || s.items[s.i] !== q) return;
     let ok = typed ? correctTyped(v, q.a) : v === q.a;
     if (!rules.answer(s, v, ok, stats())) return;
     if (!s.exam) save();
@@ -296,6 +371,12 @@ function showSession() {
       window.LernweltAnalytics?.event(s.exam ? 'exam_completed' : 'quiz_completed');
     }
     render();
+    if (!s.done) {
+      const heading = main.querySelector('.question h2');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    window.scrollTo(0, 0);
   });
 }
 function resultPage() {
@@ -306,6 +387,26 @@ function resultPage() {
   put(
     `<section class="question card center"><div class="eyebrow">Mission abgeschlossen</div><h2>${p >= 90 ? '🏆 Spitzenleistung!' : p >= 65 ? '🎉 Gut gemacht!' : '🌱 Jeder Versuch macht dich besser!'}</h2><div class="result-num">${n} / ${s.items.length}</div><p>${p}% richtig · ⭐ ${10 * n} XP</p><div class="bar"><i style="width:${p}%"></i></div><div class="row" style="justify-content:center;margin:15px 0"><button class="primary" id="again">Neue Runde</button>${wrong.length ? '<button class="gold" id="retry">Fehler erneut üben</button>' : ''}<button id="resultHome">Startseite</button></div><div style="text-align:left"><h3>Deine Antworten</h3>${s.answers.map((a) => `<div class="review"><b>${a.ok ? '✅' : '❌'} ${esc(a.q.q)}</b><p class="small">Deine Antwort: ${esc(a.value || 'Keine Antwort')}</p>${!a.ok ? `<p><b>Richtig:</b> ${esc(a.q.a)}</p>` : ''}</div>`).join('')}</div></section>`,
   );
+  const code = codeFor(s.answers);
+  if (code) main.querySelector('.result-num').after(code);
+  main.querySelectorAll('.review').forEach((row, i) => {
+    const { q, ok } = s.answers[i];
+    if (units[q.c]) {
+      row.append(Object.assign(document.createElement('p'), { textContent: q.ex }));
+      if (!ok && q.board && q.board.type !== 'song') {
+        const pic = illustration(q, true);
+        if (pic) row.append(pic);
+      }
+    }
+  });
+  main
+    .querySelector('#resultHome')
+    .after(
+      Object.assign(document.createElement('button'), {
+        textContent: 'Entdeckertour',
+        onclick: () => goto('tour'),
+      }),
+    );
   click('again', () => {
     session = null;
     render();
@@ -709,6 +810,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 render();
+addEventListener('pagehide', silence);
 addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload();
 });

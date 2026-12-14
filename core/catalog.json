@@ -38,7 +38,7 @@
       "grade": 4,
       "subject": "hsu",
       "title": "Heimat-Expedition",
-      "description": "Bayern, Deutschland, Flüsse, Städte und Kartenkunde",
+      "description": "Bayern und Deutschland mit interaktiven Karten, zehn Stationen und drei Übungsproben",
       "topic": "Heimat & Orientierung",
       "path": "modules/klasse-4/hsu/heimat-expedition/index.html",
       "icon": "🧭",
@@ -52,7 +52,14 @@
         "start.mjs",
         "europe.mjs",
         "journey.mjs",
-        "papers.mjs"
+        "papers.mjs",
+        "anthems.mjs",
+        "boards.mjs",
+        "postcards.mjs",
+        "tour.css",
+        "tour.mjs",
+        "HSU-Loesungen.pdf",
+        "HSU-Proben.pdf"
       ]
     },
     {
