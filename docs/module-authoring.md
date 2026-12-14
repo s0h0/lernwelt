@@ -1,0 +1,15 @@
+# Learning module authoring contract
+
+A module represents a coherent topic or an exam preparation unit, not an entire subject. Keep existing modules and their links when adding new exams.
+
+1. Choose grade, subject and stable slug, e.g. `klasse-4.hsu.wasserkreislauf`.
+2. Copy the [template](../templates/module/index.html) into `modules/klasse-4/hsu/wasserkreislauf/index.html`. Use the correct relative path to the root (four levels for this convention).
+3. Add a catalog record following the existing entry in `core/catalog.json`. Status must be `published` to display; use `draft` during development.
+4. Load `core/profiles.js`; call `Lernwelt.active()`, `Lernwelt.stats(moduleId, profileId)`, and `Lernwelt.save(moduleId, profileId, stats)`. Use stable question IDs; never use display names as storage keys. Route profile management through the portal.
+5. The standard stats shape is {xp,correct,total,seen,wrong,best,exams}; seen/wrong map question IDs to nonnegative integers. Exams contain date (string), correct and total. Increment XP only for recorded learning events, not rendering; keep changes scoped to the module and profile. Save immediately after each event.
+6. Include a clear home link and module progress, feedback, retry/incorrect-answer practice, and meaningful exam simulations. Ensure keyboard accessibility and mobile layout. Use German child-friendly language, no external scripts, tracking or learner uploads. Keep map/media attribution and use locally embedded or bundled assets. Add additional static asset paths to service worker precache if required.
+7. Test a new profile, two siblings, guest, reload, module return, incorrect answers, practice exams, backup/restore and offline use. Increase cache version in sw.js for each offline release.
+
+## AI authoring brief
+
+Generate a self-contained HTML learning module for the supplied grade, subject, curriculum scope and exam topics. Use the existing HSU module as the UX reference and the starter as the integration reference. Include learning cards, differentiated quizzes, varied learning games, immediate constructive feedback, targeted repetition and a practice exam. Use the shared profile API, stable IDs, accessible controls, responsive layout and offline assets. Do not invent exam requirements, use private learner data, or modify other modules. Add a catalog record and document sources and any uncertainty. Deliver a reviewable change with functional tests.
