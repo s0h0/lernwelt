@@ -1,0 +1,40 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const cfg=require('../core/analytics-config.json');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try {
+  const context=await browser.newContext({serviceWorkers:'block'}), page=await context.newPage();
+  const collected=[];let sdkLoads=0;const errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  const origin='https://s0h0.github.io/lernwelt/';
+  await context.route('**/*',async r=>{
+   const req=r.request(),url=new URL(req.url());
+   if(req.url()===cfg.scriptUrl){sdkLoads++;return r.continue()}
+   if(req.url().startsWith(origin)){
+    const rel=url.pathname.slice('/lernwelt/'.length)||'index.html',file=path.resolve(__dirname,'..',rel);
+    if(!file.startsWith(path.resolve(__dirname,'..')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return r.fulfill({status:404});
+    const ext=path.extname(file),mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}[ext]||'application/octet-stream';
+    return r.fulfill({status:200,contentType:mime,body:fs.readFileSync(file)});
+   }
+   if(req.method()==='POST'&&url.hostname.endsWith('umami.is')){
+    collected.push(req.postDataJSON());return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'});
+   }
+   if(req.method()==='OPTIONS'&&url.hostname.endsWith('umami.is'))return r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*'}});
+   return r.abort();
+  });
+  await page.goto(origin+'?privacy=1');await page.getByRole('button',{name:'Ablehnen',exact:true}).waitFor();assert.equal(sdkLoads,0);
+  await page.getByRole('button',{name:'Ablehnen',exact:true}).click();assert.equal(sdkLoads,0);
+  await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Zustimmen (Eltern)',exact:true}).click();
+  await page.waitForFunction(()=>typeof window.umami?.track==='function',{},{timeout:20000});
+  await page.waitForFunction(()=>document.querySelector('#analytics-settings [role=status]')?.textContent.includes('Tracker geladen'));
+  await page.waitForTimeout(1000);
+  assert.equal(sdkLoads,1);assert.ok(collected.some(x=>x.payload?.website===cfg.websiteId&&!x.payload.name),'actual SDK sends pageview payload');
+  await page.evaluate(()=>window.LernweltAnalytics.event('quiz_completed'));await page.waitForTimeout(500);
+  assert.ok(collected.some(x=>x.payload?.name==='quiz_completed'),'actual SDK sends quiz event');
+  await page.getByRole('button',{name:'Statistik-Einstellungen ändern'}).click();await page.getByRole('button',{name:'Ablehnen',exact:true}).click();
+  const count=collected.length;await page.evaluate(()=>window.LernweltAnalytics.event('quiz_completed'));await page.waitForTimeout(500);assert.equal(collected.length,count);
+  console.log('Actual Umami SDK: pageview, event, opt-out verified; all collection requests intercepted, no production data written.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
