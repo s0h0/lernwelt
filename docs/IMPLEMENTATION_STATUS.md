@@ -1,11 +1,13 @@
 # Implementation status
 
+All five phases are implemented. The branch is for review only. No deployment or merge is part of this change.
+
 Branch feature/adaptive-learning-platform. Baseline 220ea3a, 14 December 2026.
 
 - Inventory of all 28 tracked files. Static catalog and one inline HSU module. Existing validation reconstructs v1 statistics and discards unknown fields. Preserve optional metadata explicitly. Freeze index-derived HSU IDs before extracting content.
 - Baseline Node tests passed (9 analytics, 3 profiles). In-memory browser checks of the pinned archive passed with intercepted SDK, offline cold module visit, card, map skip, deferred exam and retry.
 
-Next step: implement phase 1 against the baseline fixtures.
+## Validation history
 
 Checkout baseline passed 12 Node tests, the real SDK interception test, and offline Chromium and Firefox HSU regression at 360 px. Review confirmed the legacy exam delays scoring through the last submission. Fixture includes prompts, distractors, explanations, notes and map keys.
 
@@ -26,3 +28,5 @@ Phase 5c. 25 Node checks and focused Chromium offline run passed. Reviewed spell
 Phase 5d. 26 Node checks and focused Chromium offline run passed. Reviewed D3/4 4.3 activities and removed an explanation that depended on choice order. Next: Rathaus-Expedition.
 
 Phase 5e. 27 Node checks and focused Chromium offline run passed. All seven home screens and the portal passed accessibility and 320 px width checks after fixing title overflow. Reviewed fictional examples and marked simplified votes as extensions. Next: release review and PR.
+
+Release review. 28 Node checks passed. Chromium, Firefox and WebKit completed all seven modules offline, including the correct-answer retry and deferred scoring. Chromium axe and actual SDK interception passed with a synthetic spelling quiz. Review added practice tips, local awards, portal reminders, shared controls and accurate privacy copy. Initial GitHub runner setup failed on Ubuntu 26.04, so the matrix pins supported Ubuntu 24.04. A WebKit template reload timed out before rerunning successfully with explicit cache readiness. Reproduce using the README, inspect the latest GitHub checks and fix any failures before merging. Automated scans do not certify accessibility, and curriculum alignment does not constitute official exam approval.

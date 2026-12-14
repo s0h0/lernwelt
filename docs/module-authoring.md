@@ -3,9 +3,9 @@
 A module represents a coherent topic or an exam preparation unit, not an entire subject. Keep existing modules and their links when adding new exams.
 
 1. Choose grade, subject and stable slug, e.g. `klasse-4.hsu.wasserkreislauf`.
-2. Copy the [template](../templates/module/index.html) into `modules/klasse-4/hsu/wasserkreislauf/index.html`. Use the correct relative path to the root (four levels for this convention).
-3. Add a catalog record following the existing entry in `core/catalog.json`. Status must be `published` to display; use `draft` during development.
-4. Load `core/profiles.js`; call `Lernwelt.active()`, `Lernwelt.stats(moduleId, profileId)`, and `Lernwelt.save(moduleId, profileId, stats)`. Use stable question IDs; never use display names as storage keys. Route profile management through the portal.
+2. Copy the entire [template directory](../templates/module/) into `modules/klasse-4/hsu/wasserkreislauf/`. Use the correct relative path to the root (four levels for this convention).
+3. Add a catalog record following Größenlabor in `core/catalog.json`. Status must be `published` to display; use `draft` during development.
+4. The template loads `core/profiles.js` and mounts the common UI. Only custom adapters need to call `Lernwelt.active()`, `Lernwelt.stats(moduleId, profileId)`, and `Lernwelt.save(moduleId, profileId, stats)`. Use stable question IDs; never use display names as storage keys. Route profile management through the portal.
 5. The standard stats shape is {xp,correct,total,seen,wrong,best,exams}; seen/wrong map question IDs to nonnegative integers. Exams contain date (string), correct and total. Increment XP only for recorded learning events, not rendering; keep changes scoped to the module and profile. Save immediately after each event.
 6. Include a clear home link and module progress, feedback, retry/incorrect-answer practice, and meaningful exam simulations. Ensure keyboard accessibility and mobile layout. Use German child-friendly language, no external scripts, tracking or learner uploads. Keep map/media attribution and use locally embedded or bundled assets. Add additional static asset paths to service worker precache if required.
 7. Test a new profile, two siblings, guest, reload, module return, incorrect answers, practice exams, backup/restore and offline use. Increase cache version in sw.js for each offline release.
@@ -20,6 +20,14 @@ Load the shared analytics adapter with the module ID in `data-module` and call i
 
 ## Shared module template
 
-Copy the entire templates/module directory. Replace the two-level root prefix with four levels in HTML and both ES modules. Set the same ID in analytics, the lesson and the catalog. List start.mjs, content.mjs, cover.svg and any further dependencies in the catalog assets array relative to the entry page.
+Replace the two-level root prefix with four levels in HTML and both ES modules. Set the same ID in analytics, the lesson and the catalog. List start.mjs, content.mjs, cover.svg and any further dependencies in the catalog assets array relative to the entry page.
 
 Use topic(id, title, source, cards, rows) and defineModule(id, topics, exams). Cards use one title|answer pair per line. Exercise lines use key|level|prompt|answer|distractor|distractor|explanation|kind|tag. The last two default to choice and Lehrplanbezug. Use number for unit-free decimal fields, exact for spelling and word for case-insensitive input. Use immutable topic and question keys, distinct plausible choices and explicit units. Set a source such as M3/4 3.1 and classify extensions as Vertiefung or Zusatzwissen. Never copy official assessment materials.
+
+
+### Worked contract
+
+- Import the shared `topic` and `defineModule` functions in the lesson content file. Export a default object spreading the definition and including German `title`, `subject` and `intro` strings. The starter handles registration, navigation, scoring and review.
+- Keep topic IDs short and ASCII. Question IDs combine the topic and row key. For generators append a permanent seed. Never repurpose a seed or reorder an index used as an ID. Check all variants for ambiguity and compute expected answers independently.
+- For a full module, supply at least 24 cards and 60 distinct prompts, three levels in every topic and two exam variants. The first variant favors level 1, the second level 3 and an optional third level 2. A session falls back to neighboring levels if a pool runs short. Ensure six distinct answers for matching and at least six answers of 2–15 characters for puzzles.
+- Keep all assets local. Review the curriculum mapping, set the module type to `learning`, set the catalog status to `published` when ready, bump the worker version and run the complete README test sequence. The template is intentionally small and excluded from the deployed site.

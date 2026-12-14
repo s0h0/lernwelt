@@ -62,3 +62,17 @@ test('Größenlabor exercises verified in base units', async () => {
   }
   assert.equal(families.size, 38);
 });
+test('published catalog entries match URLs, scripts and complete offline asset lists', () => {
+  const ids = new Set();
+  for (const m of catalog.modules.filter((x) => x.status === 'published')) {
+    assert.ok(!ids.has(m.id));
+    ids.add(m.id);
+    assert.equal(m.path, 'modules/' + m.id.replaceAll('.', '/') + '/index.html');
+    const folder = path.resolve(__dirname, '..', path.dirname(m.path));
+    const html = fs.readFileSync(path.join(folder, 'index.html'), 'utf8');
+    assert.ok(html.includes('data-module="' + m.id + '"'));
+    const files = fs.readdirSync(folder).filter((x) => x !== 'index.html');
+    assert.deepEqual([...m.assets].sort(), files.sort());
+  }
+  assert.ok(ids.has('klasse-4.hsu.heimat-expedition'));
+});

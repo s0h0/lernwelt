@@ -26,6 +26,9 @@ export function bank(questions) {
       ) ||
       !/^[a-z][\w.-]*$/i.test(q.skill) ||
       q.id.length > 300 ||
+      Object.hasOwn(Object.prototype, q.id) ||
+      Object.hasOwn(Object.prototype, q.skill) ||
+      q.skill.length > 101 ||
       index.has(q.id) ||
       !['Lehrplanbezug', 'Vertiefung', 'Zusatzwissen'].includes(q.tag) ||
       ![1, 2, 3].includes(q.level) ||
@@ -74,7 +77,7 @@ export function review(index, stats, errorsOnly = false, now = Date.now()) {
         .sort((a, b) => reviews[a].due - reviews[b].due);
   return [...errors, ...due].map((id) => index.get(id)).filter(Boolean);
 }
-// Draw across skills first. Exhaust distinct exercise families before reusing a template.
+// Draw across skills first. Prefer unused families within the requested level.
 export function select(items, count, stats, level = 0, offset = 0) {
   const groups = new Map();
   for (const q of shuffle(items)) {

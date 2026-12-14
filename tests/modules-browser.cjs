@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const modules = require('../core/catalog.json').modules.filter((m) => m.type === 'learning');
-module.exports = async function checkModules(page, url, selected=modules) {
+module.exports = async function checkModules(page, url, selected = modules) {
   const button = (name) => page.getByRole('button', { name, exact: true }).click();
   const nav = (name) => page.locator('nav').getByText(name, { exact: true }).click();
   for (const m of selected) {
@@ -16,7 +16,18 @@ module.exports = async function checkModules(page, url, selected=modules) {
     assert.equal((await stats()).total, 1);
     await nav('Wiederholen');
     await button('Fehler üben (1)');
-    await button('Ich weiß es noch nicht');
+    const prompt = await page.locator('main h2').innerText();
+    const { default: content } = await import('../' + m.path.replace('index.html', 'content.mjs'));
+    const q = [...content.index.values()].find((x) => x.prompt === prompt);
+    assert.ok(q && (await stats()).wrong[q.id]);
+    await page.locator('main summary').click();
+    if (await page.locator('main input').count()) {
+      await page.locator('main input').fill(q.answer);
+      await page.locator('main input').press('Enter');
+    } else await button(q.answer);
+    await page.getByText('Richtig! +10 XP', { exact: false }).waitFor();
+    assert.equal((await stats()).xp, 10);
+    assert.deepEqual((await stats()).wrong, {});
     await button('Ergebnis ansehen');
     await nav('Spiele');
     await button('Stimmt das?');
@@ -35,6 +46,7 @@ module.exports = async function checkModules(page, url, selected=modules) {
     const before = (await stats()).total;
     await nav('Generalprobe');
     await button('Probe beginnen');
+    assert.equal(await page.locator('main details').count(), 0);
     for (let i = 0; i < 20; i++) {
       await button('Keine Antwort');
       if (i === 19) assert.equal((await stats()).total, before);

@@ -7,6 +7,10 @@ async function baseline(page, context, url, disconnect) {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   const hsu = await page.locator('a[href*="heimat-expedition"]').evaluate((a) => a.href);
   await page.goto(url + 'templates/module/index.html');
+  await page.waitForFunction(async () => {
+    const paths = ['index.html', 'start.mjs', 'content.mjs', 'cover.svg'];
+    return (await Promise.all(paths.map((p) => caches.match(new URL(p, location.href).href)))).every(Boolean);
+  });
   await page.getByText('Training starten →').click();
   await disconnect();
   await page.reload();
@@ -70,7 +74,8 @@ async function run() {
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
-        page.setDefaultTimeout(7500);
+        page.on('requestfailed', (req) => console.error('Failed asset', req.url(), req.failure()));
+        page.setDefaultTimeout(10000);
         setOffline(false);
         await baseline(page, context, url, async () => {
           setOffline(true);

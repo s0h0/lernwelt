@@ -1,20 +1,8 @@
-'use strict';
+import { el, button } from './learning/ui.mjs';
 const LW = Lernwelt,
   $ = (id) => document.getElementById(id);
-function el(tag, text, cls) {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text;
-  if (cls) e.className = cls;
-  return e;
-}
 function put(id, ...children) {
   $(id).replaceChildren(...children);
-}
-function button(text, fn, cls) {
-  const b = el('button', text, cls);
-  b.type = 'button';
-  b.onclick = fn;
-  return b;
 }
 function notice(msg) {
   $('notice').hidden = !msg;
@@ -112,6 +100,12 @@ function moduleCard(m) {
     el('p', m.description),
     el('p', m.topic + ' · ' + s.xp + ' XP', 'muted'),
   );
+  const due = new Set(Object.keys(s.wrong));
+  for (const [id, r] of Object.entries(s.learning?.reviews || {})) if (r.due <= Date.now()) due.add(id);
+  if (due.size)
+    p.append(
+      el('strong', due.size === 1 ? '1 Aufgabe zum Wiederholen' : due.size + ' Aufgaben zum Wiederholen'),
+    );
   const a = el('a', 'Lernabenteuer starten', 'moduleLink');
   a.href = m.path;
   a.setAttribute('aria-label', m.title + ' – Lernabenteuer starten');

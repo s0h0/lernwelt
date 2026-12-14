@@ -60,6 +60,10 @@ export function mount(mod) {
       grid.append(b);
     }
     const heading = el('h2', 'Was möchtest du machen?');
+    if (count())
+      grid.prepend(
+        button('Jetzt wiederholen (' + count() + ')', () => retry(review(index, stats)), 'tile primary'),
+      );
     root.replaceChildren(banner, heading, grid, el('h2', 'Deine Themen'));
     for (const t of topics)
       root.append(button(t.title + ' · ' + t.tag + ' · ' + t.source, () => cards(t), 'topic'));
@@ -257,6 +261,15 @@ export function mount(mod) {
       };
       controls.append(form);
     }
+    if (!s.exam) {
+      const topic = topics.find((t) => t.id === q.skill);
+      if (topic) {
+        const hint = el('details');
+        hint.append(el('summary', 'Tipp · ' + topic.title));
+        for (const [title, text] of topic.cards) hint.append(el('strong', title), el('p', text));
+        controls.append(hint);
+      }
+    }
     controls.append(button(s.exam ? 'Keine Antwort' : 'Ich weiß es noch nicht', () => submit('', false)));
     box.append(controls);
     const progress = el('progress');
@@ -314,6 +327,7 @@ export function mount(mod) {
   function progress() {
     const due = review(index, stats),
       wrong = review(index, stats, true);
+    const explored = topics.filter((t) => t.questions.some((q) => stats.seen[q.id])).length;
     screen(
       'Dein Fortschritt',
       el('p', stats.correct + ' von ' + stats.total + ' richtig · Beste Serie: ' + stats.best),
@@ -333,6 +347,18 @@ export function mount(mod) {
         .reverse()
         .map((e) => el('p', e.date + ' · ' + e.correct + ' von ' + e.total)),
       el('h2', 'Deine Abzeichen'),
+      el(
+        'p',
+        explored === topics.length
+          ? '🌟 Alle Themen entdeckt!'
+          : 'Themen entdeckt: ' + explored + ' von ' + topics.length,
+      ),
+      el(
+        'p',
+        stats.exams.some((e) => e.correct === e.total && e.total >= 20)
+          ? '🏅 Fehlerfreie Probe!'
+          : 'Nächstes Ziel: eine Probe mit 20 richtigen Antworten.',
+      ),
       ...LW.summary(profile.id)
         .badges.filter((x) => x.earned)
         .map((x) => el('p', x.icon + ' ' + x.title)),
