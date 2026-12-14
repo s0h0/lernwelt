@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "grades": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "subjects": [
+    {
+      "id": "hsu",
+      "title": "HSU",
+      "icon": "🌍",
+      "color": "#e1f3e7"
+    },
+    {
+      "id": "mathematik",
+      "title": "Mathematik",
+      "icon": "🔢",
+      "color": "#e1ecfb"
+    },
+    {
+      "id": "deutsch",
+      "title": "Deutsch",
+      "icon": "📚",
+      "color": "#fbe7d9"
+    },
+    {
+      "id": "englisch",
+      "title": "Englisch",
+      "icon": "💬",
+      "color": "#eee3f8"
+    }
+  ],
+  "modules": [
+    {
+      "id": "klasse-4.hsu.heimat-expedition",
+      "grade": 4,
+      "subject": "hsu",
+      "title": "Heimat-Expedition",
+      "description": "Bayern, Deutschland, Flüsse, Städte und Kartenkunde",
+      "topic": "Heimat & Orientierung",
+      "path": "modules/klasse-4/hsu/heimat-expedition/index.html",
+      "icon": "🧭",
+      "type": "exam-preparation",
+      "status": "published"
+    }
+  ]
+}
