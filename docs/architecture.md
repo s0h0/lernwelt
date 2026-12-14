@@ -35,3 +35,11 @@ Invalid stored documents remain untouched until a valid explicit restore. Quota 
 ## Heimat-Expedition adapter
 
 The original URL loads the shared engines with a dedicated view for the atlas, typed place names and historical workflows. Explicit q0 through q129 IDs preserve associations across reordering. Map targets retain m:area:kind:name. Existing easy, mixed and typed modes remain available alongside automatic practice. The 220ea3a fixture is independent of runtime assets. Preserve it as the compatibility reference.
+
+## Missions and interactive exercises
+
+All seven entry screens use the same illustrated dashboard and progress metrics from `core/learning/missions.mjs`. The [design standard](module-design.md) maps Heimat navigation to the common six missions. Its map renderer and historical IDs remain in its adapter.
+
+The six learning modules supply their own `activities.mjs`. At mount time `workshop.mjs` registers interactive tasks under stable `werkstatt.<station>.<slug>` IDs in a copy of the module index. Topic IDs link them to the same skill levels and curriculum sources as conventional questions. Guided rounds follow an authored progression. The separate question pool keeps ordinary quizzes, exams and word puzzles compatible.
+
+Free play has no submit callback. Guided play and due reviews use the same renderer and session lock, so a correct attempt earns 10 XP once. State such as selected map buildings or coins stays in page memory. Only the existing progress data and scheduling metadata enter backups. The catalog caches the activity files alongside module content. Shared scripts and styles are explicit service worker dependencies.

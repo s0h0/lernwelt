@@ -1,3 +1,5 @@
+import { picture, dashboard, tile } from './missions.mjs';
+import { registerStations, board } from './workshop.mjs';
 import {
   accepts,
   select as draw,
@@ -19,6 +21,8 @@ export function mount(mod) {
   const { topics, index: questions, id } = mod;
   const index = new Map(questions);
   for (const q of mod.ordering || []) index.set(q.id, q);
+  const stations = registerStations(mod, index);
+  const workshops = [...stations.values()];
   const all = [...questions.values()];
   const root = document.querySelector('main');
   const profile = LW.active();
@@ -34,37 +38,51 @@ export function mount(mod) {
     LW.save(id, profile.id, stats);
     refresh();
   }
+  function activate(key) {
+    for (const node of nav.children) {
+      if (node.dataset.page === key) node.setAttribute('aria-current', 'page');
+      else node.removeAttribute('aria-current');
+    }
+  }
   function screen(title, ...nodes) {
+    showSection(nav.querySelector('[aria-current]')?.dataset.page, title, ...nodes);
+  }
+  function showSection(art, title, ...nodes) {
     const heading = el('h1', title);
     heading.tabIndex = -1;
-    root.replaceChildren(heading, ...nodes);
+    root.replaceChildren(group('section-title', picture(art), heading), ...nodes);
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
   function home() {
+    activate('start');
     const banner = group(
       'lab-banner',
-      el('p', mod.subject + '   /   Klasse 4', 'kicker'),
-      el('h1', mod.title),
-      el('p', mod.intro),
-      button('Training starten →', () => start(false), 'sun'),
+      group(
+        'banner-text',
+        el('p', mod.subject + ' · Klasse 4', 'kicker'),
+        el('h1', mod.title),
+        el('p', mod.intro),
+        group(
+          'actions',
+          button('Training starten →', () => start(false), 'primary'),
+          button('Entdecken', () => explore(), 'sun'),
+        ),
+      ),
     );
     const illustration = el('img');
     illustration.src = './cover.svg';
     illustration.alt = '';
     banner.append(illustration);
-    const grid = group('lab-grid');
-    for (const [name, fn, desc] of routes.slice(1)) {
-      const b = button('', fn, 'tile');
-      b.append(el('strong', name), el('span', desc()));
-      grid.append(b);
-    }
-    const heading = el('h2', 'Was möchtest du machen?');
+    const missions = dashboard(
+      stats,
+      routes.slice(1).map(([key, title, action, detail]) => [key, title, detail(), action]),
+    );
+    root.replaceChildren(banner, missions, el('h2', 'Deine Themen'));
     if (count())
-      grid.prepend(
-        button('Jetzt wiederholen (' + count() + ')', () => retry(review(index, stats)), 'tile primary'),
+      missions.prepend(
+        button('Jetzt wiederholen (' + count() + ')', () => retry(review(index, stats)), 'topic'),
       );
-    root.replaceChildren(banner, heading, grid, el('h2', 'Deine Themen'));
     for (const t of topics)
       root.append(button(t.title + ' · ' + t.tag + ' · ' + t.source, () => cards(t), 'topic'));
     root.append(
@@ -76,7 +94,43 @@ export function mount(mod) {
     );
     window.scrollTo(0, 0);
   }
+  function explore(s = workshops[0], i = 0) {
+    activate('explore');
+    const q = index.get(s.tasks[i].id);
+    const tabs = group(
+      'actions',
+      ...workshops.map((x) => {
+        const b = button(x.title, () => explore(x), 'station-button');
+        b.prepend(picture(x.key));
+        b.setAttribute('aria-pressed', String(x === s));
+        return b;
+      }),
+    );
+    const panel = group(
+      'panel station-intro',
+      el('p', q.tag + ' · ' + q.source, 'kicker'),
+      el('h2', s.title),
+      el('p', 'Probiere alles in Ruhe aus. Hier gibt es keine Punkte.'),
+      el('strong', 'Probieridee'),
+      el('p', q.prompt),
+      button(
+        'Aufträge starten',
+        () =>
+          play(
+            session(
+              s.tasks.map((t) => index.get(t.id)),
+              false,
+              'explore',
+            ),
+          ),
+        'primary',
+      ),
+      button('Anderes Beispiel', () => explore(s, (i + 1) % s.tasks.length)),
+    );
+    screen('Entdecken', tabs, group('explorer', board(q, s), panel));
+  }
   function cards(t = topics[0], i = 0) {
+    activate('learn');
     const filters = group(
       'actions',
       ...topics.map((x) => button(x.title, () => cards(x), x === t ? 'primary' : '')),
@@ -106,6 +160,7 @@ export function mount(mod) {
     );
   }
   function start(exam, skill = '') {
+    activate(exam ? 'exam' : 'train');
     const topic = select('Thema', [['', 'Alle Themen'], ...topics.map((t) => [t.id, t.title])]);
     topic.input.value = skill;
     const level = select(
@@ -145,6 +200,7 @@ export function mount(mod) {
           : 'Automatisch passt sich jedem Thema an. Wir wählen passende Aufgaben, solange der Vorrat reicht.',
       ),
       group('panel stack', ...(exam ? [config.node] : [topic.node, level.node, size.node]), go),
+      ...(!exam ? [el('h2', 'Selbst ausprobieren'), stationLinks()] : []),
     );
   }
   function retry(items) {
@@ -179,6 +235,7 @@ export function mount(mod) {
             el('h2', s.items.length - wrong.length + ' von ' + s.items.length + ' richtig'),
             group(
               'actions',
+              ...(s.d === 'explore' ? [button('Weitere Stationen', () => explore())] : []),
               ...(wrong.length ? [button('Fehler üben', () => retry(wrong), 'primary')] : []),
               button('Zum Start', home),
             ),
@@ -197,7 +254,12 @@ export function mount(mod) {
       controls.append(next);
       next.focus();
     }
-    if (s.d === 'check') {
+    if (q.kind === 'interactive') {
+      const station = stations.get(q.station);
+      const experiment = board(q, station, submit);
+      box.prepend(el('strong', station.title, 'kicker'));
+      controls.append(experiment);
+    } else if (s.d === 'check') {
       const proposal = Math.random() < 0.5 ? q.answer : q.options.find((x) => x !== q.answer);
       controls.append(
         el('strong', 'Vorschlag: ' + proposal),
@@ -276,29 +338,41 @@ export function mount(mod) {
     progress.max = s.items.length;
     progress.value = s.i + 1;
     progress.setAttribute('aria-label', 'Aufgaben');
-    screen((s.exam ? 'Probe' : 'Aufgabe') + ' ' + (s.i + 1) + ' von ' + s.items.length, progress, box);
+    showSection(
+      q.station || nav.querySelector('[aria-current]')?.dataset.page,
+      (s.exam ? 'Probe' : 'Aufgabe') + ' ' + (s.i + 1) + ' von ' + s.items.length,
+      progress,
+      box,
+    );
   }
   function games() {
+    activate('games');
     const grid = group(
-      'lab-grid',
-      button('Paare verbinden', () => match(pairs(all)), 'tile'),
-      button('Stimmt das?', () => play(session(shuffle(all).slice(0, 8), false, 'check')), 'tile'),
-      button(
-        'Lösungspuzzle',
-        () =>
-          play(
-            session(
-              shuffle(all.filter((q) => q.answer.length > 1 && q.answer.length <= 15)).slice(0, 6),
-              false,
-              'puzzle',
-            ),
+      'mission-grid',
+      tile('games', 'Paare verbinden', 'Finde sechs passende Paare.', () => match(pairs(all))),
+      tile('train', 'Stimmt das?', 'Teste acht Lösungsideen.', () =>
+        play(session(shuffle(all).slice(0, 8), false, 'check')),
+      ),
+      tile('learn', 'Lösungspuzzle', 'Setze die Zeichen zusammen.', () =>
+        play(
+          session(
+            shuffle(all.filter((q) => q.answer.length > 1 && q.answer.length <= 15)).slice(0, 6),
+            false,
+            'puzzle',
           ),
-        'tile',
+        ),
       ),
     );
     if (mod.sort)
-      grid.append(button('Größen ordnen', () => play(session(mod.sort(), false, 'sort')), 'tile'));
-    screen('Spiele', grid);
+      grid.append(
+        tile('progress', 'Größen ordnen', 'Von klein nach groß.', () =>
+          play(session(mod.sort(), false, 'sort')),
+        ),
+      );
+    screen('Spiele', grid, el('h2', 'Mitmachstationen'), stationLinks());
+  }
+  function stationLinks() {
+    return group('mission-grid', ...workshops.map((x) => tile(x.key, x.title, x.guide, () => explore(x))));
   }
   function match(game, message = 'Wähle Aufgabe und Lösung.') {
     const column = (items, side) =>
@@ -325,9 +399,10 @@ export function mount(mod) {
     screen('Paare verbinden', status(message), group('duo', column(game.left, 0), column(game.right, 1)));
   }
   function progress() {
+    activate('progress');
     const due = review(index, stats),
       wrong = review(index, stats, true);
-    const explored = topics.filter((t) => t.questions.some((q) => stats.seen[q.id])).length;
+    const explored = new Set([...index.values()].filter((q) => stats.seen[q.id]).map((q) => q.skill)).size;
     screen(
       'Dein Fortschritt',
       el('p', stats.correct + ' von ' + stats.total + ' richtig · Beste Serie: ' + stats.best),
@@ -365,22 +440,33 @@ export function mount(mod) {
     );
   }
   const routes = [
-    ['Start', home],
+    ['start', 'Start', home],
     [
+      'learn',
       'Lernkarten',
       () => cards(),
-      () => topics.reduce((s, t) => s + t.cards.length, 0) + ' Karten zum Entdecken',
+      () => topics.reduce((n, t) => n + t.cards.length, 0) + ' Karten mit Merkhilfen',
     ],
-    ['Training', () => start(false), () => 'Üben in deinem Tempo'],
-    ['Spiele', games, () => 'Knobeln und kombinieren'],
-    ['Generalprobe', () => start(true), () => '20 Aufgaben ohne Tipps'],
+    ['explore', 'Entdecken', () => explore(), () => workshops.map((x) => x.title).join(' und ')],
+    ['train', 'Training', () => start(false), () => 'Üben in deinem Tempo'],
+    ['games', 'Spiele', games, () => 'Knobeln und kombinieren'],
+    ['exam', 'Generalprobe', () => start(true), () => '20 Aufgaben ohne Tipps'],
     [
+      'progress',
       'Wiederholen',
       progress,
-      () => count() + (count() === 1 ? ' Aufgabe' : ' Aufgaben') + ' fällig · Fortschritt',
+      () => (count() ? count() + ' fällig · Dein Fortschritt' : 'Deine Erfolge und Abzeichen'),
     ],
   ];
-  for (const [name, fn] of routes) nav.append(button(name, fn));
+  for (const [key, name, fn] of routes) {
+    const b = button(name, fn);
+    b.prepend(picture(key));
+    b.dataset.page = key;
+    nav.append(b);
+  }
+  const header = document.querySelector('header');
+  const brand = el('strong', mod.title, 'module-name');
+  header.insertBefore(brand, document.querySelector('#score'));
   addEventListener('pageshow', (e) => {
     if (e.persisted) location.reload();
   });

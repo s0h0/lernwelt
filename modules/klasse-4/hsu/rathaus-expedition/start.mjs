@@ -1,3 +1,4 @@
 import { mount } from '../../../../core/learning/app.mjs';
 import lesson from './content.mjs';
-mount(lesson);
+import stations from './activities.mjs';
+mount({ ...lesson, stations });

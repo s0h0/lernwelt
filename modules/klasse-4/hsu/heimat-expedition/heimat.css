@@ -1,3 +1,4 @@
+@import '../../../../assets/missions.css';
 @import '../../../../assets/theme.css';
 :root {
   --paper: var(--bg);
@@ -215,35 +216,6 @@ small,
   border-radius: 18px;
   padding: 19px;
   box-shadow: 0 3px 12px #224b3b08;
-}
-.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 8px;
-  min-height: 152px;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 17px;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
-}
-.tile:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-}
-.tile .em {
-  font-size: 28px;
-  line-height: 1;
-}
-.tile p {
-  font-weight: 450;
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0;
 }
 .row {
   display: flex;

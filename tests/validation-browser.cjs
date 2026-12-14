@@ -15,7 +15,8 @@ async function run() {
     });
     page.setDefaultTimeout(5000);
     async function audit(name) {
-      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+      if (!(await page.evaluate(() => typeof window.axe === 'object')))
+        await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
       const violations = await page.evaluate(async () =>
         (
           await axe.run(document, {
@@ -71,6 +72,14 @@ async function run() {
       await page.locator('main h1').first().waitFor();
       await audit(m.title);
       if (process.env.CAPTURE) await page.screenshot({ path: '/tmp/' + m.id + '.png', fullPage: true });
+      if (m.type === 'learning') {
+        await nav('Entdecken');
+        for (const [i, tab] of (await page.locator('main > .actions button').all()).entries()) {
+          await tab.click();
+          await audit(m.title + ' ' + (await tab.textContent()));
+          await require('./station-solutions.cjs')(page, m, i);
+        }
+      }
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(issues, []);

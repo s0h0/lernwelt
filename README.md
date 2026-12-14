@@ -18,6 +18,12 @@ A modular, German-language learning platform for primary school in Bavaria. Free
 
 The catalog supports grades 1–4 and multiple modules per subject. Empty subjects are displayed as upcoming, not as available lessons.
 
+## Interactive learning
+
+All seven modules share illustrated mission cards and progress indicators. Choose **Karten-Abenteuer** in Heimat-Expedition or **Entdecken** in the other modules. You can experiment freely, then choose **Aufträge starten** for guided practice with feedback and targeted review. The six new modules include 12 stations with 64 additional tasks, from setting a clock and building cube towers to arranging sentences and exploring a town map.
+
+See the [shared design standard and station list](docs/module-design.md) and [authoring guide](docs/module-authoring.md).
+
 ## Adaptive practice
 
 Choose **Automatisch** for locally adjusted difficulty or select a specific level. The portal shows pending exercises. **Wiederholen** opens incorrect and scheduled questions. Practice offers hints and immediate feedback. Exams show solutions after the last task. Leaving an unfinished exam discards that attempt.

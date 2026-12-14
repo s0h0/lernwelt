@@ -1,3 +1,4 @@
+import { dashboard } from '../../../../core/learning/missions.mjs';
 import { Q, index, notes, categories } from './content.mjs';
 import {
   mapItems as targets,
@@ -127,29 +128,34 @@ function change(id, fn) {
   if (el) el.onchange = (e) => fn(e.target.value);
 }
 function homePage() {
-  let s = stats(),
-    n = Object.keys(s.seen).length;
   put(
-    `<section class="hero"><div><div class="eyebrow">Mission 01 · Heimat entdecken</div><h1>Auf Entdeckungsreise,<br>${esc(profile)}!</h1><p>Erkunde Bayern und Deutschland, löse knifflige Rätsel und sammle Sterne. Werde Karten-Profi!</p><button class="primary" id="quick">🎯 10 Fragen starten</button></div><svg viewBox="0 0 320 205" aria-hidden="true"><path d="M10 151 Q76 60 136 120 T310 71 V205 H10Z" fill="#8ac0a2"/><path d="M0 175 Q100 108 164 160 T320 129 V205H0Z" fill="#5b9b81"/><path d="M30 155 Q105 168 115 110T193 67" fill="none" stroke="#fff2bd" stroke-width="6" stroke-dasharray="6 9" stroke-linecap="round"/><circle cx="226" cy="76" r="59" fill="#fff9e7" stroke="#245b58" stroke-width="4"/><circle cx="226" cy="76" r="42" fill="none" stroke="#b0c9b9" stroke-width="1"/><g transform="rotate(28 226 76)"><path d="M226 24 240 76 226 70 212 76Z" fill="#dc7053"/><path d="M226 128 240 76 226 82 212 76Z" fill="#286a73"/></g><circle cx="226" cy="76" r="5" fill="#245b58"/><text x="226" y="13" font-size="12" font-weight="800" text-anchor="middle" fill="#245b58">N</text><path d="M32 80 46 106 18 106Z M77 53 99 97 55 97Z" fill="#fff9e7"/><path d="M16 106H101" stroke="#245b58" stroke-width="2"/><circle cx="135" cy="31" r="16" fill="#ffcc65"/></svg></section><div class="statgrid"><div class="stat"><b>⭐ ${s.xp}</b><span>Erfahrungspunkte</span></div><div class="stat"><b>${s.total ? Math.round((s.correct / s.total) * 100) : 0}%</b><span>Richtige Antworten</span></div><div class="stat"><b>${n}</b><span>Fragen & Kartenpunkte gelöst</span></div></div><div class="sectionhead"><h2>Wähle deine Mission</h2><span class="small">${Q.length} Wissensfragen + Karten</span></div><div class="grid">${[
-      ['learn', '📚', 'Entdeckerbuch', 'Merkhilfen und digitale Lernkarten'],
-      ['atlas', '🗺️', 'Karten-Abenteuer', 'Finde Länder, Städte und Flüsse'],
-      ['match', '🧩', 'Paare finden', 'Ordne Länder und Hauptstädte zu'],
-      ['quiz', '🎯', 'Quiz-Arena', 'Rätsel in drei Schwierigkeitsstufen'],
-      ['exam', '📝', 'Generalprobe', '20 Fragen wie in einer Schulprobe'],
-      ['progress', '🏆', 'Schatzkammer', 'Fehler üben und Fortschritt ansehen'],
-    ]
-      .map(
-        ([p, e, t, d]) =>
-          `<button class="tile" data-go="${p}"><span class="em">${e}</span><h3>${t}</h3><p>${d}</p></button>`,
-      )
-      .join('')}</div>`,
+    `<section class="hero"><div><div class="eyebrow">Mission 01 · Heimat entdecken</div><h1>Auf Entdeckungsreise,<br>${esc(profile)}!</h1><p>Erkunde Bayern und Deutschland, löse knifflige Rätsel und sammle Sterne. Werde Karten-Profi!</p><button class="primary" id="quick">🎯 10 Fragen starten</button></div><svg viewBox="0 0 320 205" aria-hidden="true"><path d="M10 151 Q76 60 136 120 T310 71 V205 H10Z" fill="#8ac0a2"/><path d="M0 175 Q100 108 164 160 T320 129 V205H0Z" fill="#5b9b81"/><path d="M30 155 Q105 168 115 110T193 67" fill="none" stroke="#fff2bd" stroke-width="6" stroke-dasharray="6 9" stroke-linecap="round"/><circle cx="226" cy="76" r="59" fill="#fff9e7" stroke="#245b58" stroke-width="4"/><circle cx="226" cy="76" r="42" fill="none" stroke="#b0c9b9" stroke-width="1"/><g transform="rotate(28 226 76)"><path d="M226 24 240 76 226 70 212 76Z" fill="#dc7053"/><path d="M226 128 240 76 226 82 212 76Z" fill="#286a73"/></g><circle cx="226" cy="76" r="5" fill="#245b58"/><text x="226" y="13" font-size="12" font-weight="800" text-anchor="middle" fill="#245b58">N</text><path d="M32 80 46 106 18 106Z M77 53 99 97 55 97Z" fill="#fff9e7"/><path d="M16 106H101" stroke="#245b58" stroke-width="2"/><circle cx="135" cy="31" r="16" fill="#ffcc65"/></svg></section>`,
+  );
+  const missions = [
+    ['learn', 'Entdeckerbuch', 'Merkhilfen und digitale Lernkarten', 'learn'],
+    ['explore', 'Karten-Abenteuer', 'Finde Länder, Städte und Flüsse', 'atlas'],
+    ['train', 'Quiz-Arena', 'Rätsel in drei Schwierigkeitsstufen', 'quiz'],
+    ['games', 'Paare finden', 'Ordne Länder und Hauptstädte zu', 'match'],
+    ['exam', 'Generalprobe', '20 Fragen wie in einer Schulprobe', 'exam'],
+    ['progress', 'Schatzkammer', 'Fehler üben und Fortschritt ansehen', 'progress'],
+  ];
+  main.append(
+    dashboard(
+      stats(),
+      missions.map(([key, title, desc, route]) => [key, title, desc, () => goto(route), route]),
+    ),
+  );
+  main.append(
+    Object.assign(document.createElement('p'), {
+      className: 'small',
+      textContent: Q.length + ' Wissensfragen + Karten',
+    }),
   );
   click('quick', () => {
     page = 'quiz';
     startQuiz('all', 10, 'mix', false);
     render();
   });
-  main.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => goto(b.dataset.go)));
 }
 function filterHTML(selected, all = true) {
   return `<div class="filters">${(all ? [['all', 'Alle Themen'], ...Object.entries(categories)] : Object.entries(categories)).map(([k, v]) => `<button data-cat="${k}" class="${k === selected ? 'sel' : ''}">${icons[k] || '✨'} ${v}</button>`).join('')}</div>`;

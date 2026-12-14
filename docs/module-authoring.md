@@ -20,7 +20,7 @@ Load the shared analytics adapter with the module ID in `data-module` and call i
 
 ## Shared module template
 
-Replace the two-level root prefix with four levels in HTML and both ES modules. Set the same ID in analytics, the lesson and the catalog. List start.mjs, content.mjs, cover.svg and any further dependencies in the catalog assets array relative to the entry page.
+Replace the two-level root prefix with four levels in HTML and all three ES modules. Set the same ID in analytics, the lesson and the catalog. List start.mjs, content.mjs, activities.mjs, cover.svg and any further dependencies in the catalog assets array relative to the entry page.
 
 Use topic(id, title, source, cards, rows) and defineModule(id, topics, exams). Cards use one title|answer pair per line. Exercise lines use key|level|prompt|answer|distractor|distractor|explanation|kind|tag. The last two default to choice and Lehrplanbezug. Use number for unit-free decimal fields, exact for spelling and word for case-insensitive input. Use immutable topic and question keys, distinct plausible choices and explicit units. Set a source such as M3/4 3.1 and classify extensions as Vertiefung or Zusatzwissen. Never copy official assessment materials.
 
@@ -31,3 +31,11 @@ Use topic(id, title, source, cards, rows) and defineModule(id, topics, exams). C
 - Keep topic IDs short and ASCII. Question IDs combine the topic and row key. For generators append a permanent seed. Never repurpose a seed or reorder an index used as an ID. Check all variants for ambiguity and compute expected answers independently.
 - For a full module, supply at least 24 cards and 60 distinct prompts, three levels in every topic and two exam variants. The first variant favors level 1, the second level 3 and an optional third level 2. A session falls back to neighboring levels if a pool runs short. Ensure six distinct answers for matching and at least six answers of 2–15 characters for puzzles.
 - Keep all assets local. Review the curriculum mapping, set the module type to `learning`, set the catalog status to `published` when ready, bump the worker version and run the complete README test sequence. The template is intentionally small and excluded from the deployed site.
+
+## Interactive stations
+
+Follow the [module design standard](module-design.md). The starter shows a single minimal example. For a published learning module export at least two different stations in the default array in `activities.mjs`, with five or more tasks per station. The entry point passes them to `mount({ ...lesson, stations })`.
+
+- Call `station(key, title, skill, guide, render, examples, tag)`. Use a permanent lowercase ASCII key, an existing topic ID for skill and an explicit tag for extensions. Each example is `[slug, prompt, answer, explanation, model]`. Keep the slug stable within its station. The solution is a string. The optional model holds the initial state, such as minutes on a clock. Order examples by increasing difficulty.
+- Implement `render(stage, model, show, free)` with local state. Append controls to stage, report each change with `show(text)` and return a function reading the current solution as a string. Return an empty string for a missing selection. The shared board handles reset and submission. Supply equivalent text and keyboard controls for illustrations. Only use trusted bundled SVG markup in `drawing`.
+- Give each station its own illustration in `core/learning/missions.mjs`. Reuse the shared workshop styles. Add an independent solution path per task and a keyboard path per station to the browser checks. Run offline tests with synthetic profiles.

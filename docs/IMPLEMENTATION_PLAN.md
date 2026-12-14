@@ -8,3 +8,4 @@ Base 220ea3a. Each stage requires passing applicable unit, integration, browser,
 4. Migrate Heimat-Expedition. Compare 130 prompts and their answers, 75 map IDs, notes, features, scores and saved state with baseline.
 5. Zahlenmeister, Geometrie-Werkstatt, Rechtschreibdetektive, Grammatik-Abenteuer, Rathaus-Expedition. At least 24 cards, 60 exercises, three games and two exams each.
 6. Run full suite and review curriculum coverage, privacy, documentation and release artifact. Open a PR against main. Keep incomplete work in draft.
+7. Apply the [shared design standard](module-design.md) to all seven dashboards. Add two subject-specific interactive stations to each new module. Verify every solution path, keyboard retry, offline availability and narrow layouts before updating the preview.

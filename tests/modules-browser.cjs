@@ -29,18 +29,19 @@ module.exports = async function checkModules(page, url, selected = modules) {
     assert.equal((await stats()).xp, 10);
     assert.deepEqual((await stats()).wrong, {});
     await button('Ergebnis ansehen');
+    await require('./workshop-browser.cjs')(page, m, stats, nav, button);
     await nav('Spiele');
-    await button('Stimmt das?');
+    await button('Stimmt das? Teste acht Lösungsideen.');
     await button('Stimmt');
     await nav('Spiele');
-    await button('Lösungspuzzle');
+    await button('Lösungspuzzle Setze die Zeichen zusammen.');
     await button('Ich weiß es noch nicht');
     await nav('Spiele');
-    await button('Paare verbinden');
+    await button('Paare verbinden Finde sechs passende Paare.');
     for (const col of await page.locator('.duo .stack').all()) await col.locator('button').first().click();
     if (m.id.endsWith('groessenlabor')) {
       await nav('Spiele');
-      await button('Größen ordnen');
+      await button('Größen ordnen Von klein nach groß.');
       await button('Ich weiß es noch nicht');
     }
     const before = (await stats()).total;

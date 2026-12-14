@@ -8,7 +8,7 @@ async function baseline(page, context, url, disconnect) {
   const hsu = await page.locator('a[href*="heimat-expedition"]').evaluate((a) => a.href);
   await page.goto(url + 'templates/module/index.html');
   await page.waitForFunction(async () => {
-    const paths = ['index.html', 'start.mjs', 'content.mjs', 'cover.svg'];
+    const paths = ['index.html', 'start.mjs', 'content.mjs', 'activities.mjs', 'cover.svg'];
     return (await Promise.all(paths.map((p) => caches.match(new URL(p, location.href).href)))).every(Boolean);
   });
   await page.getByText('Training starten →').click();

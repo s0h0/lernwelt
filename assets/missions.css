@@ -1,0 +1,148 @@
+.mission-stats,
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0 24px;
+}
+.mission-home h2 {
+  font-size: 25px;
+  letter-spacing: -0.03em;
+}
+.metric,
+.mission {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 3px 8px #183e5006;
+}
+.metric {
+  padding: 12px 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.metric b {
+  display: block;
+  color: var(--green);
+  font-size: 24px;
+  line-height: 1.25;
+}
+.mission-picture {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 68px;
+  border-radius: 20px;
+  background: #dff3ea;
+  transform: rotate(-4deg);
+}
+.mission-picture svg {
+  width: 85%;
+  height: 85%;
+}
+.mission[data-art='explore'] .mission-picture {
+  background: #ffefd0;
+}
+.mission[data-art='games'] .mission-picture {
+  background: #e2edff;
+}
+.mission[data-art='train'] .mission-picture {
+  background: #ffebe3;
+}
+.mission[data-art='exam'] .mission-picture {
+  background: #efe8ff;
+}
+.mission[data-art='progress'] .mission-picture {
+  background: #fff4cd;
+}
+.mission {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 16px;
+  min-height: 132px;
+  padding: 18px;
+  color: var(--ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  transition:
+    box-shadow 0.16s,
+    transform 0.16s;
+}
+.mission-text strong {
+  display: block;
+  line-height: 1.25;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.mission-text span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.mission:hover,
+.mission:focus-visible {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 5px 16px #163d501c;
+  border-color: #79ada1;
+  transform: translateY(-2px);
+  filter: none;
+}
+@media (max-width: 930px) {
+  .mission-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .mission-stats,
+  .mission-grid {
+    gap: 8px;
+    margin: 12px 0 20px;
+  }
+  .metric {
+    font-size: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .metric b {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  .mission {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    hyphens: auto;
+  }
+  .mission-picture {
+    width: 56px;
+    height: 52px;
+    border-radius: 16px;
+  }
+  .mission-text strong {
+    font-size: 16px;
+  }
+  .mission-text span {
+    font-size: 13px;
+  }
+  .mission-home h2 {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission {
+    transition: none;
+  }
+  .mission:hover {
+    transform: none;
+  }
+}

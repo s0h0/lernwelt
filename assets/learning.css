@@ -1,25 +1,71 @@
+@import './missions.css';
+@import './workshop.css';
 .lab {
   --accent: #176c57;
   --soft: #dfefe5;
   overflow-wrap: anywhere;
+  scroll-padding-top: 75px;
 }
 .lab header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px max(16px, calc((100vw - 1120px) / 2));
   gap: 10px;
 }
+.lab .brand {
+  font-size: 18px;
+}
+.module-name {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+#score {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff4c4;
+}
+.lab main {
+  max-width: 1120px;
+}
 .lab nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  overflow-x: auto;
   gap: 4px;
-  padding: 8px;
+  padding: 7px max(12px, calc((100vw - 1100px) / 2));
   background: white;
   border-bottom: 1px solid var(--line);
 }
 .lab nav button {
   border: 0;
-  font-size: 15px;
+  font-size: 14px;
+  padding: 7px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--muted);
 }
-.lab button:hover,
+.lab nav .mission-picture {
+  background: none;
+  width: 24px;
+  height: 24px;
+}
+.lab nav .mission-picture svg {
+  width: 100%;
+  height: 100%;
+}
+.lab nav button[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.lab button:not(.mission):not(.building):not(:disabled):hover {
+  filter: brightness(0.94);
+}
 .lab button[aria-pressed='true'] {
   background: var(--navy);
   color: white;
@@ -34,74 +80,52 @@
   outline: 3px solid #b95900;
   box-shadow: 0 0 0 5px white;
 }
+.lab main * {
+  scroll-margin-top: 76px;
+}
 .lab h1 {
-  font-size: clamp(1.7rem, 5vw, 2.7rem);
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
   line-height: 1.12;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
+  hyphens: auto;
 }
 .lab h1:focus {
   outline: none;
 }
 .lab-banner {
-  padding: clamp(20px, 4vw, 40px);
-  background: var(--soft);
-  border-radius: 26px;
+  padding: clamp(22px, 4vw, 40px);
+  background: #dceee0;
+  border: 1px solid #d0e7d6;
+  border-radius: 24px;
   display: grid;
-  grid-template-columns: 3fr 2fr;
-  column-gap: 18px;
+  grid-template-columns: 1.5fr 0.8fr;
+  gap: 18px;
   align-items: center;
-  margin-bottom: 28px;
 }
 .lab-banner img {
   width: 100%;
-  grid-row: 1/5;
-  grid-column: 2;
-  max-height: 230px;
+  max-height: 210px;
+}
+.lab-banner p {
+  max-width: 545px;
+  color: #365b55;
+  font-size: 17px;
 }
 .lab-banner h1,
 .lab-banner p {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
-.lab-banner .kicker {
-  font-weight: 800;
+.lab .kicker {
+  font-weight: 850;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 14px;
+  letter-spacing: 0.11em;
+  font-size: 12px;
   color: var(--accent);
 }
 .sun {
   color: var(--navy);
   background: #ffd264;
   border-color: #e4b548;
-  justify-self: start;
-}
-.lab-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 12px;
-  margin: 12px 0 26px;
-}
-.tile {
-  display: grid;
-  align-content: start;
-  text-align: left;
-  gap: 6px;
-  padding: 18px;
-  border-radius: 16px;
-  border-top: 5px solid var(--accent);
-}
-.tile:nth-child(2n) {
-  border-top-color: #eeac42;
-}
-.tile:nth-child(3n) {
-  border-top-color: #729ad6;
-}
-.tile strong {
-  font-size: 18px;
-}
-.tile span {
-  font-weight: 500;
-  font-size: 15px;
 }
 .lab .topic {
   width: 100%;
@@ -110,11 +134,29 @@
 }
 .lab .panel {
   margin: 16px 0;
-  padding: clamp(16px, 4vw, 32px);
+  padding: clamp(16px, 3vw, 30px);
+}
+.section-title {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 0 0 16px;
+}
+.section-title h1 {
+  font-size: clamp(25px, 3.8vw, 36px);
+  margin: 0;
+}
+.section-title .mission-picture {
+  background: #fcecc9;
 }
 .lab .flashcard {
   min-height: 210px;
   background: var(--soft);
+  border: 2px solid #a7d7c0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
 }
 .stack,
 .lab label {
@@ -147,61 +189,80 @@
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 10px;
 }
-@media (max-width: 600px) {
+.lab .panel.stack {
+  max-width: 810px;
+  margin: 16px auto;
+}
+.lab .panel.stack p {
+  margin: 0;
+}
+.lab .panel.stack > h2 {
+  font-size: clamp(20px, 3vw, 27px);
+  line-height: 1.28;
+}
+.lab .panel.stack button {
+  min-height: 48px;
+}
+.lab .panel.stack > .stack > button:not(.primary) {
+  border: 2px solid #cfe0da;
+}
+.lab .panel.stack form {
+  max-width: none;
+}
+.lab .panel.stack details {
+  margin-top: 0;
+  background: #f6faf8;
+}
+.lab progress {
+  height: 14px;
+}
+@media (max-width: 720px) {
+  .lab .module-name {
+    display: none;
+  }
   .lab-banner {
-    grid-template-columns: 1fr 30%;
-    gap: 0;
+    display: block;
+    position: relative;
+    padding: 20px;
   }
   .lab-banner img {
-    grid-row: 1/3;
+    position: absolute;
+    width: 72px;
+    height: 58px;
+    right: 12px;
+    top: 5px;
   }
-  .lab-banner p:not(.kicker) {
-    grid-column: 1/-1;
+  .lab-banner .kicker {
+    margin: 6px 50px 18px 0;
+    font-size: 11px;
   }
   .lab-banner h1 {
-    font-size: 1.6rem;
+    font-size: clamp(24px, 6vw, 32px);
   }
-  .lab-grid {
-    grid-template-columns: 1fr 1fr;
+  .lab-banner p {
+    font-size: 16px;
   }
   .lab nav button,
-  .tile,
   .duo button {
     padding: 9px;
   }
+  .lab nav {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+  }
+  .lab nav .mission-picture {
+    display: none;
+  }
   .lab nav button {
-    font-size: 14px;
-  }
-  .lab .tile strong {
-    font-size: 16px;
-  }
-  .lab-banner .kicker {
-    font-size: 11px;
-  }
-}
-.lab-banner .sun {
-  grid-column: 1/-1;
-}
-.lab-banner h1 {
-  hyphens: auto;
-}
-@media (max-width: 600px) {
-  .lab-grid .tile:last-child:nth-child(odd) {
-    grid-column: 1/-1;
-  }
-  .lab-banner .sun {
-    width: 100%;
-  }
-}
-@media (max-width: 600px) {
-  .lab-banner h1 {
-    grid-column: 1/-1;
-  }
-  .lab-banner img {
-    grid-row: 1;
-    max-height: 76px;
-  }
-  .lab-banner .kicker {
     font-size: 13px;
+    padding: 5px 7px;
+  }
+  .lab main {
+    padding: 14px 12px;
+  }
+  .lab-banner button {
+    flex: auto;
   }
 }
