@@ -1,7 +1,7 @@
 import { button, el, group } from '../../../../core/learning/ui.mjs';
 import { session, select } from '../../../../core/learning/engine.mjs';
 import { stations, groups, rounds, extra, stops, secret } from './journey.mjs';
-import { play, illustration } from './boards.mjs';
+import { play, illustration, factReview, answerText } from './boards.mjs';
 import { silence, songs } from './anthems.mjs';
 import { scene } from './postcards.mjs';
 
@@ -124,7 +124,7 @@ export function tour(main, stats, start) {
   }
   function visit(key) {
     window.scrollTo(0, 0);
-    const [title, hint] = stations[key];
+    const [title] = stations[key];
     const list = extra.filter((q) => q.c === key);
     // Start each station with the interactive tasks, retain the knowledge cards below.
     const tasks = list.filter((q) => q.board).concat(list.filter((q) => !q.board));
@@ -137,23 +137,34 @@ export function tour(main, stats, start) {
       run,
       button('5 passende Aufgaben', () => start(session(select(tasks, 5, stats), false, 'auto')), 'gold'),
     );
-    main.replaceChildren(
-      back,
-      el('h1', title),
-      el(
-        'p',
-        key === 'detektiv'
-          ? 'Löse alle zwölf Aussagen. Jede richtige Spur bringt dir einen Buchstaben für das Lösungswort.'
-          : hint + '.',
-      ),
-      bar,
-      panel,
+    const code = el('div', undefined, 'trip-code');
+    const found = new Set();
+    function updateCode() {
+      code.textContent =
+        'Lösungswort · ' + list.map((q) => (found.has(q.id) ? q.board.letter : '_')).join(' ');
+    }
+    const points = button(
+      'Mit Punkten ↓',
+      () => {
+        run.focus({ preventScroll: true });
+        modes.scrollIntoView({ block: 'center' });
+      },
+      'secondary',
     );
+    const header = group('trip-head', group('row between', back, points), el('h1', title));
+    const modes = group('trip-modes', el('b', 'Mit Punkten üben'), bar);
+    main.replaceChildren(header, panel, modes);
     if (key === 'detektiv') {
-      const collected = list
-        .map((q) => (stats.seen[q.id] && !stats.wrong[q.id] ? q.board.letter : '_'))
-        .join(' ');
-      panel.before(el('p', 'Deine gesammelten Buchstaben · ' + collected, 'trip-code'));
+      updateCode();
+      code.setAttribute('role', 'status');
+      modes.append(
+        el('p', 'Gesammelte Buchstaben aus Runden mit Punkten'),
+        el(
+          'b',
+          list.map((q) => (stats.seen[q.id] && !stats.wrong[q.id] ? q.board.letter : '_')).join(' '),
+          'trip-code',
+        ),
+      );
     }
     if (key === 'berlin') {
       const strip = group('trip-route');
@@ -161,48 +172,77 @@ export function tour(main, stats, start) {
         const b = tile(i + 1 + ' · ' + name, 'Station besuchen', pic, () => {
           note.textContent = text;
           draw(i);
-          note.scrollIntoView({ block: 'center' });
+          panel.querySelector('h2').before(el('p', text, 'subtle'));
         });
         strip.append(b);
       }
       const note = el('p', 'Wähle ein Ziel für deinen Rundgang in Berlin.', 'subtle');
       note.setAttribute('role', 'status');
-      panel.before(strip, note);
+      const route = el('details');
+      route.append(el('summary', 'Fünf Ziele in Berlin erkunden'), strip, note);
+      panel.after(route);
     }
     if (key === 'musik') {
       const info = el('details');
       info.append(el('summary', 'Beide Strophen zum Mitsingen'));
       for (const s of Object.values(songs))
         info.append(el('h3', s.title), el('p', s.text), el('p', s.credit, 'small'));
-      panel.before(info);
+      panel.after(info);
     }
-    function draw(i) {
+    function draw(i, focus = true) {
       silence();
       const q = tasks[i];
       const prev = button('← Zurück', () => draw((i + tasks.length - 1) % tasks.length));
       const next = button('Weiter →', () => draw((i + 1) % tasks.length));
       const box = el('div', undefined, 'trip-play');
-      panel.replaceChildren(
-        group('row between', prev, el('b', i + 1 + ' / ' + tasks.length), next),
-        el('div', 'Frei spielen · ohne Punkte', 'eyebrow'),
-        el('h2', q.q),
-        box,
-      );
+      const heading = el('h2', q.q);
+      const position = el('b', i + 1 + ' von ' + tasks.length);
+      const navigation = group('row between trip-steps', prev, next);
+      const intro = group('row between', el('span', 'Frei üben · ohne Punkte', 'eyebrow'), position);
+      panel.replaceChildren(intro);
+      if (key === 'detektiv') panel.append(code, el('p', 'Löse beide Fragen für einen Buchstaben.'));
+      panel.append(heading, box, navigation);
+      function focusTask() {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        panel.scrollIntoView({ block: 'start' });
+      }
       play(
         box,
         session([q]).items[0],
         (value) => {
           silence();
-          const visual = illustration(q, true);
-          box.replaceChildren(el('b', value === q.a ? 'Richtig! ' + q.a : 'Lösung: ' + q.a), el('p', q.ex));
+          const correct = value === q.a;
+          const fact = q.board?.type === 'fact';
+          let message = correct ? 'Richtig!' : value ? 'Schau noch einmal genau hin.' : 'Lösung';
+          if (fact && correct) {
+            found.add(q.id);
+            updateCode();
+            message += ' Dein Buchstabe ist ' + q.board.letter + '.';
+            if (found.size === tasks.length) message += ' Du hast das Lösungswort geknackt!';
+          }
+          const feedback = group('feedback' + (value && !correct ? ' bad' : ''), el('strong', message));
+          if (fact) feedback.append(factReview(q, value));
+          else {
+            if (value && !correct) feedback.append(el('p', 'Deine Wahl: ' + answerText(q, value)));
+            feedback.append(el('p', 'Richtig ist: ' + answerText(q, q.a)));
+          }
+          feedback.append(el('p', q.ex));
+          box.replaceChildren(feedback);
+          const visual = !fact && illustration(q, true);
           if (visual) box.append(visual);
           box.append(button('Noch einmal', () => draw(i)));
-          next.focus({ preventScroll: true });
+          next.classList.add('primary');
+          feedback.tabIndex = -1;
+          feedback.focus({ preventScroll: true });
+          panel.scrollIntoView({ block: 'start' });
         },
         true,
       );
+      if (focus) focusTask();
     }
-    draw(0);
+    draw(0, false);
+    header.scrollIntoView({ block: 'start' });
   }
   top();
 }

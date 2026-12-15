@@ -89,13 +89,13 @@ export const pinSets = {
     ['B', 309, 40, 'Ostsee'],
     ['C', 201, 177, 'Norddeutsches Tiefland'],
     ['D', 180, 350, 'Mittelgebirge'],
-    ['E', 290, 536, 'Alpenvorland'],
-    ['F', 260, 604, 'Alpen'],
-    ['G', 383, 58, 'Rügen'],
+    ['E', 304, 528, 'Alpenvorland'],
+    ['F', 260, 580, 'Alpen'],
+    ['G', 420, 108, 'Rügen'],
   ],
   lake: [
-    ['A', 55, 457, 'Bodensee'],
-    ['B', 325, 410, 'Chiemsee'],
+    ['A', 48, 390, 'Bodensee'],
+    ['B', 413, 402, 'Chiemsee'],
     ['C', 256, 462, 'Alpen'],
     ['D', 265, 371, 'München'],
     ['E', 218, 188, 'Nürnberg'],
@@ -153,15 +153,16 @@ pairRound(
   'bayern',
   'bezirke',
   districts,
-  (k) => 'Wo sitzt die Regierung im Bezirk ' + k + '?',
+  (k) => 'Welche Stadt ist der Regierungssitz im Regierungsbezirk ' + k + '?',
   (k, a) => k + ' hat seinen Regierungssitz in ' + a + '.',
 );
+const stateOf = (name) => (name === 'Saarland' ? 'des Saarlandes' : 'von ' + name);
 pairRound(
   'suche',
   'laender',
   states,
-  (k) => 'Wie heißt die Landeshauptstadt von ' + k + '?',
-  (k, a) => a + ' ist die Hauptstadt von ' + k + '.',
+  (k) => 'Wie heißt die Landeshauptstadt ' + stateOf(k) + '?',
+  (k, a) => a + ' ist die Hauptstadt ' + stateOf(k) + '.',
 );
 pairRound(
   'europa',
@@ -170,7 +171,9 @@ pairRound(
   (k) =>
     k === 'Schweiz'
       ? 'Wie heißt die Bundesstadt der Schweiz?'
-      : 'Welche Hauptstadt gehört zu diesem Land? ' + k,
+      : k === 'Niederlande'
+        ? 'Wie heißt die Hauptstadt der Niederlande?'
+        : 'Wie heißt die Hauptstadt von ' + k + '?',
   (k, a) =>
     k +
     ' – ' +
@@ -188,7 +191,7 @@ for (const [country, capital] of neighbours) {
     'europa',
     pin,
     'eu',
-    'In welchem Nachbarland liegt die Stadt ' + capital + '?',
+    'In welchem Nachbarland Deutschlands liegt die Stadt ' + capital + '?',
     country,
     country + ' – ' + capital + '.',
     3,
@@ -208,7 +211,7 @@ for (const [i, [id, name, land, sight]] of factsBY.entries()) {
     'bayern',
     id,
     'by',
-    sight + ' – in welchem Bezirk bist du?',
+    sight + ' – in welchem Regierungsbezirk bist du?',
     name,
     name + ' · ' + land + '. Ausflugsziel: ' + sight + '.',
     3,
@@ -239,50 +242,74 @@ rows(
   'natur',
   `
 rhein|2|Welcher Fluss hat den längsten Abschnitt in Deutschland?|Rhein|Main|Donau|Der Rhein fließt durch den Westen. Über alle Länder hinweg ist die Donau länger.
-see|3|Welcher See liegt vollständig in Deutschland und ist unter diesen Seen der größte?|Müritz|Chiemsee|Brombachsee|Die Müritz liegt in Mecklenburg-Vorpommern. Der größere Bodensee gehört nicht allein zu Deutschland.
+see|3|Welcher ist der größte See, der ganz in Deutschland liegt?|Müritz|Chiemsee|Brombachsee|Die Müritz liegt in Mecklenburg-Vorpommern. Der größere Bodensee gehört nicht allein zu Deutschland.
 insel|1|Welche Insel gehört zur Nordsee?|Sylt|Rügen|Usedom|Sylt, Föhr und Amrum liegen in der Nordsee.
 spree|2|Auf welchen beiden Flüssen kannst du in Berlin Boot fahren?|Spree und Havel|Rhein und Main|Lech und Isar|Die Spree mündet in Berlin in die Havel.
 franken|2|Welcher Fluss fließt durch Nürnberg?|Pegnitz|Isar|Weser|In Fürth bilden Pegnitz und Rednitz die Regnitz.
 muenchen|2|Durch welche Stadt fließt die Isar?|München|Würzburg|Passau|Die Isar kommt aus den Alpen und fließt zur Donau.
 ruhr|2|Wo liegen die vielen Industriestädte des Ruhrgebiets?|Nordrhein-Westfalen|Sachsen|Bayern|Essen und Dortmund gehören zum Ruhrgebiet. Die Ruhr mündet in den Rhein.`,
 );
+const landscapeNotes = {
+  Nordsee: 'Die Nordsee liegt westlich von Dänemark. An ihrer Küste findest du das Wattenmeer.',
+  Ostsee: 'Die Ostsee liegt östlich von Dänemark. Auch die Insel Rügen liegt hier.',
+  'Norddeutsches Tiefland':
+    'Norddeutsches Tiefland heißt die flache Landschaft im Norden. Weiter südlich beginnen die Mittelgebirge.',
+  Mittelgebirge: 'Harz und Rhön sind Mittelgebirge. Ihre Berge sind niedriger als die Alpengipfel.',
+  Alpenvorland:
+    'Im Alpenvorland zwischen Donau und Alpen liegen Hügel und viele Seen. Einer davon ist der Chiemsee.',
+  Alpen: 'Die Alpen liegen ganz im Süden. Hier ragt die Zugspitze 2 962 Meter hoch auf.',
+  Rügen: 'Rügen gehört zu Mecklenburg-Vorpommern. Die Insel ist bekannt für ihre weißen Kreidefelsen.',
+  Bodensee:
+    'Am Bodensee treffen Deutschland, Österreich und die Schweiz zusammen. Lindau liegt am bayerischen Ufer.',
+  Chiemsee: 'Der Chiemsee liegt südöstlich von München. Er ist der größte See, der ganz in Bayern liegt.',
+  München: 'München liegt an der Isar in Oberbayern. Hier sitzt die bayerische Staatsregierung.',
+  Nürnberg: 'Die Kaiserburg liegt über der Altstadt von Nürnberg in Mittelfranken.',
+  Regensburg: 'Regensburg liegt an der Donau. Dort überspannt die Steinerne Brücke den Fluss.',
+  Würzburg: 'Würzburg liegt in Unterfranken. Der Main fließt mitten durch die Stadt.',
+  Main: 'Der Main fließt durch Würzburg und Frankfurt. Bei Mainz mündet er in den Rhein.',
+  Donau:
+    'Die Donau fließt von Regensburg nach Passau weiter nach Österreich und schließlich ins Schwarze Meer.',
+  Isar: 'Die Isar fließt aus den Alpen durch München und mündet bei Deggendorf in die Donau.',
+  Inn: 'Der Inn fließt durch Tirol. In Passau treffen Inn, Donau und Ilz zusammen.',
+  Lech: 'Der Lech kommt aus den Alpen. Nördlich von Augsburg mündet er in die Donau.',
+  Rhein: 'Der Rhein fließt im Westen durch Köln und weiter in die Niederlande.',
+  Elbe: 'Die Elbe fließt durch Dresden und Hamburg. Sie mündet in die Nordsee.',
+};
 for (const [area, hints] of Object.entries({
   sea: [
-    'Meer westlich von Dänemark',
-    'Meer vor Mecklenburg-Vorpommern',
-    'Flaches Land hinter der Küste',
-    'Hierzu zählen Harz und Rhön',
-    'Hügel und Seen vor dem Hochgebirge',
-    'Hochgebirge im Süden',
-    'Große deutsche Insel in der Ostsee',
+    'das Meer westlich von Dänemark (DK)',
+    'das Meer an der Küste von Mecklenburg-Vorpommern',
+    'das flache Land hinter der Küste',
+    'die Landschaft, zu der Harz und Rhön gehören',
+    'das hügelige Land nördlich der Alpen',
+    'das Hochgebirge im Süden Deutschlands',
+    'die größte deutsche Insel in der Ostsee',
   ],
   lake: [
-    'See am Dreiländereck',
-    'Bayerisches Meer',
-    'Hochgebirge an der Südgrenze',
-    'Bayerische Landeshauptstadt',
-    'Stadt der Kaiserburg',
-    'Regierungssitz der Oberpfalz',
-    'Stadt der Residenz am Main',
+    'den See zwischen Deutschland, Österreich und der Schweiz',
+    'den See mit dem Spitznamen „Bayerisches Meer“',
+    'das Hochgebirge im Süden Bayerns',
+    'die bayerische Landeshauptstadt',
+    'die Stadt mit der Kaiserburg',
+    'den Regierungssitz der Oberpfalz',
+    'die Stadt mit der berühmten Residenz am Main',
   ],
   water: [
-    'Fluss bei Würzburg',
-    'Fluss bei Regensburg',
-    'Fluss in München',
-    'Fluss aus Tirol, der bei Passau in die Donau mündet',
-    'Fluss in Augsburg',
+    'den Fluss durch Würzburg',
+    'den Fluss, der Regensburg mit Passau verbindet',
+    'den Fluss durch München',
+    'den Fluss aus Tirol, der bei Passau in die Donau mündet',
+    'den Fluss, der durch Augsburg fließt und in die Donau mündet',
   ],
-  stream: ['Fluss bei Köln', 'Fluss bei Hamburg', 'Fluss bei Frankfurt in Hessen', 'Fluss bei Passau'],
+  stream: [
+    'den Fluss durch Köln',
+    'den Fluss durch Hamburg',
+    'den Fluss durch Frankfurt in Hessen',
+    'den Fluss, in den bei Passau der Inn mündet',
+  ],
 })) {
   pinSets[area].forEach(([letter, , , name], i) =>
-    locate(
-      'natur',
-      area + letter,
-      area,
-      'Finde auf der Karte: ' + hints[i] + '.',
-      name,
-      name + ' · ' + hints[i] + '.',
-    ),
+    locate('natur', area + letter, area, 'Finde ' + hints[i] + '.', name, landscapeNotes[name]),
   );
 }
 
@@ -463,7 +490,7 @@ for (const [i, [symbol, area]] of [
     'Wofür steht dieses Zeichen im großen bayerischen Wappen?',
     area,
     other(['Oberpfalz', 'Franken', 'Ober- und Niederbayern', 'Schwaben', 'Ganz Bayern'], area, i),
-    symbol + ' steht für ' + area + '.',
+    symbol + ' – das Zeichen steht für ' + area + '.',
     { type: 'symbol', i, alt: symbol },
   );
 }
@@ -478,12 +505,12 @@ const gaps = [
   ['by', '… Erde, Vaterland!', 'Deutsche', 'Weite', 'Bunte'],
   ['by', 'Über deinen weiten …', 'Gauen', 'Wegen', 'Wiesen'],
   ['by', 'Er behüte deine …', 'Fluren', 'Uhren', 'Blumen'],
-  ['by', '… und erhalte dir die Farben seines Himmels, weiß und …', 'blau', 'grün', 'rot'],
+  ['by', 'Und erhalte dir die Farben seines Himmels, weiß und …', 'blau', 'grün', 'rot'],
   ['de', 'Einigkeit und Recht und …', 'Freiheit', 'Freizeit', 'Frieden'],
   ['de', 'Für das deutsche …', 'Vaterland', 'Himmelszelt', 'Bundesland'],
   ['de', 'Danach lasst uns alle …', 'streben', 'suchen', 'singen'],
   ['de', 'Brüderlich mit Herz und …', 'Hand', 'Mut', 'Geist'],
-  ['de', '… sind des Glückes …', 'Unterpfand', 'Weg', 'Mitte'],
+  ['de', 'Einigkeit und Recht und Freiheit sind des Glückes …', 'Unterpfand', 'Weg', 'Mitte'],
   ['de', 'Blüh im … dieses Glückes', 'Glanze', 'Lichte', 'Zauber'],
 ];
 for (const [i, [song, line, a, b, d]] of gaps.entries()) {
@@ -491,7 +518,7 @@ for (const [i, [song, line, a, b, d]] of gaps.entries()) {
     'musik',
     song + i,
     1,
-    line,
+    'Welches Wort fehlt? „' + line + '“',
     a,
     [b, d],
     line.slice(0, line.lastIndexOf('…')) + a + line.slice(line.lastIndexOf('…') + 1),
@@ -513,19 +540,19 @@ anlass|1|Wann wird eine Hymne oft gespielt?|Beim Staatsbesuch|Beim Zähneputzen|
 const histories = [
   [
     'de',
-    'Beginne mit dem frühesten Ereignis in Deutschland.',
+    'Ordne die Ereignisse in Deutschland. Beginne mit dem frühesten.',
     ['Gründung der Bundesrepublik', 'Bau der Berliner Mauer', 'Öffnung der Mauer', 'Wiedervereinigung'],
     '1949, 1961, 1989 und 1990 gehören zu diesen Ereignissen.',
   ],
   [
     'by',
-    'Was geschah in Bayern zuerst?',
+    'Ordne die Ereignisse in Bayern. Was geschah zuerst?',
     ['Lied „Für Bayern“ entsteht', 'Ende des Königreichs', 'Heutiges großes Wappen wird eingeführt'],
     '1860 entstand das Lied, 1918 endete die Monarchie, 1950 kam das Wappen.',
   ],
   [
     'berlin',
-    'Ordne die Ereignisse aus Berlin.',
+    'Ordne die Ereignisse in Berlin. Beginne mit dem frühesten.',
     [
       'Berlin wird in vier Sektoren geteilt',
       'Bau der Berliner Mauer',
@@ -536,7 +563,7 @@ const histories = [
   ],
   [
     'lied',
-    'Ordne die Entstehung der Lieder.',
+    'Was kam zuerst? Ordne die Schritte vom ältesten zum jüngsten.',
     ['Haydn schreibt die Melodie', 'Hoffmann schreibt den Text', 'Öchsner und Kunz schaffen das Bayernlied'],
     '1797 – 1841 – 1860. Text und Melodie der deutschen Hymne entstanden zu unterschiedlichen Zeiten.',
   ],
@@ -559,15 +586,15 @@ brd|2|Wofür steht BRD?|Bundesrepublik Deutschland|Bundesrat Deutschland|Bayeris
 // Both judgements need a supporting fact. The second choice never depends on the first.
 const evidence = [
   ['Welches Bundesland hat die größte Fläche?', 'Bayern', 'Bremen'],
-  ['Welches Land grenzt im Norden an Deutschland?', 'Dänemark', 'Italien'],
-  ['Welches Gewässer ist ein See?', 'Bodensee', 'Ostsee'],
-  ['Welcher Fluss hat hier den längsten Abschnitt?', 'Rhein', 'Weser'],
+  ['In welchem Teil Europas liegt Deutschland?', 'In der Mitte', 'Ganz im Süden'],
+  ['Welches dieser Gewässer ist ein See?', 'Bodensee', 'Ostsee'],
+  ['Welcher Fluss hat den längsten Abschnitt in Deutschland?', 'Rhein', 'Weser'],
   ['Wer entwickelte die ersten Fruchtgummibären?', 'Hans Riegel', 'Joseph Haydn'],
   ['Woraus kann man Brot backen?', 'Aus Roggen und Weizen', 'Nur aus Mais'],
-  ['Was hörst du zur vollen Stunde?', 'Einen Vogelruf', 'Einen Löwen'],
-  ['Was eignet sich noch für diese Figuren?', 'Kunststoff', 'Zuckerwatte'],
-  ['Was liegt zwischen beiden Ländern?', 'Ostsee', 'Alpen'],
-  ['Welche Fläche ist kleiner als die von Deutschland?', 'Bayerns Fläche', 'Europas Fläche'],
+  ['Was hörst du bei einer Kuckucksuhr zur vollen Stunde?', 'Einen Vogelruf', 'Ein Hundegebell'],
+  ['Woraus bestehen wetterfeste Gartenzwerge noch?', 'Kunststoff', 'Papier'],
+  ['Was liegt zwischen Deutschland und Schweden?', 'Ostsee', 'Alpen'],
+  ['Wie oft passt Bayern ungefähr in diese Fläche?', 'Fünfmal', 'Zweimal'],
   ['Welche Einwohnerzahl passt zu Bayern?', 'Etwa 13 Millionen', 'Etwa 90 Millionen'],
   ['Wer wählt den Ministerpräsidenten?', 'Bayerischer Landtag', 'Bundesrat'],
 ];
@@ -596,7 +623,7 @@ const claims = [
   [
     false,
     'In Deutschland backt man nur eine einzige Brotsorte.',
-    'Aus verschiedenen Getreiden entstehen viele Brotsorten.',
+    'Aus Roggen und Weizen entstehen zum Beispiel Roggenbrot, Weizenbrot und Mischbrot.',
   ],
   [
     true,
@@ -609,11 +636,15 @@ const claims = [
     'Schweden und Deutschland haben eine gemeinsame Landgrenze.',
     'Dänemark ist der nördliche Landnachbar. Zwischen Schweden und Deutschland liegt die Ostsee.',
   ],
-  [true, 'Deutschland hat rund 358 000 Quadratkilometer Fläche.', 'Die Fläche beträgt etwa 357 600 km².'],
+  [
+    true,
+    'Deutschland hat rund 358 000 Quadratkilometer Fläche.',
+    'Deutschland hat etwa 357 600 km² Fläche. Bayern hat rund 70 550 km². Fünfmal so viel ist fast die Fläche Deutschlands.',
+  ],
   [
     true,
     'Mitte 2026 lebten rund 83 Millionen Menschen in Deutschland.',
-    'Zum 30. Juni 2026 waren es laut Statistischem Bundesamt rund 83,3 Millionen.',
+    'In Deutschland lebten rund 83 Millionen Menschen, davon etwa 13 Millionen in Bayern.',
   ],
   [
     false,
@@ -643,14 +674,14 @@ for (const [i, [state, name]] of states.entries()) {
     'suche',
     'gitter-' + groups.laender[i].id.split('-').at(-1),
     i < 6 ? 1 : 2,
-    'Finde die Hauptstadt von ' + state + ' im Gitter.',
+    'Finde die Hauptstadt ' + stateOf(state) + ' im Gitter.',
     name,
     other(
       states.map((s) => s[1]),
       name,
       i,
     ),
-    name + ' ist die Hauptstadt von ' + state + '.',
+    name + ' ist die Hauptstadt ' + stateOf(state) + '.',
     { type: 'grid', seed: i + 1 },
   );
 }
