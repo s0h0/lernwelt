@@ -823,3 +823,48 @@ footer {
 body:has(#audio[hidden]):has(#sound[aria-pressed='true']) .fallback {
   display: none;
 }
+.orientation {
+  display: block;
+  width: 100%;
+}
+.darkCorner .board {
+  transform: rotate(90deg);
+}
+.counter,
+.twin {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 10px auto;
+}
+.counter button {
+  font-size: 1.75rem;
+  background: #ffe5a0;
+  width: 58px;
+}
+.counter > div {
+  display: grid;
+  place-items: center;
+  min-height: 100px;
+  min-width: 100px;
+}
+.twin .tile {
+  width: 105px;
+  background: #ffe6be;
+}
+.board[style*='--n:3'] {
+  max-width: 306px;
+}
+.board button[aria-pressed='true']:after {
+  content: '✓';
+  font-size: 0.9rem;
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 20px;
+  background: #075956;
+  color: white;
+  line-height: 1.25;
+  width: 1.25em;
+}

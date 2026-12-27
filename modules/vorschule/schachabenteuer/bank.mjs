@@ -1,3 +1,4 @@
+import { variety } from './variety.mjs';
 import { pieces, types, type, white, label, value, initial, range, moves, step } from './rules.mjs';
 export const id = 'vorschule.schachabenteuer';
 export const worlds = [
@@ -37,6 +38,7 @@ function lesson(world, key, title, p, make) {
       tag: 'Zusatzwissen',
       ...make(i),
     };
+    Object.assign(q, variety(q, i));
     bank.set(q.id, q);
     return q;
   });
@@ -458,11 +460,11 @@ lesson(5, 'finale', 'Die letzte Truhe', 'Q', (i) =>
   hunt(['Q', 'N', 'B', 'R', 'N', 'K', 'B', 'Q'][i], (i + 4) % 8, true),
 );
 export const intro = [
-  find('R', 0),
+  lessons[0].tasks[0],
   pair('R', 1),
   both('R', 2),
-  find('R', 4, 'shadow'),
-  ...[0, 1, 2, 3].map((i) => compare('R', i)),
-  ...[0, 1, 2, 3].map((i) => targets(empty('R', i), i)),
+  { ...find('R', 4, 'shadow'), search: true, prompt: 'Wo ist der Schatten des Turms auf dem Brett?' },
+  ...lessons.find((l) => l.key === 'wahl.R').tasks.slice(0, 4),
+  ...lessons.find((l) => l.key === 'ziel.R').tasks.slice(0, 4),
   route({ n: 5, from: 10, cells: { 10: 'R' } }, [14, 4], 'Hole den Schlüssel und dann die Truhe.'),
 ];

@@ -73,6 +73,7 @@ async function validation(page, audit) {
   const kinds = await page.evaluate(async () => {
     const { bank, intro } = await import('./bank.mjs');
     const { activity } = await import('./games.mjs');
+    const { describe } = await import('./rules.mjs');
     const stage = document.querySelector('.stage');
     const rendered = new Set();
     for (const q of [...bank.values(), ...intro]) {
@@ -82,9 +83,44 @@ async function validation(page, audit) {
         if (!b) throw Error('Missing button ' + q.id + ' ' + k);
         b.click();
       };
+      if (q.kind === 'target' && stage.querySelectorAll('.prize,.badge').length !== q.markers.length)
+        throw Error('Missing keys ' + q.id);
+      if (
+        q.kind === 'target' &&
+        new Set([...stage.querySelectorAll('.prize,.badge')].map((e) => e.innerHTML)).size !== 1
+      )
+        throw Error('Inconsistent keys ' + q.id);
       game.hint();
       game.reset();
-      if (q.kind === 'setup') {
+      if (q.search) {
+        for (const p of q.answer) {
+          const square = [...stage.querySelectorAll('.board button')].find((btn) =>
+            btn.getAttribute('aria-label').includes(describe(p)),
+          );
+          if (!square) throw Error('Missing piece ' + q.id);
+          square.click();
+        }
+      } else if (q.repair) {
+        for (const code of q.answer) click(parseInt(code));
+      } else if (q.counter) {
+        for (let j = 0; j < q.answer[0]; j++) click('plus');
+      } else if (q.copy) {
+        const btn = stage.querySelector('.board .' + q.answer[0] + ':not(.mask)');
+        btn.click();
+      } else if (q.pickBoard) {
+        click('light');
+      } else if (q.twins) {
+        click('pair');
+        if (game.check()) throw Error('Incomplete pair ' + q.id);
+        click(q.options.indexOf(q.answer[0]));
+      } else if (q.trace) {
+        let from = q.from;
+        for (const x of q.answer) {
+          click(from);
+          click(x);
+          if (q.kind === 'route') from = x;
+        }
+      } else if (q.kind === 'setup') {
         for (const code of q.answer) {
           click(code.slice(-1));
           click(parseInt(code));
@@ -93,7 +129,7 @@ async function validation(page, audit) {
         // Turn over pairs in order, then use the observed names to match them.
         const pairs = new Map();
         for (let i = 0; i < q.options.length; i++) {
-          click(i);
+          if (!q.faceUp) click(i);
           const name = stage
             .querySelector('[data-k="' + i + '"]')
             .getAttribute('aria-label')
@@ -109,11 +145,25 @@ async function validation(page, audit) {
       } else if (q.kind === 'rotate') {
         if (q.rotation % 2) click('turn');
       } else if (q.kind === 'paint') click(q.answer[0] === 'dark' ? 1 : 0);
-      else for (const a of q.answer) click(q.options ? q.options.indexOf(a) : a);
-      if (!game.check()) throw Error('Could not solve ' + q.id);
+      else
+        for (const a of q.preset ? q.answer.slice(1) : q.answer) click(q.options ? q.options.indexOf(a) : a);
+      if (!game.ready() || !game.check()) throw Error('Could not solve ' + q.id);
       if (document.documentElement.scrollWidth > innerWidth) throw Error('Overflow ' + q.id);
       game.reveal();
-      rendered.add(q.kind);
+      const variant = [
+        'pieceBoards',
+        'preset',
+        'search',
+        'repair',
+        'counter',
+        'copy',
+        'pickBoard',
+        'twins',
+        'trace',
+        'faceUp',
+        'detail',
+      ].find((k) => q[k]);
+      rendered.add(variant || q.kind);
     }
     return [...rendered];
   });
@@ -123,7 +173,9 @@ async function validation(page, audit) {
       const { activity } = await import('./games.mjs');
       activity(
         document.querySelector('.stage'),
-        [...bank.values()].find((q) => q.kind === kind),
+        [...bank.values()].find(
+          (q) => q.kind === kind || q[kind] === true || (kind === 'detail' && q.detail),
+        ),
         () => {},
       );
     }, kind);

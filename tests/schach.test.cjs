@@ -122,3 +122,68 @@ test('Schach: blockers, corners, pawn start squares and material', async () => {
   }
   assert.deepEqual([...'PNBRQK'].map(value), [1, 3, 3, 5, 9, null]);
 });
+
+test('Schach: varied first, repeat, adaptive and free rounds, including cards due for review', async () => {
+  const { lessons, intro } = await models;
+  const { round, mixed } = await import(folder + 'variety.mjs');
+  const clips = (await import(folder + 'stimme.mjs')).default;
+  assert.equal(new Set(intro.map((q) => q.prompt)).size, 13);
+  const reviews = mixed(lessons[0].tasks.slice().sort((a, b) => a.slot - b.slot));
+  assert.equal(reviews[0], lessons[0].tasks[0]);
+  assert.equal(new Set(reviews.map((q) => q.slot)).size, 4);
+  assert.deepEqual(mixed([reviews[1]]), [reviews[1]]);
+  for (const l of lessons) {
+    const initial = round(l.tasks, { seen: {} }, null);
+    assert.deepEqual(initial, l.tasks.slice(0, 4));
+    if (l.key.startsWith('bild.')) {
+      const [icon, board, detail, pair] = initial;
+      assert.equal(icon.style, 'friend');
+      assert.ok(board.search && detail.detail && pair.twins);
+      assert.equal(new Set(initial.map((q) => q.style)).size, 4);
+      assert.ok(initial.every((q) => q.answer[0].toUpperCase() === l.p));
+    }
+    for (const level of [1, 2, 3]) {
+      const stats = {
+        seen: Object.fromEntries(initial.map((q) => [q.id, 1])),
+        learning: { skills: { [l.key]: { level } } },
+      };
+      for (const due of [null, ...l.tasks]) {
+        const row = round(l.tasks, stats, due);
+        if (due) assert.equal(row[0], due);
+        else assert.ok(row.every((q) => q.level > 1));
+        assert.equal(new Set(row.map((q) => q.slot)).size, 4);
+      }
+    }
+    // Test all sixteen mixed combinations, independent of shuffling or past progress.
+    for (let mask = 0; mask < 16; mask++) {
+      const row = initial.map((q, i) => (mask & (1 << i) ? l.tasks[i + 4] : q));
+      assert.equal(new Set(row.map((q) => clips[q.prompt][0])).size, 4, l.key);
+      assert.ok(
+        new Set(
+          row.map((q) =>
+            [
+              q.kind,
+              !!q.search,
+              !!q.copy,
+              !!q.pickBoard,
+              !!q.faceUp,
+              !!q.trace,
+              !!q.repair,
+              !!q.counter,
+              !!q.preset,
+              !!q.pieceBoards,
+              !!q.twins,
+            ].join(':'),
+          ),
+        ).size > 1,
+        l.key,
+      );
+    }
+    const free = round(l.tasks, { seen: {} }, null, true);
+    assert.equal(new Set(free.map((q) => q.prompt)).size, 4);
+    assert.deepEqual(
+      free.map((q) => q.slot),
+      [0, 1, 2, 3],
+    );
+  }
+});

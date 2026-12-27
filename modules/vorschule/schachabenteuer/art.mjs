@@ -15,13 +15,51 @@ const heads = {
   K: '<path d="M50 4V26M40 11H60" stroke-width="8"/><path d="M29 47Q0 14 42 24L50 31 58 24Q100 14 71 47Z"/>',
   P: '<circle cx="50" cy="30" r="21"/>',
 };
+// Alternate silhouettes retain the identifying details even on a small square.
+const carvings = {
+  R: 'M22 11H34V22H43V11H57V22H66V11H78V37L66 44Q61 63 77 76H23Q39 63 34 44L22 37Z',
+  K: 'M44 3H56V12H66V22H56V29Q81 18 78 35L65 49Q57 64 76 77H24Q43 64 35 49L22 35Q19 18 44 29V22H34V12H44Z',
+  Q: 'M18 17L34 31 39 15 50 26 61 15 66 31 82 17 67 47Q57 66 75 77H25Q43 66 33 47Z',
+  P: 'M40 43A17 17 0 1 1 60 43Q57 61 71 77H29Q43 61 40 43Z',
+  B: 'M50 6Q60 14 63 20L47 36 52 41 68 27Q79 39 61 50Q56 66 76 77H24Q44 66 39 50Q12 35 50 6Z',
+  N: 'M24 77Q53 59 51 39L26 54 14 43 29 21 32 7 46 14Q80 13 77 77Z',
+};
+const signs = {
+  R: 'M14 12H30V24H42V12H58V24H70V12H86V38L71 50V72H29V50L14 38Z',
+  K: 'M43 4H57V15H69V27H57V37H79L65 72H35L21 37H43V27H31V15H43Z',
+  Q: 'M10 19L35 40 50 9 65 40 90 19 70 72H30Z',
+  B: 'M51 5L65 22 46 40 53 47 71 29 82 45 63 72H37L18 45Z',
+  N: 'M20 72L55 38 24 48 13 37 37 14V5L62 17 81 44V72Z',
+  P: 'M50 19A19 19 0 1 0 50 57A19 19 0 1 0 50 19M39 52H61L73 72H27Z',
+};
+function alternate(p, style) {
+  const t = type(p),
+    wood = style === 'wood',
+    light = white(p);
+  const ink = wood ? '#522b28' : '#14294a';
+  const fill = wood ? (light ? '#f8cb86' : '#995337') : light ? '#fffef3' : '#243956';
+  const accent = wood ? (light ? '#b46c35' : '#67341d') : light ? '#355576' : '#c3eff4';
+  return `<svg class="piece ${style}" viewBox="0 0 100 100" aria-hidden="true" fill="${fill}" stroke="${ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <path d="${(wood ? carvings : signs)[t]}"/>
+ ${t === 'N' ? '<circle cx="39" cy="27" r="3" fill="' + accent + '" stroke="none"/>' : ''}
+ ${
+   wood
+     ? `<path d="M37 68Q47 64 63 67M41 61Q48 58 59 60" fill="none" stroke="${accent}" stroke-width="2"/>
+ <path d="M31 77Q44 59 42 51" stroke="#ffe8b5" opacity=".65" fill="none"/>
+ <rect x="22" y="72" width="56" height="9" rx="4"/>
+ <path d="M20 83Q50 77 80 83L85 91Q52 99 15 91Z"/>
+ <path d="M23 87Q42 84 59 86" stroke="#ffe3ad" fill="none" stroke-width="3"/>`
+     : `<path d="M20 73H80L87 88H13Z"/><path d="M30 81H70" stroke="${accent}"/>`
+ }
+ </svg>`;
+}
 export function piece(p, style = '') {
+  if (style === 'wood' || style === 'sign') return alternate(p, style);
   const t = type(p),
     light = white(p),
-    wood = style === 'wood',
     shade = style === 'shadow';
-  const fill = shade ? '#233553' : wood ? (light ? '#f9c97e' : '#95532f') : light ? '#fff9e6' : '#33436a';
-  const ink = wood ? '#522b28' : '#172949';
+  const fill = shade ? '#233553' : light ? '#fff9e6' : '#33436a';
+  const ink = '#172949';
   return `<svg class="piece ${style}" aria-hidden="true" viewBox="0 -3 100 105" style="color:${ink}" stroke="currentColor" stroke-width="4" fill="${fill}" stroke-linejoin="round" stroke-linecap="round">
  <ellipse cx="50" cy="92" rx="42" ry="7" stroke="none" fill="#20354b" opacity=".17"/>
  <g transform="${t === 'P' ? 'translate(6 13)scale(.88)' : ''}">
