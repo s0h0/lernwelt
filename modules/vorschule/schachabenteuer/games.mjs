@@ -1,0 +1,452 @@
+import { piece, treasure } from './art.mjs';
+import { range, describe, type, value, valid, step, moves, initial } from './rules.mjs';
+import { shuffle } from '../../../core/learning/engine.mjs';
+import { phrases } from './audio.mjs';
+const gems = (n) =>
+  `<span class="gems" aria-hidden="true">${range(n)
+    .map(() => '<i></i>')
+    .join('')}</span>`;
+const control = (key, label, html, active = false, cls = '') =>
+  `<button data-k="${key}" aria-label="${label}" aria-pressed="${active}" class="${cls}">${html}</button>`;
+const tile = (p, i, active = false, style = '') => control(i, describe(p), piece(p, style), active, 'tile');
+const coord = (x, n) => 'Reihe ' + (Math.floor(x / n) + 1) + ', Feld ' + ((x % n) + 1);
+const shade = (x, n) => (((x % n) + Math.floor(x / n)) % 2 ? 'dark' : 'light');
+function board(
+  b,
+  { mini = false, selected = [], markers = [], to, danger = [], active, slots = [], mask } = {},
+) {
+  const { n, from, cells } = b;
+  return `<div class="board ${mini ? 'mini' : ''}" style="--n:${n}">${range(n * n)
+    .map((x) => {
+      const p = cells[x],
+        mark = markers.includes(x),
+        isTo = to === x,
+        stop = danger.includes(x),
+        slot = slots.includes(x);
+      const gold = isTo ? (b.kind === 'route' && x !== b.answer.at(-1) ? '🔑' : '🎁') : mark ? '🔑' : '';
+      const face =
+        x === mask
+          ? '?'
+          : (p ? piece(p) : '') +
+            (gold
+              ? `<span class="${p ? 'badge' : 'prize'}">${treasure(gold === '🔑')}</span>`
+              : stop
+                ? '✕'
+                : '');
+      const cls = [
+        shade(x, n),
+        stop ? 'unsafe' : '',
+        slot ? 'slot' : '',
+        x === mask ? 'mask' : '',
+        from === x ? 'source' : '',
+      ].join(' ');
+      if (mini) return `<span class="${cls}">${face}</span>`;
+      const label = [
+        coord(x, n),
+        p ? describe(p) : 'leer',
+        gold === '🎁' ? 'Truhe' : gold ? 'Schlüssel' : stop ? 'Gefahr' : slot ? 'Startplatz' : '',
+      ].join(' ');
+      return control(x, label, face, selected.includes(x) || active === x, cls);
+    })
+    .join('')}</div>`;
+}
+export function activity(stage, q, notice) {
+  let b, chosen, active, placed, rotation, open, deck, back, locked, wrong, tip;
+  function reset() {
+    b = q;
+    chosen = [];
+    active = null;
+    placed = {};
+    rotation = q.rotation;
+    open = [];
+    deck = q.kind === 'memory' ? shuffle(q.options) : [];
+    back = false;
+    cursor = null;
+    locked = false;
+    wrong = false;
+    tip = false;
+    draw();
+  }
+  function answer() {
+    if (q.kind === 'setup') return Object.entries(placed).map(([x, p]) => x + p);
+    if (q.kind === 'rotate') return [rotation % 2 ? 'dark' : 'light'];
+    return chosen;
+  }
+  function draw() {
+    const focus = stage.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    let html = '';
+    switch (q.kind) {
+      case 'choice':
+      case 'sort':
+      case 'shop': {
+        if (q.puzzle)
+          html += `<div role="img" aria-label="Start: ${coord(q.puzzle.start, q.puzzle.n)}. Truhe: ${coord(q.puzzle.target, q.puzzle.n)}">${board(q.puzzle, { mini: true, mask: q.puzzle.start, to: q.puzzle.target })}</div>`;
+        if (q.sample || q.detail)
+          html += `<div role="img" aria-label="${describe(q.sample || q.detail)}" class="sample ${q.detail ? 'zoom' : ''}">${piece(q.sample || q.detail)}</div>`;
+        if (!q.sample && q.example) html += `<div class="sample fallback">${piece(q.example)}</div>`;
+        if (q.kind === 'shop') {
+          const sum = chosen.reduce((a, p) => a + value(p), 0);
+          html += `<div class="scale"><div style="transform:translateY(${Math.sign(sum - q.amount) * 7}px)">${chosen.map((p) => piece(p)).join('') || '＋'}<br>${sum} 💎</div>⚖️<div>${gems(q.amount)}<br>${q.amount} 💎</div></div>`;
+        }
+        if (q.kind === 'sort')
+          html += `<div class="ordered">${range(4)
+            .map((i) => (chosen[i] ? piece(chosen[i]) : '○'))
+            .join(' → ')}</div>`;
+        if (q.scale)
+          html += `<div class="scale">⚖️ ${chosen.map((p) => piece(p) + gems(value(p))).join(' · ')}</div>`;
+        html +=
+          '<div class="options">' +
+          q.options
+            .map((p, i) => {
+              if (typeof p === 'number')
+                return control(
+                  i,
+                  p + ' Edelsteine',
+                  gems(p) + '<b>' + p + '</b>',
+                  chosen.includes(p),
+                  'tile',
+                );
+              if (q.kind === 'shop' || (back && q.scale))
+                return control(
+                  i,
+                  describe(p) + ', ' + value(p),
+                  piece(p) + '<b>' + value(p) + '</b>',
+                  back && q.scale && chosen.includes(p),
+                  'tile price',
+                );
+              return tile(p, i, chosen.includes(p), q.style);
+            })
+            .join('') +
+          '</div>';
+        break;
+      }
+      case 'memory':
+        html =
+          '<div class="options">' +
+          deck
+            .map((p, i) =>
+              open.includes(i) || chosen.includes(type(p))
+                ? tile(p, i, chosen.includes(type(p)))
+                : control(i, 'Karte ' + (i + 1), '?', false, 'tile covered'),
+            )
+            .join('') +
+          '</div>';
+        break;
+      case 'rotate':
+        html =
+          `<div class="turn" style="transform:rotate(${rotation * 90}deg)" role="img" aria-label="Rechts unten ${rotation % 2 ? 'dunkel' : 'hell'}">${board({ n: 8, cells: {} }, { mini: true })}<span style="left:${q.mark * 12.5}%">🍂</span></div>` +
+          control('turn', 'Drehen', '↻ Drehen');
+        break;
+      case 'paint':
+        html =
+          `<div role="img" aria-label="Links oben hell. Welche Farbe fehlt in ${coord(q.hole, q.n)}?">${board({ n: q.n, cells: {} }, { mini: true, mask: q.hole })}</div>` +
+          '<div class="options">' +
+          ['light', 'dark']
+            .map((c, i) => control(i, i ? 'Dunkel' : 'Hell', '', chosen.includes(c), c + ' tile'))
+            .join('') +
+          '</div>';
+        break;
+      case 'setup': {
+        const remaining = q.slots.map((x) => initial[x]);
+        for (const p of Object.values(placed)) remaining.splice(remaining.indexOf(p), 1);
+        html =
+          '<div class="tray">' +
+          [...new Set(remaining)]
+            .sort()
+            .map((p) =>
+              control(
+                p,
+                describe(p) + ' ×' + remaining.filter((t) => t === p).length,
+                piece(p) + '×' + remaining.filter((t) => t === p).length,
+                p === active,
+                'supply',
+              ),
+            )
+            .join('') +
+          '</div>';
+        html += board(
+          { ...q, cells: { ...q.cells, ...placed } },
+          { slots: q.slots, selected: Object.keys(placed).map(Number) },
+        );
+        break;
+      }
+      case 'compare':
+        html =
+          '<div class="options">' +
+          q.options
+            .map((x, i) =>
+              control(
+                i,
+                'Brett ' +
+                  (i + 1) +
+                  ', ' +
+                  describe(q.cells[q.from]) +
+                  ' auf ' +
+                  coord(q.from, q.n) +
+                  ', Truhe auf ' +
+                  coord(x, q.n),
+                board(q, { mini: true, to: x }),
+                chosen.includes(x),
+                'compare',
+              ),
+            )
+            .join('') +
+          '</div>';
+        break;
+      case 'target':
+      case 'route': {
+        const target = q.kind === 'target';
+        html = board(b, {
+          selected: target ? chosen : [],
+          markers: q.markers,
+          to:
+            q.skill === 'sicher' || q.cells[q.answer[chosen.length]] || q.skill === 'bauer.1'
+              ? null
+              : q.answer[chosen.length],
+          danger: q.danger,
+          active,
+        });
+        if (q.kind === 'route' && q.answer.length > 1)
+          html +=
+            '<div class="trail">' +
+            q.answer
+              .map((_, i) => (chosen.length > i ? '✓' : i === q.answer.length - 1 ? '🎁' : '🔑'))
+              .join(' · ') +
+            '</div>';
+        break;
+      }
+    }
+    if (!back && q.n === 8 && ['setup', 'route', 'target'].includes(q.kind))
+      html +=
+        '<div class="arrows">' +
+        ['↑', '←', '✓', '→', '↓']
+          .map((s, i) => control('a' + i, ['Hoch', 'Links', 'Feld wählen', 'Rechts', 'Runter'][i], s))
+          .join('') +
+        '</div>';
+    stage.innerHTML = html;
+    if (back && ['target', 'compare'].includes(q.kind)) {
+      const boards = stage.querySelectorAll('.board');
+      for (const goal of q.answer) {
+        const grid = boards[q.kind === 'target' ? 0 : q.options.indexOf(goal)];
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        path.setAttribute('viewBox', '0 0 ' + q.n + ' ' + q.n);
+        path.setAttribute('class', 'line');
+        path.setAttribute('aria-hidden', 'true');
+        const center = (x) => (x % q.n) + 0.5 + ',' + (Math.floor(x / q.n) + 0.5);
+        const corner =
+          type(q.cells[q.from]) === 'N'
+            ? (Math.abs((goal % q.n) - (q.from % q.n)) === 2
+                ? center(Math.floor(q.from / q.n) * q.n + (goal % q.n))
+                : center(Math.floor(goal / q.n) * q.n + (q.from % q.n))) + ' '
+            : '';
+        path.innerHTML = '<polyline points="' + center(q.from) + ' ' + corner + center(goal) + '"/>';
+        grid.append(path);
+      }
+    }
+    if (back && q.kind === 'route') {
+      [q.from, ...q.answer].forEach((x, i) => {
+        const cell = stage.querySelector('.board [data-k="' + x + '"]');
+        const pin = document.createElement('span');
+        pin.className = 'pin';
+        pin.textContent = i || '●';
+        cell.append(pin);
+      });
+    }
+    if (tip && !back && ['route', 'target'].includes(q.kind)) {
+      for (const pos of moves(b)) stage.querySelector('.board [data-k="' + pos + '"]')?.classList.add('hint');
+    }
+    for (const el of stage.querySelectorAll('button')) el.disabled = back || locked;
+    if (focus != null) stage.querySelector('[data-k="' + focus + '"]')?.focus({ preventScroll: true });
+    if (q.n === 8 && cursor != null)
+      stage.querySelector('.board button[data-k="' + cursor + '"]')?.classList.add('cursor');
+  }
+  let cursor = null;
+  function navigate(i) {
+    const n = q.n;
+    cursor ??= b.from ?? q.slots?.[0] ?? 0;
+    if (i === 2) {
+      pick(String(cursor));
+      return;
+    }
+    const x = cursor % n;
+    if (i === 1 && x > 0) cursor--;
+    if (i === 3 && x < n - 1) cursor++;
+    if (i === 0 && cursor >= n) cursor -= n;
+    if (i === 4 && cursor < n * (n - 1)) cursor += n;
+    draw();
+    stage.querySelector('.board button[data-k="' + cursor + '"]')?.focus({ preventScroll: true });
+  }
+  stage.onkeydown = (e) => {
+    if (back || locked) return;
+    if (e.key === 'Escape') {
+      active = null;
+      draw();
+      return;
+    }
+    const i = ['ArrowUp', 'ArrowLeft', '', 'ArrowRight', 'ArrowDown'].indexOf(e.key);
+    if (i >= 0 && e.target.closest('.board')) {
+      e.preventDefault();
+      cursor = Number(e.target.dataset.k);
+      navigate(i);
+    }
+  };
+  function pick(k) {
+    if (back || locked) return;
+    if (k.startsWith('a')) {
+      navigate(+k[1]);
+      return;
+    }
+    const x = +k;
+    const last = b.from;
+    switch (q.kind) {
+      case 'setup':
+        if (isNaN(x)) active = active === k ? null : k;
+        else if (q.slots.includes(x)) {
+          if (placed[x]) {
+            delete placed[x];
+            active = null;
+          } else if (active) {
+            placed[x] = active;
+            active = null;
+          } else notice(phrases.select);
+        }
+        break;
+      case 'memory': {
+        if (open.length === 2) open = [];
+        if (!chosen.includes(type(deck[x])) && !open.includes(x)) open.push(x);
+        if (open.length === 2 && type(deck[open[0]]) === type(deck[x])) {
+          chosen.push(type(deck[x]));
+          open = [];
+        }
+        break;
+      }
+      case 'rotate':
+        rotation++;
+        break;
+      case 'route':
+        if (x === b.from) {
+          active = x;
+          break;
+        }
+        if (chosen.length === q.answer.length) break;
+        if (x !== q.answer[chosen.length] || !moves(b).includes(x)) {
+          wrong = true;
+          notice(q.hint);
+          return;
+        }
+        chosen.push(x);
+        b = step(b, x);
+        active = null;
+        tip = false;
+        if (chosen.length < q.answer.length)
+          notice(chosen.length === q.answer.length - 1 ? phrases.key : phrases.next);
+        break;
+      case 'target':
+        if (x === q.from) {
+          active = x;
+          break;
+        }
+        if (!q.markers.includes(x)) {
+          notice(q.prompt);
+          return;
+        }
+        toggle(x);
+        break;
+      case 'shop':
+        if (chosen.length < q.amount) chosen.push(q.options[x]);
+        break;
+      case 'sort':
+        if (!chosen.includes(q.options[x])) chosen.push(q.options[x]);
+        break;
+      case 'paint':
+        chosen = [x ? 'dark' : 'light'];
+        break;
+      default:
+        toggle(q.options[x]);
+    }
+    draw();
+    if (q.kind === 'route' && last !== b.from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const cell = (x) => stage.querySelector('.board [data-k="' + x + '"]');
+      const end = cell(b.from),
+        a = cell(last).getBoundingClientRect(),
+        z = end.getBoundingClientRect();
+      const dx = a.left - z.left,
+        dy = a.top - z.top;
+      const frames = [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }];
+      if (type(b.cells[b.from]) === 'N')
+        frames.push({ transform: 'translate(' + dx / 2 + 'px,' + dy / 2 + 'px) scale(1.38)' });
+      frames.push({ transform: 'none' });
+      end.style.zIndex = 2;
+      end.querySelector('svg').animate(frames, { duration: 360, easing: 'ease-out' });
+    }
+  }
+  function toggle(x) {
+    if (chosen.includes(x)) chosen = chosen.filter((k) => k !== x);
+    else if (q.answer.length === 1) chosen = [x];
+    else chosen.push(x);
+  }
+  stage.onclick = (e) => {
+    const el = e.target.closest('button');
+    if (el) pick(el.dataset.k);
+  };
+  reset();
+  return {
+    reset,
+    check: () => valid(q, answer()),
+    ready: () => {
+      if (q.kind === 'route') return chosen.length === q.answer.length || wrong;
+      if (['setup', 'sort', 'memory'].includes(q.kind)) return answer().length === q.answer.length;
+      return answer().length > 0;
+    },
+    missed: () => wrong,
+    lock() {
+      locked = true;
+      draw();
+    },
+    hint() {
+      tip = true;
+      draw();
+      notice(q.hint);
+    },
+    reveal() {
+      back = true;
+      chosen = [...q.answer];
+      if (q.kind === 'setup') for (const x of q.slots) placed[x] = initial[x];
+      if (q.kind === 'rotate') rotation += rotation % 2;
+      if (q.kind === 'memory') open = [];
+      if (q.kind === 'route') {
+        b = q;
+        for (const to of chosen) b = step(b, to);
+      }
+      draw();
+    },
+    redraw: draw,
+  };
+}
+
+// An unscored practice board shared by the album and free play.
+export function sandbox(stage, p, report) {
+  const n = 5;
+  let current = { n, from: p === 'P' ? 17 : 12, cells: { [p === 'P' ? 17 : 12]: p } };
+  function paint() {
+    const targets = moves(current);
+    stage.innerHTML = board(current);
+    for (const x of targets) {
+      const btn = stage.querySelector('[data-k="' + x + '"]');
+      btn.classList.add('destination');
+      btn.setAttribute('aria-label', btn.getAttribute('aria-label') + ', mögliches Ziel');
+    }
+  }
+  stage.onclick = (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const x = +button.dataset.k;
+    if (moves(current).includes(x)) {
+      current = step(current, x);
+      paint();
+      stage.querySelector('[data-k="' + x + '"]').focus({ preventScroll: true });
+      if (p === 'P' && x < 5) report('Am Ziel! Tippe auf den Bauern im Album für einen Neustart.');
+    } else report('Folge einem der Punkte.');
+  };
+  paint();
+}

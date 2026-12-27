@@ -73,7 +73,8 @@ async function run() {
       await audit(m.title);
       if (m.id.endsWith('heimat-expedition'))
         await require('./expedition-browser.cjs').validation(page, audit);
-      if (m.type === 'preschool') await require('./preschool-browser.cjs').allTasks(page, audit);
+      if (m.id === 'vorschule.entdeckerreise') await require('./preschool-browser.cjs').allTasks(page, audit);
+      if (m.id === 'vorschule.schachabenteuer') await require('./schach-browser.cjs').validation(page, audit);
       if (process.env.CAPTURE) await page.screenshot({ path: '/tmp/' + m.id + '.png', fullPage: true });
       if (m.type === 'learning') {
         await nav('Entdecken');

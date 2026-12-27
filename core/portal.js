@@ -145,23 +145,24 @@ function render() {
   if (p.id !== 'guest') cards.push(button('✏️ Profil bearbeiten', () => showEditor(p.id), 'profileCard'));
   put('profileCards', ...cards);
   if (catalog) {
-    const preschool = catalog.modules.find((m) => m.type === 'preschool' && m.status === 'published');
-    if (preschool) {
+    const adventures = catalog.modules.filter((m) => m.type === 'preschool' && m.status === 'published');
+    const links = adventures.map((preschool) => {
       const cover = el('img');
       cover.src = preschool.path.replace('index.html', 'fox.svg');
       cover.alt = '';
       const text = el('div');
       text.append(
-        el('strong', 'VORSCHULE · 5–6 JAHRE'),
+        el('strong', 'VORSCHULE · ' + (preschool.age || '5–6') + ' JAHRE'),
         el('h2', preschool.title),
         el('p', preschool.description),
       );
       const link = el('a', undefined, 'preschool-link');
       link.href = preschool.path;
       link.append(cover, text, el('span', '▶  Los geht’s', 'moduleLink'));
-      put('vorschule', link);
-      $('vorschule').hidden = false;
-    }
+      return link;
+    });
+    put('vorschule', ...links);
+    $('vorschule').hidden = !links.length;
     const select = $('gradeFilter');
     select.replaceChildren(
       ...catalog.grades.map((n) => {

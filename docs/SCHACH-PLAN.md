@@ -1,5 +1,7 @@
 # Mein erstes Schachabenteuer mit Fini
 
+> [Zur umgesetzten Fassung](SCHACH.md) mit sechs Welten und einer auf 13 Aufgaben erweiterten Turm-Demo. Die folgende Planung dokumentiert den ursprünglichen Entwurf.
+
 **Umsetzungsplan · Zusatzwissen · 5–7 Jahre · Stand der Planung**
 [Roadmap](IMPLEMENTATION_PLAN.md) · [Vorschulprinzipien](VORSCHULE.md) · [Modulvertrag](module-authoring.md) · [Gestaltung](module-design.md) · [Architektur](architecture.md)
 

@@ -84,6 +84,7 @@ async function run() {
         await require('./modules-browser.cjs')(page, url);
         await require('./expedition-browser.cjs').offline(page, url);
         await require('./preschool-browser.cjs').offline(page, url);
+        await require('./schach-browser.cjs').offline(page, url);
         assert.deepEqual(errors, []);
         console.log(name, 'offline HSU regression passed');
       } finally {

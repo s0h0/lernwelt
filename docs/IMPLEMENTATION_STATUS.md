@@ -56,3 +56,11 @@ Local evidence includes 43 Node checks, the intercepted analytics suite, full of
 Baseline a7e817f. The [implementation plan](SCHACH-PLAN.md) covers the four-task prototype, 26 foundation lessons and 30 movement lessons. No module, portal, profile or cache changes. Review identified the portal's single preschool lookup and the browser suite's type-based routing as integration work. The proposed second entry needs ID-specific coverage while preserving the original journey.
 
 Existing site checks passed locally with Node 24 and Chromium. Ran node --test tests/*.test.cjs, analytics-browser with intercepted collection, learning-browser offline and validation-browser including 542 preschool interactions. These checks cover the baseline only. Next step is P1, followed by device and comprehension checks before producing the remaining assets.
+
+## Schachabenteuer · feature/schachabenteuer
+
+The [six-world course](SCHACH.md) implements stages A and B on top of a7e817f and the planning commit f513e9e. It includes a 13-task rook preview, 56 lessons with eight variants each, local speech, family cards and an interactive album. Cache v33 includes a separate 5,552,499-byte voice bank. The portal renders both published preschool entries. No migration or external chess service is needed.
+
+Local checks passed with Node 24, intercepted analytics, Chromium, Firefox and WebKit offline runs, and Chromium validation at 320 px. WebKit used workspace-local Debian libraries. The exercise suite drives all 448 variants and 13 preview tasks. A second movement calculation checks every waypoint and ambiguous board choice. A 375 px emulated touch run checked a star, switching synthetic profiles, a knight move, the two-step rook mission and free setup.
+
+Review caught repeated positions, a mismatched sort solution, an inaccessible tray count and a suspended Firefox audio context. The app now queues clips independently of audio activation and shows a fallback if the device remains silent. Automated tests verify buffer scheduling. They cannot assess pronunciation or comprehension. Listen on target devices and try the first rounds with children before release. Later work includes full legal positions for check and mate. No merge or deployment in this branch.

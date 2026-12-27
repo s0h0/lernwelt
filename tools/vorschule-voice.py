@@ -11,8 +11,9 @@ from piper import PiperVoice, SynthesisConfig
 import onnxruntime as rt
 
 base = Path(__file__).resolve().parents[1]
-folder = base / "modules/vorschule/entdeckerreise"
-sentences = json.loads(subprocess.check_output(["node",base / "tools/vorschule-voice.mjs"]))
+chess = "--schach" in sys.argv
+folder = base / "modules/vorschule" / ("schachabenteuer" if chess else "entdeckerreise")
+sentences = json.loads(subprocess.check_output(["node",base / "tools" / ("schach-voice.mjs" if chess else "vorschule-voice.mjs")]))
 model = Path(sys.argv[1])
 cache = model.parent / 'clips'
 cache.mkdir(exist_ok=True)
