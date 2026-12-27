@@ -13,3 +13,5 @@ Base 220ea3a. Each stage requires passing applicable unit, integration, browser,
 8. Separate preschool milestone. Define 31 learning objectives in four domains, then author tasks and offline speech, then implement the illustrated route, play and review modes, rewards and family controls. Validate all task renderers, local profiles, touch, offline playback and the seven existing primary school modules. Supply a private preview before merging.
 
 9. Expand Heimat-Expedition inside the existing module. Check the 23 teaching topics and printable papers against the existing bank, add an offline interactive tour and three exam presets, then verify every renderer, review, profile and disconnected path. Preserve the baseline fixture.
+
+10. [Mein erstes Schachabenteuer](SCHACH-PLAN.md) for ages 5–7. Prototype a spoken four-task rook round, then plan delivery of the figure album, board setup, material comparisons and movement practice across 56 lessons. King safety and the diploma follow separately. Planning only.
