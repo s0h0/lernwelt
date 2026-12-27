@@ -212,7 +212,8 @@
         "rules.mjs",
         "start.mjs",
         "stimme.mjs",
-        "stimme.ulaw"
+        "stimme.ulaw",
+        "variety.mjs"
       ]
     }
   ]

@@ -1,3 +1,4 @@
+import { round, mixed } from './variety.mjs';
 import { el, button, group } from '../../../core/learning/ui.mjs';
 import { shuffle, review, record } from '../../../core/learning/engine.mjs';
 import { worlds, lessons, intro, bank, id } from './bank.mjs';
@@ -224,12 +225,11 @@ function practice() {
         '▶ ' + (tasks.length ? 'Wiederholen' : 'Gemischte Runde'),
         () =>
           play(
-            tasks.length
-              ? tasks.slice(0, 4)
-              : shuffle([...bank.values()].filter((q) => stats.seen[q.id] || q.skill === 'bild.R')).slice(
-                  0,
-                  4,
-                ),
+            mixed(
+              tasks.length
+                ? tasks
+                : shuffle([...bank.values()].filter((q) => stats.seen[q.id] || q.skill === 'bild.R')),
+            ),
             false,
             practice,
           ),
@@ -275,16 +275,8 @@ function preview() {
   );
 }
 function begin(l, free) {
-  const target = stats.learning?.skills[l.key]?.level || 1;
   const pending = free ? null : due().find((q) => q.skill === l.key);
-  const pool = shuffle(l.tasks).filter((q) => q !== pending);
-  if (!free)
-    pool.sort(
-      (a, b) =>
-        Number(!!stats.seen[a.id]) - Number(!!stats.seen[b.id]) ||
-        Math.abs(a.level - target) - Math.abs(b.level - target),
-    );
-  const tasks = (pending ? [pending, ...pool] : pool).slice(0, 4);
+  const tasks = round(l.tasks, stats, pending, free);
   const run = () => play(tasks, free, () => map(l.world, free), false, l);
   if (!free && !l.tasks.some((q) => stats.seen[q.id] || stats.wrong[q.id]) && /^(bild|ziel)\./.test(l.key)) {
     const clue = pieces[l.p][l.world === 0 ? 2 : 3];
@@ -330,16 +322,21 @@ function play(tasks, free, leave, demo = false, lesson) {
     if (demo) box.append(button('📖 Zum Album', () => album(), 'go'));
     box.append(
       button('Zurück', leave),
-      button('↻ Noch einmal', () => play(tasks, free, leave, demo, lesson)),
+      button('↻ Noch einmal', () => (lesson ? begin(lesson, free) : play(tasks, free, leave, demo))),
     );
     main.append(box);
   }
   function next() {
-    const q = tasks[index];
-    if (!q) {
+    const card = tasks[index];
+    if (!card) {
       end();
       return;
     }
+    // Shuffle once per card so a retry never moves a child's choices.
+    const q =
+      !demo && card.options && ['choice', 'compare', 'sort'].includes(card.kind)
+        ? { ...card, options: shuffle(card.options) }
+        : card;
     const phase = demo
       ? ['Verstehen', 'Ausprobieren', 'Anwenden', 'Schatzjagd'][Math.floor(index / 4)]
       : ['Verstehen', 'Ausprobieren', 'Anwenden'][q.level - 1];
@@ -398,7 +395,10 @@ function play(tasks, free, leave, demo = false, lesson) {
         frame.classList.add('reverse');
       } else {
         game.lock();
-        notice(phrases.yes);
+        const praise = [phrases.yes, phrases.spot, phrases.done, phrases.praise];
+        if (index % 4 === 3 && (q.twins || q.kind === 'memory')) praise[3] = phrases.pair;
+        if (index % 4 === 2 && (q.kind === 'setup' || q.kind === 'rotate')) praise[2] = phrases.board;
+        notice(praise[index % 4]);
         frame.classList.add('right');
       }
       const more = button('Weiter ▶', advance, 'go');

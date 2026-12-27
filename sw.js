@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'lernwelt-v33',
+const CACHE = 'lernwelt-v34',
   scope = self.registration.scope;
 const base = [
   'assets/learning.css',

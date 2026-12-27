@@ -27,7 +27,7 @@ function board(
       const face =
         x === mask
           ? '?'
-          : (p ? piece(p) : '') +
+          : (p ? piece(p, b.style) : '') +
             (gold
               ? `<span class="${p ? 'badge' : 'prize'}">${treasure(gold === '🔑')}</span>`
               : stop
@@ -44,6 +44,7 @@ function board(
       const label = [
         coord(x, n),
         p ? describe(p) : 'leer',
+        shade(x, n) === 'light' ? 'helles Feld' : 'dunkles Feld',
         gold === '🎁' ? 'Truhe' : gold ? 'Schlüssel' : stop ? 'Gefahr' : slot ? 'Startplatz' : '',
       ].join(' ');
       return control(x, label, face, selected.includes(x) || active === x, cls);
@@ -51,10 +52,21 @@ function board(
     .join('')}</div>`;
 }
 export function activity(stage, q, notice) {
-  let b, chosen, active, placed, rotation, open, deck, back, locked, wrong, tip;
+  let b, chosen, active, placed, rotation, open, deck, back, locked, wrong, tip, twin;
+  // Stable locations on the small search board, including after a mistake.
+  const positions = [0, 5, 7, 2, 6, 3, 8, 1, 4].map((x) => (x + (q.slot || 0) + 2 * (q.level || 1)) % 9);
+  const squares = Object.fromEntries(q.search ? q.options.map((p, i) => [positions[i], p]) : []);
+
+  const repairCells = { ...q.cells };
+  if (q.repair)
+    for (const x of q.slots) {
+      const intruder = type(initial[x]) === 'P' ? 'N' : 'P';
+      repairCells[x] = initial[x] === type(initial[x]) ? intruder : intruder.toLowerCase();
+    }
   function reset() {
     b = q;
-    chosen = [];
+    twin = false;
+    chosen = q.preset ? ['P'] : [];
     active = null;
     placed = {};
     rotation = q.rotation;
@@ -68,6 +80,9 @@ export function activity(stage, q, notice) {
     draw();
   }
   function answer() {
+    if (q.repair) return chosen;
+    if (q.twins && !twin) return [];
+    if (q.pickBoard) return chosen;
     if (q.kind === 'setup') return Object.entries(placed).map(([x, p]) => x + p);
     if (q.kind === 'rotate') return [rotation % 2 ? 'dark' : 'light'];
     return chosen;
@@ -79,11 +94,48 @@ export function activity(stage, q, notice) {
       case 'choice':
       case 'sort':
       case 'shop': {
+        if (q.pieceBoards) {
+          const { n, start, target } = q.puzzle;
+          html =
+            '<div class="options">' +
+            q.options
+              .map((p, i) =>
+                control(
+                  i,
+                  describe(p) + ' auf ' + coord(start, n) + ', Truhe auf ' + coord(target, n),
+                  board(
+                    { n, cells: { [start]: p }, from: start, style: q.style },
+                    { mini: true, to: target },
+                  ),
+                  chosen.includes(p),
+                  'compare',
+                ),
+              )
+              .join('') +
+            '</div>';
+          break;
+        }
         if (q.puzzle)
           html += `<div role="img" aria-label="Start: ${coord(q.puzzle.start, q.puzzle.n)}. Truhe: ${coord(q.puzzle.target, q.puzzle.n)}">${board(q.puzzle, { mini: true, mask: q.puzzle.start, to: q.puzzle.target })}</div>`;
-        if (q.sample || q.detail)
-          html += `<div role="img" aria-label="${describe(q.sample || q.detail)}" class="sample ${q.detail ? 'zoom' : ''}">${piece(q.sample || q.detail)}</div>`;
-        if (!q.sample && q.example) html += `<div class="sample fallback">${piece(q.example)}</div>`;
+        if (q.twins) html += '<div class="twin">' + tile(q.sample, 'pair', twin, 'wood') + '</div>';
+        else if (q.sample || q.detail)
+          html += `<div role="img" aria-label="${describe(q.sample || q.detail)}" class="sample ${q.detail ? 'zoom' : ''}">${piece(q.sample || q.detail, q.sampleStyle)}</div>`;
+        if (!q.sample && !q.detail && q.example)
+          html += `<div class="sample fallback">${piece(q.example)}</div>`;
+        if (q.counter) {
+          const count = chosen[0] || 0;
+          html +=
+            '<div class="counter">' +
+            control('minus', 'Einen Stein zurück', '−') +
+            '<div role="status">' +
+            gems(count) +
+            '<b>' +
+            count +
+            '</b></div>' +
+            control('plus', 'Ein Stein dazu', '+') +
+            '</div>';
+          break;
+        }
         if (q.kind === 'shop') {
           const sum = chosen.reduce((a, p) => a + value(p), 0);
           html += `<div class="scale"><div style="transform:translateY(${Math.sign(sum - q.amount) * 7}px)">${chosen.map((p) => piece(p)).join('') || '＋'}<br>${sum} 💎</div>⚖️<div>${gems(q.amount)}<br>${q.amount} 💎</div></div>`;
@@ -94,6 +146,13 @@ export function activity(stage, q, notice) {
             .join(' → ')}</div>`;
         if (q.scale)
           html += `<div class="scale">⚖️ ${chosen.map((p) => piece(p) + gems(value(p))).join(' · ')}</div>`;
+        if (q.search) {
+          html += board(
+            { n: 3, cells: squares, style: q.style },
+            { selected: chosen.map((p) => positions[q.options.indexOf(p)]) },
+          );
+          break;
+        }
         html +=
           '<div class="options">' +
           q.options
@@ -110,7 +169,7 @@ export function activity(stage, q, notice) {
                 return control(
                   i,
                   describe(p) + ', ' + value(p),
-                  piece(p) + '<b>' + value(p) + '</b>',
+                  piece(p, q.style) + '<b>' + value(p) + '</b>',
                   back && q.scale && chosen.includes(p),
                   'tile price',
                 );
@@ -125,19 +184,49 @@ export function activity(stage, q, notice) {
           '<div class="options">' +
           deck
             .map((p, i) =>
-              open.includes(i) || chosen.includes(type(p))
-                ? tile(p, i, chosen.includes(type(p)))
+              q.faceUp || open.includes(i) || chosen.includes(type(p))
+                ? tile(p, i, chosen.includes(type(p)) || (q.faceUp && open.includes(i)), q.style)
                 : control(i, 'Karte ' + (i + 1), '?', false, 'tile covered'),
             )
             .join('') +
           '</div>';
         break;
       case 'rotate':
+        if (q.pickBoard) {
+          const boards = q.mark === 1 || q.mark === 7 ? ['dark', 'light'] : ['light', 'dark'];
+          html =
+            '<div class="options">' +
+            boards
+              .map((c) =>
+                control(
+                  c,
+                  'Rechts unten ' + (c === 'light' ? 'hell' : 'dunkel'),
+                  '<span class="orientation ' +
+                    c +
+                    'Corner">' +
+                    board({ n: 8, cells: {} }, { mini: true }) +
+                    '</span>',
+                  chosen.includes(c),
+                  'compare',
+                ),
+              )
+              .join('') +
+            '</div>';
+          break;
+        }
         html =
           `<div class="turn" style="transform:rotate(${rotation * 90}deg)" role="img" aria-label="Rechts unten ${rotation % 2 ? 'dunkel' : 'hell'}">${board({ n: 8, cells: {} }, { mini: true })}<span style="left:${q.mark * 12.5}%">🍂</span></div>` +
           control('turn', 'Drehen', '↻ Drehen');
         break;
       case 'paint':
+        if (q.copy) {
+          const matching = range(q.n * q.n).filter((x) => x !== q.hole && chosen.includes(shade(x, q.n)));
+          html = board(
+            { n: q.n, cells: {} },
+            { mask: q.hole, selected: back ? matching : active === null ? [] : [active] },
+          );
+          break;
+        }
         html =
           `<div role="img" aria-label="Links oben hell. Welche Farbe fehlt in ${coord(q.hole, q.n)}?">${board({ n: q.n, cells: {} }, { mini: true, mask: q.hole })}</div>` +
           '<div class="options">' +
@@ -147,6 +236,13 @@ export function activity(stage, q, notice) {
           '</div>';
         break;
       case 'setup': {
+        if (q.repair) {
+          html = board(
+            { ...q, cells: back ? { ...q.cells, ...placed } : repairCells },
+            { selected: chosen.map((x) => parseInt(x)) },
+          );
+          break;
+        }
         const remaining = q.slots.map((x) => initial[x]);
         for (const p of Object.values(placed)) remaining.splice(remaining.indexOf(p), 1);
         html =
@@ -157,7 +253,7 @@ export function activity(stage, q, notice) {
               control(
                 p,
                 describe(p) + ' ×' + remaining.filter((t) => t === p).length,
-                piece(p) + '×' + remaining.filter((t) => t === p).length,
+                piece(p, q.style) + '×' + remaining.filter((t) => t === p).length,
                 p === active,
                 'supply',
               ),
@@ -185,7 +281,7 @@ export function activity(stage, q, notice) {
                   coord(q.from, q.n) +
                   ', Truhe auf ' +
                   coord(x, q.n),
-                board(q, { mini: true, to: x }),
+                board(q, { mini: true, to: x, danger: q.danger }),
                 chosen.includes(x),
                 'compare',
               ),
@@ -200,7 +296,7 @@ export function activity(stage, q, notice) {
           selected: target ? chosen : [],
           markers: q.markers,
           to:
-            q.skill === 'sicher' || q.cells[q.answer[chosen.length]] || q.skill === 'bauer.1'
+            target || q.skill === 'sicher' || q.cells[q.answer[chosen.length]] || q.skill === 'bauer.1'
               ? null
               : q.answer[chosen.length],
           danger: q.danger,
@@ -262,7 +358,7 @@ export function activity(stage, q, notice) {
   }
   let cursor = null;
   function navigate(i) {
-    const n = q.n;
+    const n = q.search ? 3 : q.n;
     cursor ??= b.from ?? q.slots?.[0] ?? 0;
     if (i === 2) {
       pick(String(cursor));
@@ -298,72 +394,90 @@ export function activity(stage, q, notice) {
     }
     const x = +k;
     const last = b.from;
-    switch (q.kind) {
-      case 'setup':
-        if (isNaN(x)) active = active === k ? null : k;
-        else if (q.slots.includes(x)) {
-          if (placed[x]) {
-            delete placed[x];
-            active = null;
-          } else if (active) {
-            placed[x] = active;
-            active = null;
-          } else notice(phrases.select);
+    if (q.search) {
+      if (squares[x]) toggle(squares[x]);
+      else return;
+    } else if (q.counter) {
+      chosen = [Math.min(9, Math.max(0, (chosen[0] || 0) + (k === 'plus' ? 1 : -1)))];
+    } else if (q.twins && k === 'pair') twin = !twin;
+    else if (q.pickBoard) chosen = [k];
+    else if (q.copy) {
+      if (x === q.hole) return;
+      active = x;
+      chosen = [shade(x, q.n)];
+    } else if (q.repair) {
+      if (!repairCells[x]) return;
+      toggle(x + initial[x]);
+    } else if (q.trace && x !== b.from && active !== b.from) {
+      notice(phrases.touch);
+      return;
+    } else
+      switch (q.kind) {
+        case 'setup':
+          if (isNaN(x)) active = active === k ? null : k;
+          else if (q.slots.includes(x)) {
+            if (placed[x]) {
+              delete placed[x];
+              active = null;
+            } else if (active) {
+              placed[x] = active;
+              active = null;
+            } else notice(phrases.select);
+          }
+          break;
+        case 'memory': {
+          if (open.length === 2) open = [];
+          if (!chosen.includes(type(deck[x])) && !open.includes(x)) open.push(x);
+          if (open.length === 2 && type(deck[open[0]]) === type(deck[x])) {
+            chosen.push(type(deck[x]));
+            open = [];
+          }
+          break;
         }
-        break;
-      case 'memory': {
-        if (open.length === 2) open = [];
-        if (!chosen.includes(type(deck[x])) && !open.includes(x)) open.push(x);
-        if (open.length === 2 && type(deck[open[0]]) === type(deck[x])) {
-          chosen.push(type(deck[x]));
-          open = [];
-        }
-        break;
+        case 'rotate':
+          rotation++;
+          break;
+        case 'route':
+          if (x === b.from) {
+            active = x;
+            break;
+          }
+          if (chosen.length === q.answer.length) break;
+          if (x !== q.answer[chosen.length] || !moves(b).includes(x)) {
+            wrong = true;
+            notice(q.hint);
+            return;
+          }
+          chosen.push(x);
+          b = step(b, x);
+          active = null;
+          tip = false;
+          if (chosen.length < q.answer.length)
+            notice(chosen.length === q.answer.length - 1 ? phrases.key : phrases.next);
+          break;
+        case 'target':
+          if (x === q.from) {
+            active = x;
+            break;
+          }
+          if (!q.markers.includes(x)) {
+            notice(q.prompt);
+            return;
+          }
+          toggle(x);
+          break;
+        case 'shop':
+          if (chosen.length < q.amount) chosen.push(q.options[x]);
+          break;
+        case 'sort':
+          if (!chosen.includes(q.options[x])) chosen.push(q.options[x]);
+          break;
+        case 'paint':
+          chosen = [x ? 'dark' : 'light'];
+          break;
+        default:
+          toggle(q.options[x]);
       }
-      case 'rotate':
-        rotation++;
-        break;
-      case 'route':
-        if (x === b.from) {
-          active = x;
-          break;
-        }
-        if (chosen.length === q.answer.length) break;
-        if (x !== q.answer[chosen.length] || !moves(b).includes(x)) {
-          wrong = true;
-          notice(q.hint);
-          return;
-        }
-        chosen.push(x);
-        b = step(b, x);
-        active = null;
-        tip = false;
-        if (chosen.length < q.answer.length)
-          notice(chosen.length === q.answer.length - 1 ? phrases.key : phrases.next);
-        break;
-      case 'target':
-        if (x === q.from) {
-          active = x;
-          break;
-        }
-        if (!q.markers.includes(x)) {
-          notice(q.prompt);
-          return;
-        }
-        toggle(x);
-        break;
-      case 'shop':
-        if (chosen.length < q.amount) chosen.push(q.options[x]);
-        break;
-      case 'sort':
-        if (!chosen.includes(q.options[x])) chosen.push(q.options[x]);
-        break;
-      case 'paint':
-        chosen = [x ? 'dark' : 'light'];
-        break;
-      default:
-        toggle(q.options[x]);
-    }
     draw();
     if (q.kind === 'route' && last !== b.from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const cell = (x) => stage.querySelector('.board [data-k="' + x + '"]');
@@ -394,6 +508,10 @@ export function activity(stage, q, notice) {
     reset,
     check: () => valid(q, answer()),
     ready: () => {
+      if (q.twins && (!twin || !chosen.length)) {
+        notice(phrases.join);
+        return false;
+      }
       if (q.kind === 'route') return chosen.length === q.answer.length || wrong;
       if (['setup', 'sort', 'memory'].includes(q.kind)) return answer().length === q.answer.length;
       return answer().length > 0;
@@ -411,6 +529,7 @@ export function activity(stage, q, notice) {
     reveal() {
       back = true;
       chosen = [...q.answer];
+      if (q.twins) twin = true;
       if (q.kind === 'setup') for (const x of q.slots) placed[x] = initial[x];
       if (q.kind === 'rotate') rotation += rotation % 2;
       if (q.kind === 'memory') open = [];
