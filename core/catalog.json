@@ -193,6 +193,27 @@
         "stimme.ulaw",
         "trace.mjs"
       ]
+    },
+    {
+      "id": "vorschule.schachabenteuer",
+      "title": "Mein erstes Schachabenteuer",
+      "description": "Mit Fini die Figuren kennenlernen, das Brett aufbauen und Schätze finden.",
+      "path": "modules/vorschule/schachabenteuer/index.html",
+      "type": "preschool",
+      "age": "5–7",
+      "status": "published",
+      "assets": [
+        "art.mjs",
+        "audio.mjs",
+        "bank.mjs",
+        "fox.svg",
+        "games.mjs",
+        "journey.css",
+        "rules.mjs",
+        "start.mjs",
+        "stimme.mjs",
+        "stimme.ulaw"
+      ]
     }
   ]
 }

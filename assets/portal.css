@@ -294,6 +294,7 @@ form input,
   }
 }
 
+.preschool-link + .preschool-link { margin-top: 12px; background: #e4f5ef; border-color: #9acfbf; }
 .preschool-link {
   display: flex;
   align-items: center;

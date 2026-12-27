@@ -1,0 +1,124 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const folder = '../modules/vorschule/schachabenteuer/';
+const models = import(folder + 'bank.mjs');
+const rules = import(folder + 'rules.mjs');
+// Separate geometry oracle. Check endpoint occupancy first, then intermediate squares.
+function reachable({ n, cells, from, danger = [] }, to) {
+  const p = cells[from],
+    t = p.toUpperCase(),
+    light = p === t;
+  const dx = (to % n) - (from % n),
+    dy = Math.floor(to / n) - Math.floor(from / n);
+  if (to < 0 || to >= n * n || from === to || danger.includes(to)) return false;
+  if (cells[to] && light === (cells[to] === cells[to].toUpperCase())) return false;
+  const a = Math.abs(dx),
+    b = Math.abs(dy),
+    d = Math.max(a, b);
+  if (t === 'N') return a * b === 2;
+  if (t === 'K') return d === 1;
+  if (t === 'P') {
+    if (light ? dy >= 0 : dy <= 0) return false;
+    if (cells[to]) return a === 1 && b === 1;
+    if (a !== 0) return false;
+    if (b === 1) return true;
+    return b === 2 && Math.floor(from / n) === (light ? n - 2 : 1) && !cells[(to + from) / 2];
+  }
+  if ((t === 'B' && a !== b) || (t === 'R' && a * b !== 0) || (a * b !== 0 && a !== b)) return false;
+  for (let k = 1; k < d; k++) if (cells[from + ((to - from) * k) / d]) return false;
+  return true;
+}
+test('Schach: every movement, waypoint and board choice has an independent solution', async () => {
+  const { bank, intro } = await models;
+  const { range, moves, step, valid } = await rules;
+  for (const q of [...bank.values(), ...intro]) {
+    assert.ok(valid(q, q.answer), q.id);
+    if (q.puzzle)
+      assert.deepEqual(
+        q.options.filter((p) => reachable({ n: 5, cells: { 12: p }, from: 12 }, q.puzzle.target)),
+        q.answer,
+      );
+    if (q.from == null) continue;
+    let b = q;
+    for (const x of q.answer) {
+      const expected = range(b.n * b.n).filter((t) => reachable(b, t));
+      assert.deepEqual(
+        moves(b).sort((a, b) => a - b),
+        expected,
+        q.id,
+      );
+      assert.ok(expected.includes(x), q.id);
+      if (q.kind === 'route') b = step(b, x);
+    }
+    const candidates = q.markers || q.options;
+    if (candidates) {
+      assert.equal(new Set(candidates).size, candidates.length);
+      assert.deepEqual(new Set(candidates.filter((t) => reachable(q, t))), new Set(q.answer), q.id);
+      assert.ok(candidates.length > q.answer.length);
+    }
+  }
+});
+test('Schach: all eight variants per lesson, offline narration, setup and values', async () => {
+  const { lessons, bank } = await models;
+  const { initial, valid } = await rules;
+  assert.equal(lessons.length, 56);
+  assert.equal(bank.size, 448);
+  const distinct = new Set();
+  const clips = (await import(folder + 'stimme.mjs')).default;
+  const audio = fs.readFileSync(require.resolve(folder + 'stimme.ulaw'));
+  for (const [offset, len] of Object.values(clips)) assert.ok(len > 500 && offset + len <= audio.length);
+  for (const l of lessons) {
+    assert.deepEqual(
+      l.tasks.map((q) => q.level),
+      [1, 1, 1, 1, 2, 2, 3, 3],
+    );
+    for (const { id, p, skill, world, level, tag, ...q } of l.tasks) {
+      assert.ok(clips[q.prompt] && clips[q.hint] && clips[l.title], id);
+      assert.equal(skill, l.key);
+      assert.equal(tag, 'Zusatzwissen');
+      const key = JSON.stringify({
+        ...q,
+        options: q.options?.slice().sort(),
+        markers: q.markers?.slice().sort(),
+      });
+      assert.ok(!distinct.has(key), id);
+      distinct.add(key);
+      assert.ok(!valid(q, []), id);
+      if (q.kind === 'setup') {
+        const full = { ...q.cells };
+        for (const code of q.answer) full[parseInt(code)] = code.slice(-1);
+        assert.equal(
+          Array.from({ length: 64 }, (_, i) => full[i] || '.').join(''),
+          'rnbqkbnrpppppppp' + '.'.repeat(32) + 'PPPPPPPPRNBQKBNR',
+        );
+      }
+      if (q.kind === 'paint')
+        assert.equal(q.answer[0], (Math.floor(q.hole / q.n) + (q.hole % q.n)) % 2 ? 'dark' : 'light');
+      if (q.kind === 'choice' || q.kind === 'sort')
+        for (const a of q.answer) assert.ok(q.options.includes(a));
+      if (q.kind === 'shop') assert.ok(valid(q, Array(q.amount).fill('P')));
+    }
+  }
+  assert.equal(initial[3], 'q');
+  assert.equal(initial[59], 'Q');
+});
+test('Schach: blockers, corners, pawn start squares and material', async () => {
+  const { moves, value } = await rules;
+  for (const [p, n] of Object.entries({ R: 8, B: 8, K: 8, Q: 16, N: 8 }))
+    assert.equal(moves({ n: 5, cells: { 12: p }, from: 12 }).length, n);
+  assert.equal(moves({ n: 5, cells: { 0: 'N' }, from: 0 }).length, 2);
+  for (const [p, x, dir, enemy] of [
+    ['P', 52, -8, 'p'],
+    ['p', 12, 8, 'P'],
+  ]) {
+    const cells = { [x]: p, [x + dir + 1]: enemy },
+      b = { n: 8, cells, from: x };
+    assert.equal(moves(b).length, 3);
+    cells[x + dir * 2] = enemy;
+    assert.equal(moves(b).length, 2);
+    cells[x + dir] = p;
+    assert.deepEqual(moves(b), [x + dir + 1]);
+  }
+  assert.deepEqual([...'PNBRQK'].map(value), [1, 3, 3, 5, 9, null]);
+});

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Mein erstes Schachabenteuer · Lernwelt</title>
+    <link rel="manifest" href="../../../manifest.webmanifest" />
+    <link rel="stylesheet" href="journey.css" />
+    <script src="../../../core/profiles.js"></script>
+    <script
+      defer
+      src="../../../core/analytics.js?v=2026.12.14.8"
+      data-module="vorschule.schachabenteuer"
+    ></script>
+    <script type="module" src="start.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a href="../../../#vorschule">‹ Lernwelt</a><a href="../../../#profiles" id="player"></a
+      ><button id="sound" aria-label="Stimme" aria-pressed="true">🔊</button>
+    </header>
+    <nav aria-label="Schachabenteuer"></nav>
+    <p role="status" id="warning" hidden></p>
+    <p role="status" id="audio" hidden>
+      Ton gerade nicht verfügbar. Tippe auf den Lautsprecher, um es noch einmal zu versuchen.
+    </p>
+    <main>Das Schachschloss wird geöffnet …</main>
+    <footer>
+      <a href="../../../privacy.html">Datenschutz</a> · <a href="../../../license.html">Lizenz</a>
+    </footer>
+  </body>
+</html>
