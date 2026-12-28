@@ -98,3 +98,51 @@ export function valid(q, selection) {
     return q.answer.length === selection.length && q.answer.every((s, i) => selection[i] === s);
   return same(q.answer, selection);
 }
+
+// Attack maps include defended squares. Pawns only attack one diagonal step.
+export function attackers({ n, cells }, to, byWhite) {
+  return Object.keys(cells)
+    .map(Number)
+    .filter((from) => {
+      const p = cells[from];
+      if (from === to || white(p) !== byWhite) return false;
+      if (type(p) === 'P')
+        return (
+          Math.abs((from % n) - (to % n)) === 1 &&
+          Math.floor(to / n) - Math.floor(from / n) === (byWhite ? -1 : 1)
+        );
+      const open = { ...cells };
+      delete open[to];
+      return moves({ n, cells: open, from }).includes(to);
+    });
+}
+export function kingSafe(board, to) {
+  const next = step(board, to);
+  return !attackers(next, to, !white(board.cells[board.from])).length;
+}
+export function explain(b, to, goal) {
+  const p = b.cells[b.from],
+    t = type(p);
+  if (b.danger?.includes(to)) return 'Hier ist es gefährlich. Suche ein Feld ohne Kreuz.';
+  if (b.cells[to] && white(b.cells[to]) === white(p))
+    return 'Hier steht schon dein Freund. Wähle ein anderes Feld.';
+  if (moves(b).includes(to)) {
+    if (t === 'P' && Math.abs(goal - b.from) === 2 * b.n && Math.abs(to - b.from) === b.n)
+      return 'Ein Schritt ist erlaubt! Versuche diesmal zwei Felder auf einmal.';
+    return 'Das darfst du! Versuche jetzt, das Ziel in einem Zug zu erreichen.';
+  }
+  const dx = (to % b.n) - (b.from % b.n),
+    dy = Math.floor(to / b.n) - Math.floor(b.from / b.n);
+  if (t === 'P') {
+    if (dy * (white(p) ? -1 : 1) <= 0)
+      return white(p) ? 'Weiß zieht hier nach oben.' : 'Schwarz zieht hier nach unten.';
+    if (dx && !b.cells[to]) return 'Schräg braucht dein Bauer hier einen Gegner zum Schlagen.';
+    if (!dx && b.cells[to]) return 'Geradeaus ist besetzt. Dein Bauer schlägt schräg nach vorn.';
+  }
+  if (t === 'R' && dx && dy) return 'Das war schräg. Der Turm fährt gerade, wie auf Schienen.';
+  if (t === 'B' && Math.abs(dx) !== Math.abs(dy))
+    return 'Der Läufer zieht schräg und bleibt auf seiner Farbe.';
+  if ('RBQ'.includes(t) && (!dx || !dy || Math.abs(dx) === Math.abs(dy)))
+    return 'Der Weg ist versperrt. Du darfst nicht über die Figur springen.';
+  return pieces[t][3];
+}

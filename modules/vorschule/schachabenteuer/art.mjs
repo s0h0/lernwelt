@@ -79,6 +79,8 @@ const palette = [
   ['#85ddff', '#5ec8cc', '#2988ae', '#13658f', '#f59048'],
   ['#b2c5fb', '#c7d7a2', '#808dcc', '#515084', '#ad4a74'],
   ['#fdbe88', '#c293bf', '#826098', '#433e71', '#e45f59'],
+  ['#c4cffa', '#afcf91', '#627eb3', '#354474', '#dd5861'],
+  ['#ffda88', '#88cabb', '#42888b', '#164f62', '#da5351'],
 ];
 function tower(x, y, s, roof) {
   return `<g transform="translate(${x} ${y}) scale(${s})">
@@ -120,6 +122,12 @@ export function landscape(w) {
     '<path d="M98 191 248 18 372 192" fill="#6562a1"/><path d="M184 92 248 18 302 94 253 72 237 95 219 76" fill="#fff"/>' +
       tower(338, 188, 0.55, roof),
     tower(206, 193, 0.8, roof) + castle + tower(374, 201, 0.88, roof),
+    tower(165, 191, 0.86, roof) +
+      tower(353, 191, 0.86, roof) +
+      '<path d="M165 191v-86h20v14h26v-14h20v14h26v-14h20v14h26v-14h20v14h30v72Z" fill="#e1af7b"/><path d="M235 191v-30a24 24 0 0 1 48 0v30" fill="#573e52"/><path d="M259 108V37l52 14-52 15" fill="#f46248" stroke="#794330" stroke-width="4"/>',
+    tower(118, 191, 0.76, roof) +
+      tower(396, 191, 0.76, roof) +
+      '<g fill="#ffca37" stroke="#934c28" stroke-width="5"><path d="M232 166h56l-24-21v-30h-8v30Z"/><path d="M226 63h-29q0 52 41 45M294 63h29q0 52-41 45" fill="none" stroke-width="10"/><path d="M218 47h84q0 83-42 83t-42-83Z"/><path d="m260 58 8 15 16 3-12 12 3 16-15-8-15 8 3-16-12-12 16-3Z" fill="#fff3ae" stroke="none"/></g>',
   ];
   return `<svg class="scene" viewBox="0 0 520 254" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
  <path fill="${sky}" d="M0 0H520V254H0Z"/><circle cx="105" cy="64" r="37" fill="#fff3b0"/>

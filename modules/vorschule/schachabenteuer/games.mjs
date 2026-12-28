@@ -1,5 +1,5 @@
 import { piece, treasure } from './art.mjs';
-import { range, describe, type, value, valid, step, moves, initial } from './rules.mjs';
+import { range, describe, type, value, valid, step, moves, initial, explain } from './rules.mjs';
 import { shuffle } from '../../../core/learning/engine.mjs';
 import { phrases } from './audio.mjs';
 const gems = (n) =>
@@ -11,7 +11,7 @@ const control = (key, label, html, active = false, cls = '') =>
 const tile = (p, i, active = false, style = '') => control(i, describe(p), piece(p, style), active, 'tile');
 const coord = (x, n) => 'Reihe ' + (Math.floor(x / n) + 1) + ', Feld ' + ((x % n) + 1);
 const shade = (x, n) => (((x % n) + Math.floor(x / n)) % 2 ? 'dark' : 'light');
-function board(
+export function board(
   b,
   { mini = false, selected = [], markers = [], to, danger = [], active, slots = [], mask } = {},
 ) {
@@ -51,8 +51,13 @@ function board(
     })
     .join('')}</div>`;
 }
-export function activity(stage, q, notice) {
-  let b, chosen, active, placed, rotation, open, deck, back, locked, wrong, tip, twin;
+export function activity(stage, q, notice, onAnswer = () => {}) {
+  let b, chosen, active, placed, rotation, open, deck, back, locked, tip, twin;
+  let wrong = false;
+  function miss(line = q.hint) {
+    wrong = true;
+    onAnswer(false, line);
+  }
   // Stable locations on the small search board, including after a mistake.
   const positions = [0, 5, 7, 2, 6, 3, 8, 1, 4].map((x) => (x + (q.slot || 0) + 2 * (q.level || 1)) % 9);
   const squares = Object.fromEntries(q.search ? q.options.map((p, i) => [positions[i], p]) : []);
@@ -75,7 +80,7 @@ export function activity(stage, q, notice) {
     back = false;
     cursor = null;
     locked = false;
-    wrong = false;
+
     tip = false;
     draw();
   }
@@ -123,16 +128,19 @@ export function activity(stage, q, notice) {
         if (!q.sample && !q.detail && q.example)
           html += `<div class="sample fallback">${piece(q.example)}</div>`;
         if (q.counter) {
-          const count = chosen[0] || 0;
           html +=
             '<div class="counter">' +
-            control('minus', 'Einen Stein zurück', '−') +
-            '<div role="status">' +
-            gems(count) +
-            '<b>' +
-            count +
-            '</b></div>' +
-            control('plus', 'Ein Stein dazu', '+') +
+            range(9)
+              .map((i) =>
+                control(
+                  i + 1,
+                  i + 1 + ' Edelsteine',
+                  gems(i + 1) + '<b>' + (i + 1) + '</b>',
+                  chosen[0] === i + 1,
+                  'tile',
+                ),
+              )
+              .join('') +
             '</div>';
           break;
         }
@@ -215,7 +223,9 @@ export function activity(stage, q, notice) {
           break;
         }
         html =
-          `<div class="turn" style="transform:rotate(${rotation * 90}deg)" role="img" aria-label="Rechts unten ${rotation % 2 ? 'dunkel' : 'hell'}">${board({ n: 8, cells: {} }, { mini: true })}<span style="left:${q.mark * 12.5}%">🍂</span></div>` +
+          `<div class="orientBoard"><div class="turn" style="transform:rotate(${rotation * 90}deg)" role="img" aria-label="Rechts unten ${rotation % 2 ? 'dunkel' : 'hell'}">${board({ n: 8, cells: {} }, { mini: true })}<span style="left:${q.mark * 12.5}%">🍂</span></div>` +
+          control('corner', 'Ecke rechts unten', '', false, 'cornerTap') +
+          '</div>' +
           control('turn', 'Drehen', '↻ Drehen');
         break;
       case 'paint':
@@ -244,25 +254,32 @@ export function activity(stage, q, notice) {
           break;
         }
         const remaining = q.slots.map((x) => initial[x]);
+        // Keep pieces in place as the inventory shrinks. Decoys make placement a real choice.
+        const supplies = [...new Set(remaining)].sort();
+        if (supplies.length === 1 && (q.slot !== 0 || q.level > 1)) {
+          const dark = supplies[0] === supplies[0].toLowerCase();
+          for (const piece of dark ? 'rnb' : 'RNB')
+            if (!supplies.includes(piece) && supplies.length < 3) supplies.push(piece);
+          supplies.sort();
+        }
         for (const p of Object.values(placed)) remaining.splice(remaining.indexOf(p), 1);
         html =
           '<div class="tray">' +
-          [...new Set(remaining)]
-            .sort()
+          supplies
             .map((p) =>
               control(
                 p,
-                describe(p) + ' ×' + remaining.filter((t) => t === p).length,
-                piece(p, q.style) + '×' + remaining.filter((t) => t === p).length,
+                describe(p) + ' ×' + Math.max(1, remaining.filter((t) => t === p).length),
+                piece(p, q.style) + '×' + Math.max(1, remaining.filter((t) => t === p).length),
                 p === active,
-                'supply',
+                'supply' + (Object.values(placed).includes(p) && !remaining.includes(p) ? ' used' : ''),
               ),
             )
             .join('') +
           '</div>';
         html += board(
           { ...q, cells: { ...q.cells, ...placed } },
-          { slots: q.slots, selected: Object.keys(placed).map(Number) },
+          { slots: q.level === 3 && !tip ? [] : q.slots, selected: Object.keys(placed).map(Number) },
         );
         break;
       }
@@ -312,10 +329,10 @@ export function activity(stage, q, notice) {
         break;
       }
     }
-    if (!back && q.n === 8 && ['setup', 'route', 'target'].includes(q.kind))
+    if (!back && !locked && q.n === 8 && ['setup', 'route', 'target'].includes(q.kind))
       html +=
         '<div class="arrows">' +
-        ['↑', '←', '✓', '→', '↓']
+        ['↑', '←', '◎', '→', '↓']
           .map((s, i) => control('a' + i, ['Hoch', 'Links', 'Feld wählen', 'Rechts', 'Runter'][i], s))
           .join('') +
         '</div>';
@@ -394,11 +411,13 @@ export function activity(stage, q, notice) {
     }
     const x = +k;
     const last = b.from;
+    // A source tap, a partial pair or a navigation gesture is not an answer.
+    const before = JSON.stringify(answer());
     if (q.search) {
       if (squares[x]) toggle(squares[x]);
       else return;
     } else if (q.counter) {
-      chosen = [Math.min(9, Math.max(0, (chosen[0] || 0) + (k === 'plus' ? 1 : -1)))];
+      chosen = [x];
     } else if (q.twins && k === 'pair') twin = !twin;
     else if (q.pickBoard) chosen = [k];
     else if (q.copy) {
@@ -414,15 +433,30 @@ export function activity(stage, q, notice) {
     } else
       switch (q.kind) {
         case 'setup':
-          if (isNaN(x)) active = active === k ? null : k;
-          else if (q.slots.includes(x)) {
+          if (isNaN(x)) {
+            if (
+              Object.values(placed).includes(k) &&
+              !q.slots.some((pos) => initial[pos] === k && !placed[pos])
+            )
+              return;
+            active = active === k ? null : k;
+          } else if (q.slots.includes(x)) {
             if (placed[x]) {
               delete placed[x];
               active = null;
             } else if (active) {
+              if (initial[x] !== active) {
+                active = null;
+                draw();
+                miss();
+                return;
+              }
               placed[x] = active;
               active = null;
             } else notice(phrases.select);
+          } else if (active) {
+            miss();
+            return;
           }
           break;
         case 'memory': {
@@ -431,12 +465,20 @@ export function activity(stage, q, notice) {
           if (open.length === 2 && type(deck[open[0]]) === type(deck[x])) {
             chosen.push(type(deck[x]));
             open = [];
-          }
+            if (chosen.length < q.answer.length) notice(phrases.pair);
+          } else if (open.length === 2) notice(phrases.try);
           break;
         }
         case 'rotate':
-          rotation++;
-          break;
+          if (k === 'turn') rotation++;
+          if (rotation % 2) {
+            draw();
+            miss();
+            return;
+          }
+          draw();
+          onAnswer(true);
+          return;
         case 'route':
           if (x === b.from) {
             active = x;
@@ -444,8 +486,7 @@ export function activity(stage, q, notice) {
           }
           if (chosen.length === q.answer.length) break;
           if (x !== q.answer[chosen.length] || !moves(b).includes(x)) {
-            wrong = true;
-            notice(q.hint);
+            miss(explain(b, x, q.answer[chosen.length]));
             return;
           }
           chosen.push(x);
@@ -467,10 +508,19 @@ export function activity(stage, q, notice) {
           toggle(x);
           break;
         case 'shop':
-          if (chosen.length < q.amount) chosen.push(q.options[x]);
+          if (chosen.reduce((sum, p) => sum + value(p), 0) + value(q.options[x]) > q.amount) {
+            miss('Das sind zu viele Edelsteine. Versuche eine kleinere Figur.');
+            return;
+          }
+          chosen.push(q.options[x]);
           break;
         case 'sort':
-          if (!chosen.includes(q.options[x])) chosen.push(q.options[x]);
+          if (chosen.includes(q.options[x])) return;
+          if (value(q.options[x]) !== value(q.answer[chosen.length])) {
+            miss();
+            return;
+          }
+          chosen.push(q.options[x]);
           break;
         case 'paint':
           chosen = [x ? 'dark' : 'light'];
@@ -478,6 +528,15 @@ export function activity(stage, q, notice) {
         default:
           toggle(q.options[x]);
       }
+    const result = answer();
+    if ((q.answer.length > 1 && ['target', 'choice'].includes(q.kind)) || q.repair) {
+      if (chosen.some((v) => !q.answer.includes(v))) {
+        chosen = chosen.filter((v) => q.answer.includes(v));
+        draw();
+        miss();
+        return;
+      }
+    }
     draw();
     if (q.kind === 'route' && last !== b.from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const cell = (x) => stage.querySelector('.board [data-k="' + x + '"]');
@@ -493,6 +552,15 @@ export function activity(stage, q, notice) {
       end.style.zIndex = 2;
       end.querySelector('svg').animate(frames, { duration: 360, easing: 'ease-out' });
     }
+    if (q.twins && (!twin || !chosen.length)) {
+      notice(phrases.join);
+      return;
+    }
+    if (before === JSON.stringify(result)) return;
+    if (q.kind === 'shop' && !valid(q, result)) return;
+    if (q.kind !== 'shop' && result.length !== q.answer.length) return;
+    if (valid(q, result)) onAnswer(true);
+    else miss();
   }
   function toggle(x) {
     if (chosen.includes(x)) chosen = chosen.filter((k) => k !== x);
@@ -512,14 +580,16 @@ export function activity(stage, q, notice) {
         notice(phrases.join);
         return false;
       }
-      if (q.kind === 'route') return chosen.length === q.answer.length || wrong;
+      if (q.kind === 'route') return chosen.length === q.answer.length;
       if (['setup', 'sort', 'memory'].includes(q.kind)) return answer().length === q.answer.length;
       return answer().length > 0;
     },
     missed: () => wrong,
     lock() {
       locked = true;
-      draw();
+      // Preserve the last move animation.
+      for (const button of stage.querySelectorAll('button')) button.disabled = true;
+      stage.querySelector('.arrows')?.remove();
     },
     hint() {
       tip = true;

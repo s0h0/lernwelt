@@ -12,7 +12,7 @@ The first visit prepares local German voice clips for offline use. The clips req
 
 ## Vorschule · Mein erstes Schachabenteuer
 
-[Explore chess with Fini](modules/vorschule/schachabenteuer/index.html) from any grade. Six illustrated worlds introduce children aged 5–7 to the pieces, board setup, relative values and first moves. The figure album, rook adventure, free practice and family challenges are unscored. Guided rounds use the same local profiles with separate progress. See the [German guide and offline speech instructions](docs/SCHACH.md).
+[Explore chess with Fini](modules/vorschule/schachabenteuer/index.html) from any grade. Eight illustrated worlds introduce children aged 5–7 to the pieces, board setup, relative values and first moves. Answers are checked on selection. Nine mini-games lead to a printable chess certificate. The figure album, rook adventure, free practice and family challenges are unscored. Guided rounds use the same local profiles with separate progress. See the [German guide and offline speech instructions](docs/SCHACH.md).
 
 ## Primary school modules
 

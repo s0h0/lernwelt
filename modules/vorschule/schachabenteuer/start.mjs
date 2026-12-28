@@ -1,7 +1,9 @@
+import { chapters, chapterOf, opening, training, count, medal, nextStep } from './journey.mjs';
+import { arena, games } from './arena.mjs';
 import { round, mixed } from './variety.mjs';
 import { el, button, group } from '../../../core/learning/ui.mjs';
 import { shuffle, review, record } from '../../../core/learning/engine.mjs';
-import { worlds, lessons, intro, bank, id } from './bank.mjs';
+import { lessons, intro, bank, id } from './bank.mjs';
 import { types, pieces, label, value } from './rules.mjs';
 import { piece, landscape } from './art.mjs';
 import { activity, sandbox } from './games.mjs';
@@ -13,13 +15,21 @@ const main = document.querySelector('main'),
   stats = LW.stats(id, profile.id);
 const $ = (s) => document.querySelector(s);
 const fox = '<img class="fox" src="fox.svg" alt="Fini">';
-const byWorld = (w) => lessons.filter((l) => l.world === w);
-const solved = (l) => l.tasks.filter((q) => stats.seen[q.id]).length;
-const earned = (l) => solved(l) >= 3;
-const stars = (w) => byWorld(w).filter(earned).length;
+const solved = (l) => count(l, stats);
+const earned = (l) => medal(l, stats) > 0;
 const due = () => review(bank, stats);
-const first = () =>
-  lessons.find((l) => !earned(l)) || lessons.find((l) => l.key === due()[0]?.skill) || lessons[0];
+const progress = (stats.chess ??= { started: false, assisted: 0, wins: [] });
+const medals = ['', '🥉 Bronze', '🥈 Silber', '🥇 Gold'];
+function helpButton(fn) {
+  const b = button('💡', fn, 'help');
+  b.setAttribute('aria-label', 'Hilfe');
+  b.title = 'Hilfe';
+  return b;
+}
+function saveProgress() {
+  LW.save(id, profile.id, stats);
+  refresh();
+}
 let repeat = () => say(phrases.welcome),
   redraw = () => {};
 function refresh() {
@@ -73,66 +83,69 @@ window.addEventListener('pagehide', stop);
 function home() {
   worldsPage(false);
 }
-function worldsPage(free) {
-  page(free ? 2 : 0, free ? 'Frei spielen' : 'Mein erstes Schachabenteuer', free ? [phrases.free] : []);
-  const l = first();
-  const hero = group(
-    'hero',
-    html('div', 'host', fox),
+function continueButton() {
+  const step = nextStep(stats);
+  if (!step) return button('👑 Meine Urkunde', diploma, 'go');
+  if (step.opening) return button('▶ Mein Abenteuer starten', startAdventure, 'go');
+  if (step.game)
+    return button('▶ ' + games[step.game][0], () => challenge(step.game, step.chapter, false), 'go');
+  return button((step.challenge ? '🏅 ' : '▶ ') + step.lesson.title, () => begin(step.lesson, false), 'go');
+}
+function startAdventure() {
+  page(0, 'Hallo, kleiner Turm!', [pieces.R[2], pieces.R[3]]);
+  main.append(
     group(
-      'copy',
-      el('b', free ? 'Ohne Punkte und Sterne' : 'Mit Fini durch sechs Welten'),
-      el(
-        'p',
-        free ? 'Wähle einen Ort und probiere alles aus.' : 'Hallo! Ich bin Fini. Komm mit zum Schachschloss!',
-      ),
+      'family',
+      html('div', 'demo', piece('R', 'friend')),
+      el('p', pieces.R[3]),
+      button('▶ Los geht’s', () => play(opening, false, home, false, null, true), 'go'),
     ),
   );
-  if (!free)
-    hero.lastChild.append(
-      button(
-        '▶  ' + (stats.total ? 'Weiter · ' + l.title : 'Los geht’s · Turm'),
-        () => begin(l, false),
-        'go',
-      ),
-      button('🏰 Turm-Abenteuer', () => preview(), 'plain'),
-    );
-  if (free) hero.lastChild.append(button('♟ Freies Brett', () => album(), 'go'));
-  main.append(hero);
+}
+function worldsPage(free) {
+  page(free ? 2 : 0, free ? 'Frei spielen' : 'Mein erstes Schachabenteuer', free ? [phrases.free] : []);
+  const copy = group(
+    'copy',
+    el('b', free ? 'Ohne Punkte und Sterne' : 'Mit Fini durch acht Welten'),
+    el('p', free ? 'Entdecke alle Spiele und Übungen.' : 'Erkunde das Brett und baue dein eigenes Schloss!'),
+  );
+  if (free) copy.append(button('♟ Freies Brett', () => album('R', true), 'go'));
+  else copy.append(continueButton(), button('🏰 Mein Schloss', castle, 'plain'));
+  main.append(group('hero', html('div', 'host', fox), copy));
+  if (free) main.append(button('🏰 Turm-Abenteuer · Proberunde', preview, 'plain'));
   const grid = group('worlds');
-  worlds.forEach(([name, desc], w) => {
-    const count = stars(w),
-      total = byWorld(w).length;
+  for (const c of chapters) {
+    const n = c.lessons.filter(earned).length;
     grid.append(
       card(
         'world',
-        landscape(w) +
-          `<span class="number">${w + 1}</span><strong>${name} <small>${count === total ? '🏅' : '⭐ ' + count + '/' + total}</small></strong><span>${desc}</span>${count ? '<span class="flag">🚩</span>' : ''}`,
-        () => map(w, free),
-      ),
-    );
-  });
-  main.append(grid);
-}
-function map(w, free = false) {
-  const [name, desc, family] = worlds[w];
-  page(free ? 2 : 0, name, [name, free ? phrases.free : desc]);
-  const banner = html('div', 'banner', landscape(w));
-  const path = group('path');
-  const ls = byWorld(w);
-  for (const [i, l] of ls.entries()) {
-    path.append(
-      card(
-        'station' + (earned(l) ? ' won' : ''),
-        '<b class="stop">' +
-          (i + 1) +
-          '</b>' +
-          piece(l.p) +
-          `<span>${l.title}</span><small>${free ? '▶' : earned(l) ? '⭐' : solved(l) + '/3'}</small>`,
-        () => begin(l, free),
+        landscape(c.art) +
+          '<span class="number">' +
+          (c.i + 1) +
+          '</span><strong>' +
+          c.name +
+          '<small>' +
+          (free ? '▶' : '⭐ ' + n + '/' + c.lessons.length) +
+          '</small></strong><span>' +
+          c.desc +
+          '</span>' +
+          (!free && c.games.every((k) => progress.wins.includes(k))
+            ? '<span class="flag">' + c.icon + '</span>'
+            : ''),
+        () => map(c, free),
       ),
     );
   }
+  main.append(grid);
+}
+function map(c, free = false) {
+  page(free ? 2 : 0, c.name, [c.name, free ? phrases.free : c.desc]);
+  const step = nextStep(stats);
+  const first = c.lessons.find((l) => !earned(l) && !training.includes(l.key)) || c.lessons[0];
+  const start =
+    !free && (step?.chapter === c || (step?.opening && c.i === 0))
+      ? continueButton()
+      : button('▶ ' + first.title, () => begin(first, free), 'go');
   main.append(
     group(
       'bar',
@@ -141,43 +154,137 @@ function map(w, free = false) {
     ),
     group(
       'map',
-      banner,
+      html('div', 'banner', landscape(c.art)),
       group(
         'copy',
-        el('h2', desc),
-        el('p', free ? 'Freies Spiel · Ohne Wertung' : 'Sammle für jeden Ort einen Stern.'),
-        button('▶ Start', () => begin(ls.find((l) => !earned(l)) || ls[0], free), 'go'),
+        el('h2', c.desc),
+        el('p', free ? 'Spiele ohne Wertung.' : 'Entdecke, übe und spiele mit Fini.'),
+        start,
       ),
     ),
-    path,
   );
-  const familyCard = group(
+  const path = group('path'),
+    extra = group('path');
+  for (const l of c.lessons) {
+    const box = training.includes(l.key) ? extra : path;
+    box.append(
+      card(
+        'station' + (!free && earned(l) ? ' won' : ''),
+        piece(l.p) +
+          '<span>' +
+          l.title +
+          '</span><small>' +
+          (free ? '▶' : medals[medal(l, stats)] || solved(l) + '/3') +
+          '</small>',
+        () => begin(l, free),
+      ),
+    );
+  }
+  main.append(path);
+  const gamesBox = group('family', el('h2', c.icon + ' Spielen mit Fini'));
+  for (const key of c.games)
+    gamesBox.append(
+      button(
+        (!free && progress.wins.includes(key) ? '🏅 ' : '▶ ') + games[key][0],
+        () => challenge(key, c, free),
+        'go',
+      ),
+    );
+  main.append(gamesBox);
+  if (extra.children.length) main.append(el('h2', 'Mehr zum Üben'), extra);
+  const family = group(
     'family',
     el('h2', '🏡 Zusammen am echten Brett'),
-    button('🔊 ' + family, () => say(family)),
+    button('🔊 ' + c.family, () => say(c.family)),
   );
-  familyCard.append(
-    button('Karte umdrehen', () => {
-      familyCard.replaceChildren(
-        el('h2', 'Zum Vergleichen'),
+  const answers = [
+    'Vor einem eigenen Bauern muss der Turm anhalten. Einen Gegner darf er schlagen.',
+    'Der Turm zieht gerade, der Läufer schräg.',
+    'Alle freien Felder auf der Linie und Reihe des Turms bis zur ersten Figur sind gefährlich.',
+    'Zwei Felder gerade, eines zur Seite. Dazwischen darf etwas stehen.',
+    'Bauern ziehen geradeaus und schlagen schräg nach vorn.',
+    'Ein Turm ist ungefähr fünf Bauern wert.',
+    'Ecken für die Türme, dann Springer und Läufer. Die Dame steht auf ihrer Farbe.',
+    'Weiß beginnt. Danach wechselt ihr euch ab.',
+  ];
+  family.append(
+    button('Karte umdrehen', () =>
+      family.replaceChildren(
+        el('p', answers[c.i]),
+        button('↻ Zurück', () => map(c, free)),
+      ),
+    ),
+  );
+  main.append(family);
+}
+function challenge(key, c, free) {
+  page(free ? 2 : 0, games[key][0]);
+  const leave = () => map(c, free);
+  arena(
+    main,
+    key,
+    leave,
+    () => {
+      if (free) return button('Zur Karte', leave, 'go');
+      if (!progress.wins.includes(key)) {
+        progress.wins.push(key);
+        saveProgress();
+      }
+      main.append(
         el(
           'p',
-          [
-            'Turm, Springer, Läufer, Dame, König und Bauer.',
-            'Das helle Eckfeld liegt rechts unten.',
-            'Türme außen, danach Springer und Läufer. Dame auf eigener Farbe, König daneben. Bauern davor.',
-            'Fünf Bauern sind so viel wert wie ein Turm.',
-            'Der Turm zieht gerade, der Läufer schräg.',
-            'Beim eigenen Bauern davor. Einen gegnerischen Bauern darf er schlagen.',
-          ][w],
+          c.games.every((k) => progress.wins.includes(k))
+            ? c.icon + ' ' + c.reward + ' für dein Schloss!'
+            : 'Ein Spiel geschafft!',
+          'prizeNote',
         ),
-        button('↻', () => map(w, free)),
       );
-    }),
+      if (!nextStep(stats)) return button('👑 Meine Urkunde', diploma, 'go');
+      return continueButton();
+    },
+    helpButton,
   );
-  main.append(familyCard);
 }
-function album(p = 'R') {
+function castle() {
+  page(0, 'Mein Schloss');
+  const won = chapters.filter((c) => c.games.every((k) => progress.wins.includes(k)));
+  const stage = html('div', 'castle', landscape(won.length > 5 ? 5 : won.length > 2 ? 0 : 2));
+  const awards = group('awards');
+  for (const c of chapters)
+    awards.append(button(won.includes(c) ? c.icon + ' ' + c.reward : '🔒 ' + c.name, () => map(c)));
+  main.append(
+    stage,
+    el('h2', won.length + ' von 8 Schätzen'),
+    awards,
+    continueButton(),
+    button('Zurück', home),
+  );
+}
+function diploma() {
+  page(0, 'Schachfest', ['Du hast die Schachkrone gewonnen!']);
+  const certificate = group(
+    'certificate',
+    el('div', '♜  ♞  👑  ♝  ♛', 'crown'),
+    el('h2', 'Schachurkunde'),
+    el('p', 'Für'),
+    el('strong', profile.id === 'guest' ? '________________' : profile.name),
+    el('p', 'Alle acht Welten erkundet, knifflige Aufgaben gelöst und gegen Fini gespielt.'),
+    el(
+      'p',
+      '🏆 ' + progress.wins.length + ' Spiele gewonnen · ⭐ ' + lessons.filter(earned).length + ' Lektionen',
+    ),
+    html('div', 'seal', fox),
+    el('p', 'Fini · Mein erstes Schachabenteuer'),
+  );
+  main.append(
+    certificate,
+    button('Urkunde drucken', () => window.print(), 'go'),
+    button('Mein Schloss', castle),
+    button('Weiter üben', practice),
+    button('Alle Welten', home),
+  );
+}
+function album(p = 'R', free = false) {
   page(1, 'Figurenalbum', [label(p), pieces[p][2], pieces[p][3]]);
   const cards = group('album');
   for (const t of types)
@@ -185,7 +292,7 @@ function album(p = 'R') {
       card(
         t === p ? 'selected' : '',
         piece(t) + label(t) + (earned(lessons.find((l) => l.key === 'bild.' + t)) ? ' ⭐' : ''),
-        () => album(t),
+        () => album(t, free),
       ),
     );
   const panel = group(
@@ -200,7 +307,7 @@ function album(p = 'R') {
       () =>
         begin(
           lessons.find((l) => l.key === (p === 'P' ? 'bauer.0' : 'ziel.' + p)),
-          false,
+          free,
         ),
       'go',
     ),
@@ -243,22 +350,39 @@ function parents() {
   main.append(
     el(
       'p',
-      'Vier Aufgaben bilden eine Runde. Drei verschiedene selbst gelöste Aufgaben pro Lektion geben einen Stern. Die Turm-Demo, Familienkarten und freies Spielen bleiben ohne Wertung.',
+      'Drei verschiedene selbst gelöste Aufgaben ergeben Bronze. Für Silber kommt eine Aufgabe aus „Ausprobieren“ dazu, für Gold auch eine aus „Anwenden“. Die Karte bleibt frei zugänglich.',
+    ),
+    el(
+      'p',
+      'Mit Hilfe gelöst: ' +
+        progress.assisted +
+        ' · Zum Wiederholen: ' +
+        due().length +
+        ' · Gewonnene Spiele: ' +
+        progress.wins.length +
+        '/9',
+    ),
+    el(
+      'p',
+      'Eine Auswahl wird sofort geprüft. Korrekturen und Tipps führen zur Wiederholung. Im freien Spiel werden keine Ergebnisse gespeichert.',
     ),
   );
-  for (const [w, [name, , family]] of worlds.entries()) {
+  for (const c of chapters) {
     const box = el('details');
     box.append(
-      el('summary', name + ' · ' + stars(w) + ' von ' + byWorld(w).length + ' Sternen'),
-      el('p', family),
+      el('summary', c.name + ' · ' + c.lessons.filter(earned).length + ' von ' + c.lessons.length),
+      el('p', c.family),
     );
-    for (const l of byWorld(w)) box.append(el('p', l.title + ' · ' + solved(l) + ' von 8 Varianten gelöst'));
+    for (const l of c.lessons)
+      box.append(
+        el('p', l.title + ' · ' + solved(l) + '/8 · ' + (medals[medal(l, stats)] || 'Noch kein Stern')),
+      );
     main.append(box);
   }
   main.append(
     el(
       'p',
-      'Die kleinen Bretter zeigen Bewegungen. Bei der Schatzjagd zieht dieselbe Figur mehrmals. Eine Partie beginnt mit Weiß, danach wechseln sich beide Seiten ab. Werte sind Richtwerte. Auf den Übungsbrettern sind Gefahren für den König ausdrücklich markiert.',
+      'Die kleinen Bretter zeigen Bewegungen. Bei der Schatzjagd zieht dieselbe Figur mehrmals. Bei einer Partie beginnt Weiß. Die Minispiele haben eigene Ziele und vereinfachte Regeln. Figurenwerte sind Richtwerte.',
     ),
   );
 }
@@ -270,14 +394,14 @@ function preview() {
       html('div', 'demo', piece('R', 'friend')),
       el('p', pieces.R[3]),
       el('p', 'Drei kleine Runden und eine Schatzjagd · ohne Wertung'),
-      button('▶ Abenteuer starten', () => play(intro, true, home, true), 'go'),
+      button('▶ Abenteuer starten', () => play(intro, true, () => worldsPage(true), true), 'go'),
     ),
   );
 }
 function begin(l, free) {
   const pending = free ? null : due().find((q) => q.skill === l.key);
   const tasks = round(l.tasks, stats, pending, free);
-  const run = () => play(tasks, free, () => map(l.world, free), false, l);
+  const run = () => play(tasks, free, () => map(chapterOf(l), free), false, l);
   if (!free && !l.tasks.some((q) => stats.seen[q.id] || stats.wrong[q.id]) && /^(bild|ziel)\./.test(l.key)) {
     const clue = pieces[l.p][l.world === 0 ? 2 : 3];
     page(0, l.title, [label(l.p), clue]);
@@ -292,12 +416,30 @@ function begin(l, free) {
     );
   } else run();
 }
-function play(tasks, free, leave, demo = false, lesson) {
+function play(tasks, free, leave, demo = false, lesson, openingRound = false) {
+  const rank = lesson ? medal(lesson, stats) : 0;
+  let assistedCount = 0,
+    corrected = 0;
   const before = lessons.filter(earned).length;
   let index = 0,
     score = 0,
     found = false;
   function end() {
+    if (openingRound) {
+      progress.started = true;
+      saveProgress();
+    }
+    if (
+      !free &&
+      !nextStep(stats) &&
+      rank < 3 &&
+      lesson &&
+      medal(lesson, stats) === 3 &&
+      !training.includes(lesson.key)
+    ) {
+      diploma();
+      return;
+    }
     const star = lessons.filter(earned).length > before;
     page(free && !demo ? 2 : 0, demo && found ? 'Schatz gefunden!' : 'Runde geschafft!', [
       star ? phrases.earned : phrases.end,
@@ -316,13 +458,25 @@ function play(tasks, free, leave, demo = false, lesson) {
       ),
       el('p', demo ? pieces.R[3] : star ? '⭐ Ein neuer Stern!' : ''),
     );
-    if (!free && lesson) box.append(button('▶ ' + first().title, () => begin(first(), false), 'go'));
-    if (!free && lesson && earned(lesson) && solved(lesson) < lesson.tasks.length)
+    if (!free && corrected) box.append(el('p', corrected + ' nach einem neuen Versuch gelöst'));
+    if (!free && assistedCount) box.append(el('p', assistedCount + ' mit Hilfe gelöst'));
+    if (!free && lesson && medal(lesson, stats) > rank)
+      box.append(el('h2', medals[medal(lesson, stats)] + ' · ' + lesson.title));
+    if (!free && (lesson || openingRound)) box.append(continueButton());
+    if (
+      !free &&
+      lesson &&
+      nextStep(stats)?.lesson !== lesson &&
+      earned(lesson) &&
+      solved(lesson) < lesson.tasks.length
+    )
       box.append(button('🧩 Mehr zu diesem Thema', () => begin(lesson, false)));
-    if (demo) box.append(button('📖 Zum Album', () => album(), 'go'));
+    if (demo) box.append(button('📖 Zum Album', () => album('R', true), 'go'));
     box.append(
       button('Zurück', leave),
-      button('↻ Noch einmal', () => (lesson ? begin(lesson, free) : play(tasks, free, leave, demo))),
+      button('↻ Noch einmal', () =>
+        lesson ? begin(lesson, free) : play(tasks, free, leave, demo, lesson, openingRound),
+      ),
     );
     main.append(box);
   }
@@ -340,7 +494,15 @@ function play(tasks, free, leave, demo = false, lesson) {
     const phase = demo
       ? ['Verstehen', 'Ausprobieren', 'Anwenden', 'Schatzjagd'][Math.floor(index / 4)]
       : ['Verstehen', 'Ausprobieren', 'Anwenden'][q.level - 1];
-    page(free && !demo ? 2 : 0, lesson?.title || phase, [q.prompt]);
+    const prompt =
+      q.kind === 'rotate' && !q.pickBoard
+        ? 'Drehe das Brett oder tippe auf die helle Ecke rechts unten.'
+        : q.counter
+          ? 'Wie viele Edelsteine sind es? Tippe auf die passende Menge.'
+          : openingRound && index === 1
+            ? 'Ziehe mit dem Turm gerade zur Truhe.'
+            : q.prompt;
+    page(free && !demo ? 2 : 0, lesson?.title || (openingRound ? 'Mein erster Zug' : phase), [prompt]);
     const stage = group('stage'),
       status = el('p', '', 'feedback'),
       actions = group('actions');
@@ -349,7 +511,7 @@ function play(tasks, free, leave, demo = false, lesson) {
     const front = group(
       'question',
       html('div', 'miniFox', fox),
-      el('h2', q.prompt),
+      el('h2', prompt),
       button(
         '🔊',
         () => {
@@ -360,21 +522,29 @@ function play(tasks, free, leave, demo = false, lesson) {
       ),
     );
     front.lastChild.setAttribute('aria-label', 'Aufgabe anhören');
-    const progress = html('span', 'progress', phase + ' · ' + (index + 1) + ' / ' + tasks.length);
+    const indicator = html('span', 'progress', phase + ' · ' + (index + 1) + ' / ' + tasks.length);
     const frame = group('frame', front, stage, status, actions);
-    main.append(group('bar', button('‹ Zurück', leave), progress), frame);
+    main.append(group('bar', button('‹ Zurück', leave), indicator), frame);
     function notice(line) {
       status.textContent = line;
       say(line);
     }
     let recorded = false,
       closed = false;
-    const game = activity(stage, q, notice);
+    let assisted = false,
+      attempts = 0;
+    const game = activity(stage, q, notice, check);
     redraw = game.redraw;
-    function save(ok) {
+    function save(ok, withHelp = false) {
       if (free || recorded) return;
       recorded = true;
       stats.learning ??= { version: 1, skills: {}, reviews: {} };
+      // A hint followed by a solution is a practice event. Keep it due without
+      // adding a failure to the skill history or erasing an earlier mistake.
+      if (withHelp) {
+        stats.learning.reviews[q.id] = { step: 0, due: Date.now() };
+        return;
+      }
       stats.learning.skills[q.skill] ??= { level: 1, recent: [] };
       record(stats, q, ok);
       LW.save(id, profile.id, stats);
@@ -388,6 +558,7 @@ function play(tasks, free, leave, demo = false, lesson) {
     function close(show) {
       if (closed) return;
       closed = true;
+      frame.classList.remove('retry');
       if (show) {
         save(false);
         game.reveal();
@@ -398,7 +569,19 @@ function play(tasks, free, leave, demo = false, lesson) {
         const praise = [phrases.yes, phrases.spot, phrases.done, phrases.praise];
         if (index % 4 === 3 && (q.twins || q.kind === 'memory')) praise[3] = phrases.pair;
         if (index % 4 === 2 && (q.kind === 'setup' || q.kind === 'rotate')) praise[2] = phrases.board;
-        notice(praise[index % 4]);
+        if (attempts && !assisted) corrected++;
+        if (assisted && !free) {
+          progress.assisted++;
+          assistedCount++;
+          saveProgress();
+        }
+        notice(
+          q.skill === 'schlag'
+            ? 'Prima! Dein Turm hat den schwarzen Bauern geschlagen.'
+            : q.kind === 'rotate'
+              ? 'Richtig! Auf der rechten Seite ist die helle Ecke.'
+              : praise[index % 4],
+        );
         frame.classList.add('right');
       }
       const more = button('Weiter ▶', advance, 'go');
@@ -413,41 +596,58 @@ function play(tasks, free, leave, demo = false, lesson) {
         );
       more.focus({ preventScroll: true });
     }
-    function check() {
-      if (!game.ready()) {
-        notice(q.prompt);
-        return;
-      }
-      const ok = game.check();
-      save(ok && !game.missed());
+    function check(ok, reason) {
+      if (closed) return;
+      save(ok && !assisted && !game.missed(), ok && assisted);
       if (ok) {
         if (demo && index === tasks.length - 1) found = true;
         close(false);
       } else {
-        notice(q.hint);
+        attempts++;
+        notice(reason || q.hint);
+        if (q.kind === 'route' && q.cells[q.from]?.toUpperCase() === 'R' && reason !== q.hint)
+          stage.querySelectorAll('.board button').forEach((cell) => {
+            const x = Number(cell.dataset.k),
+              from = Number(stage.querySelector('.source').dataset.k);
+            if (x % q.n === from % q.n || Math.floor(x / q.n) === Math.floor(from / q.n))
+              cell.classList.add('rail');
+          });
         frame.classList.add('retry');
+        if (attempts >= 2) solution.hidden = false;
       }
     }
     const reset = button('↺', () => {
       game.reset();
       frame.classList.remove('retry');
-      notice(q.prompt);
+      notice(prompt);
     });
     reset.setAttribute('aria-label', 'Neu starten');
-    actions.append(
-      reset,
-      button('💡 Hilfe', () => game.hint()),
-      button('✓ Prüfen', check, 'go'),
-      button('Lösung', () => close(true), 'plain'),
-      button(
-        'Überspringen',
-        () => {
-          save(false);
-          advance();
-        },
-        'plain',
-      ),
+    const solution = button('Lösung', () => close(true), 'plain');
+    solution.hidden = !free;
+    const help = helpButton(() => {
+      assisted = true;
+      game.hint();
+      solution.hidden = false;
+    });
+    const skip = button(
+      '▷|',
+      () => {
+        save(false);
+        advance();
+      },
+      'plain',
     );
+    skip.setAttribute('aria-label', 'Überspringen');
+    skip.title = 'Überspringen';
+    actions.append(reset, help, solution, skip);
+    if (q.n === 8 && stage.querySelector('.arrows')) {
+      const arrows = button('✥', () =>
+        arrows.setAttribute('aria-pressed', String(frame.classList.toggle('showArrows'))),
+      );
+      arrows.setAttribute('aria-label', 'Richtungstasten');
+      arrows.setAttribute('aria-pressed', 'false');
+      actions.append(arrows);
+    }
   }
   next();
 }

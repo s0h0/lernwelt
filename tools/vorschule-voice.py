@@ -11,9 +11,11 @@ from piper import PiperVoice, SynthesisConfig
 import onnxruntime as rt
 
 base = Path(__file__).resolve().parents[1]
-chess = "--schach" in sys.argv
+coach = "--coach" in sys.argv
+chess = coach or "--schach" in sys.argv
+output = "coach" if coach else "stimme"
 folder = base / "modules/vorschule" / ("schachabenteuer" if chess else "entdeckerreise")
-sentences = json.loads(subprocess.check_output(["node",base / "tools" / ("schach-voice.mjs" if chess else "vorschule-voice.mjs")]))
+sentences = json.loads(subprocess.check_output(["node",base / "tools" / ("schach-coach.mjs" if coach else "schach-voice.mjs" if chess else "vorschule-voice.mjs")]))
 model = Path(sys.argv[1])
 cache = model.parent / 'clips'
 cache.mkdir(exist_ok=True)
@@ -22,7 +24,7 @@ options = rt.SessionOptions()
 options.intra_op_num_threads = 2
 voice.session = rt.InferenceSession(str(model),options,providers=['CPUExecutionProvider'])
 atlas = {}
-with (folder / "stimme.ulaw").open("wb") as out:
+with (folder / f"{output}.ulaw").open("wb") as out:
     for key, prompt in sentences.items():
         # Render the two real words separately. Keep the pause independent of TTS punctuation.
         pair = isinstance(prompt, list)
@@ -46,4 +48,4 @@ with (folder / "stimme.ulaw").open("wb") as out:
         atlas[key] = [out.tell(),len(clip)]
         out.write(clip)
 print(len(atlas),'clips')
-(folder / 'stimme.mjs').write_text('export default ' + json.dumps(atlas, ensure_ascii=False, indent=1) + ';\n')
+(folder / f'{output}.mjs').write_text('export default ' + json.dumps(atlas, ensure_ascii=False, indent=1) + ';\n')

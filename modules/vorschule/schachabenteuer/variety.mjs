@@ -453,7 +453,7 @@ export function variety(q, i) {
     return {
       pickBoard: s % 2 === 1,
       prompt: [
-        'Drehe das Brett richtig herum. Passt es schon? Dann drücke den Haken.',
+        'Drehe das Brett so, dass rechts unten ein helles Feld ist.',
         'Welches Brett liegt richtig?',
         'Prüfe die Ecke rechts unten. Drehe das Brett, wenn es nötig ist.',
         'An welchem Brett kannst du gleich losspielen?',

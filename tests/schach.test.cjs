@@ -187,3 +187,102 @@ test('Schach: varied first, repeat, adaptive and free rounds, including cards du
     );
   }
 });
+
+test('Chess itinerary covers all original IDs and requires transfer plus tournament wins', async () => {
+  const { chapters, opening, nextStep, medal } = await import(folder + 'journey.mjs');
+  const { lessons, bank } = await models;
+  assert.equal(chapters.length, 8);
+  assert.deepEqual(new Set(chapters.flatMap((c) => c.lessons)), new Set(lessons));
+  assert.deepEqual(
+    opening.map((q) => q.skill),
+    ['bild.R', 'reise.R', 'stopp', 'schlag'],
+  );
+  const data = { seen: {}, total: 0, chess: { started: false, wins: [] } };
+  assert.ok(nextStep(data).opening);
+  data.chess.started = true;
+  for (const q of bank.values()) if (q.level === 1) data.seen[q.id] = 1;
+  assert.ok(lessons.every((l) => medal(l, data) === 1));
+  assert.equal(nextStep(data).challenge, true);
+  for (const q of bank.values()) if (q.level === 2) data.seen[q.id] = 1;
+  assert.ok(lessons.every((l) => medal(l, data) === 2));
+  for (const q of bank.values()) data.seen[q.id] = 1;
+  assert.ok(lessons.every((l) => medal(l, data) === 3));
+  assert.equal(nextStep(data).game, 'rescue');
+  data.chess.wins = chapters.flatMap((c) => c.games);
+  assert.equal(nextStep(data), null);
+});
+test('Chess coach: voice offsets, decoys and realistic threats', async () => {
+  const { attackers, explain } = await rules;
+  const { bank } = await models;
+  const { games, guardBoards, allowed, guardLines } = await import(folder + 'arena.mjs');
+  const { chapters } = await import(folder + 'journey.mjs');
+  const sound = (await import(folder + 'coach.mjs')).default;
+  const clips = (await import(folder + 'stimme.mjs')).default;
+  const bytes = fs.readFileSync(require.resolve(folder + 'coach.ulaw')).length;
+  for (const [offset, len] of Object.values(sound)) assert.ok(len > 500 && offset + len <= bytes);
+  for (const line of [
+    ...chapters.flatMap((c) => [c.name, c.desc, c.family]),
+    ...guardLines,
+    ...Object.values(games).map((g) => g[1]),
+  ])
+    assert.ok(sound[line] || clips[line], line);
+  assert.match(explain(bank.get('schach.bauer.1.1'), 40, 32), /erlaubt/);
+  for (const q of bank.values())
+    if (q.kind === 'compare' && q.cells[q.answer[0]]) assert.ok(q.options.every((x) => q.cells[x]));
+  const b = { n: 5, cells: { 12: 'p', 16: 'P', 7: 'r' } };
+  assert.deepEqual(attackers(b, 16, false), [12]);
+  assert.deepEqual(attackers(b, 17, false), []);
+  assert.deepEqual(attackers(b, 18, false), [12]);
+  const king = { n: 5, cells: guardBoards[2], from: 22 };
+  assert.ok(!allowed('guard', king, 17));
+  assert.ok(allowed('guard', king, 21));
+  assert.ok(!allowed('duel', { n: 5, cells: games.duel[2], from: 20 }, 22));
+  assert.ok(allowed('duel', { n: 5, cells: games.duel[2], from: 20 }, 10));
+});
+test('All nine chess mini-games can be won under the shipped rules', async () => {
+  const { games, reply, allowed, winner, distance, guardBoards } = await import(folder + 'arena.mjs');
+  const { step } = await rules;
+  const plans = {
+    rescue: [22, 2, 4],
+    crystal: [12, 4, 16],
+    guard: [15, 21, 21],
+    jump: [11, 2, 13],
+    defend: [15],
+    duel: [10],
+    maze: [21, 9, 4],
+  };
+  assert.equal(Object.keys(games).length, 9);
+  for (const [key, path] of Object.entries(plans)) {
+    let b = { n: 5, cells: games[key][2], from: games[key][3] };
+    if (key === 'maze') assert.equal(distance(b, 4), path.length);
+    for (const [i, x] of path.entries()) {
+      if (key === 'guard') b = { n: 5, cells: guardBoards[i], from: i === 0 ? 20 : 22 };
+      assert.ok(allowed(key, b, x), key + ' ' + x);
+      b = step(b, x);
+    }
+    if (games[key][4]) assert.equal(b.from, games[key][4].at(-1));
+  }
+  for (const [key, plan] of Object.entries({
+    race: [
+      [16, 11],
+      [18, 8],
+      [8, 3],
+    ],
+    match: [
+      [18, 8],
+      [8, 4],
+    ],
+  })) {
+    let b = { n: 5, cells: games[key][2] };
+    for (const [i, [from, to]] of plan.entries()) {
+      assert.ok(reachable({ ...b, from }, to));
+      b = step({ ...b, from }, to);
+      assert.equal(winner(b, true, key), i === plan.length - 1);
+      if (i === plan.length - 1) break;
+      const ai = reply(b, key);
+      assert.ok(reachable({ ...b, from: ai.from }, ai.to));
+      b = step({ ...b, from: ai.from }, ai.to);
+      assert.ok(!winner(b, false, key));
+    }
+  }
+});

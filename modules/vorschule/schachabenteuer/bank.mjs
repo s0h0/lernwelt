@@ -39,6 +39,11 @@ function lesson(world, key, title, p, make) {
       ...make(i),
     };
     Object.assign(q, variety(q, i));
+    // Every capture comparison shows two occupied targets. Only one can be reached.
+    if (q.kind === 'compare' && q.cells[q.answer[0]]) {
+      const other = q.options.find((x) => x !== q.answer[0]);
+      q.cells[other] = q.cells[q.answer[0]];
+    }
     bank.set(q.id, q);
     return q;
   });
@@ -132,7 +137,7 @@ lesson(1, 'drehen', 'Brett drehen', 'K', (i) => ({
   rotation: [1, 0, 3, 2, 1, 3, 2, 0][i],
   mark: i,
   answer: ['light'],
-  prompt: 'Drehe das Brett richtig herum. Passt es schon? Dann drücke den Haken.',
+  prompt: 'Drehe das Brett so, dass rechts unten ein helles Feld ist.',
   hint: orient,
 }));
 lesson(1, 'wege', 'Gerade oder schräg?', 'B', (i) => {
