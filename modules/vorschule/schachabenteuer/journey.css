@@ -868,3 +868,405 @@ body:has(#audio[hidden]):has(#sound[aria-pressed='true']) .fallback {
   line-height: 1.25;
   width: 1.25em;
 }
+
+/* Quiet play view. Keep the exercise, feedback and next action together. */
+body:has(.frame) nav,
+.frame:not(.showArrows) .arrows {
+  display: none;
+}
+body:has(.frame) main {
+  padding-top: 4px;
+}
+body:has(.frame) h1 {
+  font-size: clamp(1.05rem, 3vh, 1.4rem);
+  margin: 2px 0 5px;
+}
+body:has(.frame) .bar {
+  margin-bottom: 6px;
+}
+.frame {
+  overflow: visible;
+  padding: 10px 14px;
+  max-width: 780px;
+}
+.frame .stage {
+  padding-top: 5px;
+}
+.frame .question h2 {
+  font-size: clamp(1rem, 2.4vh, 1.25rem);
+}
+.frame .miniFox {
+  width: 44px;
+}
+.frame .actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  gap: 6px;
+  padding: 4px 0 max(6px, env(safe-area-inset-bottom));
+  background: inherit;
+  border-radius: 16px;
+}
+.frame .actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 10px;
+}
+.frame .actions .help {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 18px;
+  padding: 0;
+  background: #f8edc7;
+}
+.frame .feedback {
+  min-height: 1.55em;
+  margin: 7px 0 0;
+  font-size: 1rem;
+}
+.frame .board:not(.mini) {
+  width: min(100%, 450px, max(232px, calc(100dvh - 337px)));
+}
+.frame .board[style*='--n:3'] {
+  max-width: 280px;
+}
+.frame .stage:has(.tray) .board {
+  width: min(100%, 414px, max(218px, calc(100dvh - 419px)));
+}
+.frame .stage:has(.tray .supply:nth-child(6)) .board {
+  width: min(100%, 400px, max(216px, calc(100dvh - 487px)));
+}
+.tray {
+  gap: 4px;
+}
+.supply.used {
+  visibility: hidden;
+}
+.frame .supply .piece {
+  width: 32px;
+}
+.frame .supply {
+  min-height: 44px;
+}
+.frame .options:has(.compare) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 555px;
+  margin: 6px auto;
+  gap: 6px;
+}
+.frame .options:has(.compare:nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 700px;
+}
+.frame .compare {
+  width: 100%;
+  padding: 2px;
+}
+.frame .compare .board {
+  width: 100%;
+  border-radius: 8px;
+}
+.frame .compare .board span {
+  font-size: clamp(0.65rem, 2vw, 1.25rem);
+}
+.frame .options:has(.tile:nth-child(5)) .tile {
+  width: min(29%, 116px);
+  min-width: 0;
+}
+.frame .counter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 304px;
+  gap: 5px;
+  margin: 0 auto;
+}
+.frame .counter .tile {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.95rem;
+  background: #fff2cd;
+  padding: 3px;
+  aspect-ratio: auto;
+  min-height: 68px;
+}
+.counter .gems {
+  gap: 3px;
+}
+.counter .gems i {
+  width: 11px;
+  height: 11px;
+}
+.frame .scale .piece {
+  width: 28px;
+}
+.frame .scale {
+  margin: 4px auto;
+  padding: 3px;
+  font-size: 1.1rem;
+}
+.frame .sample {
+  width: 78px;
+  margin-bottom: 6px;
+}
+.frame .tile[aria-label*='Edelsteine'] {
+  gap: 5px;
+}
+.frame .board button:hover:enabled {
+  transform: none;
+}
+.board .finiMove {
+  box-shadow: inset 0 0 0 4px #723b90;
+}
+.arena .question {
+  padding: 0 6px;
+}
+.arena .trail {
+  margin: 8px 0 0;
+}
+.prizeNote {
+  color: var(--sea);
+}
+.worlds {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.world strong {
+  font-size: 1.07rem;
+}
+.world small {
+  float: none;
+  display: inline-block;
+  margin-left: 4px;
+}
+.station small {
+  font-size: 0.8rem;
+}
+.castle {
+  max-width: 510px;
+  margin: 12px auto;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.awards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 600px;
+  margin: 16px auto;
+}
+.certificate {
+  max-width: 670px;
+  margin: 15px auto;
+  padding: clamp(15px, 4vw, 48px);
+  background: #fffaf0;
+  border: 8px double #b57d2b;
+  border-radius: 28px;
+  display: grid;
+  gap: 15px;
+  justify-items: center;
+  overflow-wrap: anywhere;
+}
+.certificate h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.7rem, 6vw, 3rem);
+  color: var(--sea);
+}
+.certificate strong {
+  font-size: 1.7rem;
+  max-width: 100%;
+}
+.crown {
+  color: #925318;
+  font-size: clamp(1.6rem, 6vw, 3rem);
+}
+.seal {
+  width: 102px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crown {
+    animation: celebrate 0.7s ease-out;
+  }
+}
+@keyframes celebrate {
+  from {
+    transform: translateY(-28px) scale(0.8);
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 980px) {
+  .worlds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .frame {
+    padding: 7px;
+  }
+  .frame .miniFox {
+    width: 34px;
+  }
+  .frame .question h2 {
+    font-size: 1rem;
+  }
+  .frame .feedback {
+    font-size: 0.94rem;
+  }
+  .frame .options:has(.compare:nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: min(100%, max(232px, calc(100dvh - 345px)));
+  }
+  .frame .compare:nth-child(3):last-child {
+    grid-column: 1/3;
+    justify-self: center;
+    width: calc(50% - 3px);
+  }
+  .worlds {
+    grid-template-columns: 1fr;
+  }
+  .station small {
+    margin: auto;
+  }
+  .frame .tray {
+    gap: 2px;
+  }
+  .frame .supply {
+    font-size: 0.73rem;
+    padding: 1px;
+  }
+  .frame .supply .piece {
+    width: 26px;
+  }
+  .frame .actions {
+    gap: 4px;
+  }
+  .frame .actions button {
+    padding: 4px 7px;
+  }
+  .frame .scale .piece {
+    width: 22px;
+  }
+  .frame .counter .tile {
+    min-height: 62px;
+  }
+  .frame .tile .gems i {
+    width: 12px;
+    height: 12px;
+  }
+  .frame .tile .gems {
+    gap: 3px;
+  }
+}
+@media (max-height: 700px) {
+  .frame .sample {
+    width: 62px;
+  }
+  .frame .tile {
+    max-width: 110px;
+  }
+  .frame .stage .turn {
+    max-width: 200px;
+  }
+  .frame .stage .board[style*='--n:3'] {
+    max-width: 230px;
+  }
+  .frame .twin .tile {
+    width: 86px;
+  }
+  .frame .miniFox {
+    width: 32px;
+  }
+  .frame .options {
+    margin: 4px auto;
+  }
+  .frame .tray {
+    margin-bottom: 4px;
+  }
+  .frame .counter .tile {
+    min-height: 58px;
+  }
+}
+@media print {
+  body:has(.certificate) {
+    background: white;
+  }
+  body:has(.certificate) > :not(main),
+  main:has(.certificate) > :not(.certificate) {
+    display: none !important;
+  }
+  .certificate {
+    margin-top: 12vh;
+    break-inside: avoid;
+  }
+}
+.orientBoard {
+  position: relative;
+  width: min(100%, 236px);
+  margin: auto;
+}
+.orientBoard .turn {
+  width: 100%;
+  margin: 12px auto;
+}
+.cornerTap {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border: 3px dashed var(--sea);
+  border-radius: 8px;
+}
+.cornerTap:hover:enabled {
+  background: #ffde6044;
+  transform: none;
+}
+.world {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.world strong {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.world .scene {
+  flex: none;
+}
+@media (max-height: 700px) {
+  .orientBoard {
+    width: 200px;
+  }
+  .frame .stage .board[style*='--n:3'] {
+    max-width: 199px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail {
+    animation: rail 1.1s ease-in-out 2;
+  }
+}
+@keyframes rail {
+  50% {
+    box-shadow: inset 0 0 0 5px #08675a;
+  }
+}
+@media (max-height: 700px) {
+  .frame .stage:has(.trail) .board:not(.mini) {
+    width: min(100%, max(232px, calc(100dvh - 380px)));
+  }
+  .frame .stage > [role='img'] > .mini {
+    max-width: 216px;
+  }
+}

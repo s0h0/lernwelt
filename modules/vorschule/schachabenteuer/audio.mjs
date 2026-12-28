@@ -1,4 +1,5 @@
 import clips from './stimme.mjs';
+import coach from './coach.mjs';
 export const phrases = {
   welcome: 'Hallo, ich bin Fini! Entdecke mit mir das Schachschloss.',
   start: 'Tippe auf den Turm, um mit mir zu spielen.',
@@ -25,7 +26,7 @@ export const phrases = {
   clear: 'Tippe noch einmal zum Abwählen.',
 };
 let ctx,
-  loading,
+  loading = new Map(),
   active = [],
   run = 0;
 export let enabled = true;
@@ -58,16 +59,23 @@ export async function say(...lines) {
     ctx.onstatechange = () => {
       if (ctx.state === 'running') note.hidden = true;
     };
-    loading ??= fetch('stimme.ulaw').then(async (r) => {
-      if (!r.ok) throw Error('voice');
-      return new Uint8Array(await r.arrayBuffer());
-    });
-    const data = await loading;
+    const banks = lines.map((line) => (coach[line] ? 'coach' : 'stimme'));
+    for (const name of new Set(banks))
+      if (!loading.has(name))
+        loading.set(
+          name,
+          fetch(name + '.ulaw').then(async (r) => {
+            if (!r.ok) throw Error('voice');
+            return new Uint8Array(await r.arrayBuffer());
+          }),
+        );
+    const buffers = await Promise.all(banks.map((name) => loading.get(name)));
     if (token !== run) return;
     note.hidden = true;
     let time = ctx.currentTime + 0.02;
-    for (const line of lines) {
-      const [offset, length] = clips[line];
+    for (const [j, line] of lines.entries()) {
+      const data = buffers[j];
+      const [offset, length] = coach[line] || clips[line];
       const buffer = ctx.createBuffer(1, length, 16000),
         out = buffer.getChannelData(0);
       for (let i = 0; i < length; i++) {
@@ -83,7 +91,7 @@ export async function say(...lines) {
       time += buffer.duration + 0.13;
     }
   } catch {
-    loading = null;
+    loading.clear();
     note.hidden = false;
   }
 }

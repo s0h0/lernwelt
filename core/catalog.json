@@ -203,6 +203,10 @@
       "age": "5–7",
       "status": "published",
       "assets": [
+        "arena.mjs",
+        "coach.mjs",
+        "coach.ulaw",
+        "journey.mjs",
         "art.mjs",
         "audio.mjs",
         "bank.mjs",

@@ -51,6 +51,20 @@
     }
     return { learning: { version: 1, skills, reviews } };
   }
+  // Optional chess milestones contain no positions, names or answer histories.
+  function validateChess(data) {
+    if (data === undefined) return {};
+    if (
+      !obj(data) ||
+      typeof data.started !== 'boolean' ||
+      !num(data.assisted) ||
+      !Array.isArray(data.wins) ||
+      data.wins.length > 32 ||
+      !data.wins.every(idOK)
+    )
+      throw Error('Ungültiger Schachfortschritt');
+    return { chess: { started: data.started, assisted: data.assisted, wins: [...new Set(data.wins)] } };
+  }
   function validateStats(s) {
     if (
       !obj(s) ||
@@ -78,6 +92,7 @@
         throw Error('Ungültige Probe');
     return {
       ...validateLearning(s.learning),
+      ...validateChess(s.chess),
       xp: s.xp,
       correct: s.correct,
       total: s.total,
